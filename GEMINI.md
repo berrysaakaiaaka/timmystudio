@@ -5,7 +5,6 @@
 > **Repository GitHub:** https://github.com/yogi2610/wedding-planner-and-invitation.git  
 > **Branch Utama:** `main`
 
-
 ---
 
 ## 1. Kredensial & Konfigurasi Supabase
@@ -230,3 +229,12 @@ git push origin main
 ```
 Tujuannya agar deploy otomatis di Vercel langsung sinkron dan website live selalu ter-update secara instan.
 
+
+---
+
+## Asisten AI (halaman utama `index.html`)
+- Bar tombol bawah lama ("Hubungi Admin" + "Pesan paket") dihapus; diganti ikon AI mengambang kanan bawah (`assets/js/ai-agent.js`, gaya `.ia-*` di `site.css`).
+- Hanya menjawab seputar layanan Invitra. Aturan topik disusun di server pada `api/ai-agent.js` (fungsi serverless Vercel). Data harga/paket/tema/FAQ dikirim dari halaman (`InvitraAgent.configure` di `index.html`).
+- Endpoint AI: `GET https://api.ikyyxd.my.id/ai/gemini?text=<ENCODED_TEXT>&sessionsId=<SESSION_ID>` (respons: `status`, `result`, `runtime`). Klien memanggil `/api/ai-agent` dulu; bila proxy tidak tersedia (404/405/jaringan) jatuh ke panggilan langsung.
+- Panel chat punya tombol lanjut ke WhatsApp admin (nomor dari `site_settings.admin_wa`). Bila nomor belum diatur, tombol menuju formulir pemesanan.
+- Batas: pesan maks 300 karakter, 20 pertanyaan per 5 menit per IP (best-effort).

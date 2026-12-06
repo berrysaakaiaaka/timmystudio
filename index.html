@@ -392,18 +392,11 @@
     </div>
   </footer>
 
-  <!-- Bilah aksi tetap untuk ponsel -->
-  <div class="wa-bar">
-    <a class="btn btn-wa js-wa" href="#pesan" data-wa-text="Halo Admin Invitra, saya ingin bertanya tentang paket wedding planner dan undangan digital.">
-      <svg aria-hidden="true"><use href="#i-wa"/></svg><span>Hubungi Admin</span>
-    </a>
-    <a class="btn btn-primary" href="#pesan">Pesan paket</a>
-  </div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/config.js"></script>
   <script src="/assets/js/orders.js"></script>
   <script src="/assets/js/cover-thumbnail.js"></script>
+  <script src="/assets/js/ai-agent.js"></script>
   <script>
     (function () {
       'use strict';
@@ -641,6 +634,7 @@
       async function loadSettings() {
         const settings = await getSiteSettings();
         adminWa = await getAdminWa();
+        if (window.InvitraAgent) window.InvitraAgent.refreshWa();
 
         // Semua tombol "Hubungi Admin via WhatsApp"
         document.querySelectorAll('.js-wa').forEach(a => {
@@ -787,6 +781,31 @@
         const f = id.replace('o-', '');
         setError(f, $(id), '');
       }));
+
+      /* ---------- Asisten AI: data layanan & tautan WhatsApp admin ---------- */
+      if (window.InvitraAgent) {
+        window.InvitraAgent.configure({
+          getKnowledge: function () {
+            const k = [];
+            k.push(`Paket: ${PACKAGE_NAME}. Satu-satunya paket, dibayar sekali, tanpa langganan bulanan.`);
+            if (priceInfo) {
+              k.push(priceInfo.discount
+                ? `Harga: ${formatRupiah(priceInfo.total)} (harga normal ${formatRupiah(priceInfo.normal)}, hemat ${Math.round((1 - priceInfo.discount / priceInfo.normal) * 100)}%).`
+                : `Harga: ${formatRupiah(priceInfo.total)}.`);
+            } else {
+              k.push('Harga: belum dapat dimuat, arahkan pelanggan bertanya ke admin.');
+            }
+            k.push('Isi paket: ' + SERVICE_DETAILS.map(s => `${s.title} (${s.desc})`).join('; ') + '.');
+            if (templates.length) {
+              k.push('Tema undangan di katalog: ' + templates.slice(0, 12).map(t => t.name).join(', ') + '. Setiap tema punya halaman contoh di bagian Tema.');
+            }
+            k.push('Cara pesan: isi formulir "Pesan paket" (nama dan nomor WhatsApp), lalu WhatsApp admin terbuka dengan pesan terisi. Pembayaran manual dan dikonfirmasi admin lewat WhatsApp. Setelah pembayaran dicek, admin mengirim token aktivasi untuk membuat akun di halaman Aktivasi.');
+            k.push('FAQ: ' + FAQ.map(f => `${f.q} ${f.a}`).join(' '));
+            return k.join('\n');
+          },
+          getWaUrl: function (text) { return adminWa ? buildWaUrl(adminWa, text) : ''; }
+        });
+      }
 
       loadTemplates();
       loadSettings();
