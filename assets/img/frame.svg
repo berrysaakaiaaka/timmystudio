@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none"><path d="M44 8H76M44 112H76M8 44V76M112 44V76" stroke="#B6925A" stroke-width="1"/>
+<path d="M8 40V14C8 10 10 8 14 8H40" stroke="#B6925A" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M112 40V14C112 10 110 8 106 8H80" stroke="#B6925A" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M8 80V106C8 110 10 112 14 112H40" stroke="#B6925A" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M112 80V106C112 110 110 112 106 112H80" stroke="#B6925A" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M16 34V20C16 18 18 16 20 16H34" stroke="#B6925A" stroke-opacity=".6" stroke-width=".8"/>
+<path d="M104 34V20C104 18 102 16 100 16H86" stroke="#B6925A" stroke-opacity=".6" stroke-width=".8"/>
+<path d="M16 86V100C16 102 18 104 20 104H34" stroke="#B6925A" stroke-opacity=".6" stroke-width=".8"/>
+<path d="M104 86V100C104 102 102 104 100 104H86" stroke="#B6925A" stroke-opacity=".6" stroke-width=".8"/>
+<circle cx="8" cy="8" r="2.4" fill="#B6925A"/><circle cx="112" cy="8" r="2.4" fill="#B6925A"/><circle cx="8" cy="112" r="2.4" fill="#B6925A"/><circle cx="112" cy="112" r="2.4" fill="#B6925A"/></svg>

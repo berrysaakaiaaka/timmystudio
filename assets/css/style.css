@@ -138,3 +138,121 @@ body.platform .font-serif { letter-spacing: -0.005em; }
 body.platform .gold-gradient-bg { background: #7a2e3f; }
 body.platform .gold-gradient-text { background: none; -webkit-text-fill-color: currentColor; color: #7a2e3f; }
 body.platform ::selection { background: #e8d9d6; color: #2b2128; }
+
+/* ============================================================
+   Tema "undangan mewah" untuk dashboard & admin — body.platform
+   Mengganti slate/stone dingin dengan neutral hangat, garis emas lembut,
+   radius seragam, dan bayangan hangat. Hanya lapisan visual:
+   tidak ada markup, id, atau logika halaman yang berubah.
+   Warna seragam dengan beranda: ivory, champagne, emas lembut, bordeaux.
+   ============================================================ */
+body.platform {
+  --p-ivory: #fbf7f1;
+  --p-card: #fffdf9;
+  --p-linen: #f6efe4;
+  --p-gold: #b6925a;
+  --p-gold-deep: #8a6a35;
+  --p-line: rgba(138, 106, 53, 0.22);
+  --p-line-soft: rgba(138, 106, 53, 0.13);
+  --p-ink: #2d2226;
+  --p-bordeaux: #6e2a3a;
+  --p-bordeaux-deep: #4e1b28;
+
+  background-color: var(--p-ivory);
+  background-image: url('/assets/img/paper.svg');
+  color: var(--p-ink);
+}
+
+/* Teks: skala slate diganti netral hangat */
+body.platform .text-slate-900 { color: #2d2226; }
+body.platform .text-slate-800 { color: #3a2d31; }
+body.platform .text-slate-700 { color: #4d3f43; }
+body.platform .text-slate-600 { color: #5e5054; }
+body.platform .text-slate-500 { color: #76686c; }
+body.platform .text-slate-400 { color: #988b8e; }
+body.platform .text-slate-300 { color: #c4b9b9; }
+body.platform .hover\:text-slate-900:hover { color: #2d2226; }
+
+/* Permukaan */
+body.platform .bg-white { background-color: var(--p-card); }
+body.platform .bg-white\/80, body.platform .bg-white\/90, body.platform .bg-white\/95 { background-color: rgba(251, 247, 241, 0.92); }
+body.platform .bg-slate-50, body.platform .bg-stone-50 { background-color: var(--p-ivory); }
+body.platform .bg-slate-100, body.platform .bg-stone-100,
+body.platform .hover\:bg-slate-100:hover, body.platform .hover\:bg-stone-100:hover { background-color: var(--p-linen); }
+body.platform .bg-slate-900, body.platform .bg-slate-800, body.platform .hover\:bg-slate-800:hover { background-color: var(--p-bordeaux-deep); }
+
+/* Garis: emas lembut menggantikan abu-abu */
+body.platform [class*="border-stone-"], body.platform [class*="border-slate-"],
+body.platform [class*="divide-stone-"] > * + *, body.platform [class*="divide-slate-"] > * + * { border-color: var(--p-line); }
+body.platform [class*="border-stone-100"], body.platform [class*="border-slate-100"] { border-color: var(--p-line-soft); }
+
+/* Radius seragam: tegas dan elegan, bukan bentuk pil */
+body.platform .rounded-3xl { border-radius: 1rem; }
+body.platform .rounded-2xl { border-radius: .8rem; }
+body.platform .rounded-xl { border-radius: .6rem; }
+body.platform .rounded-lg { border-radius: .45rem; }
+
+/* Bayangan hangat bernuansa bordeaux */
+body.platform .shadow-xs, body.platform .shadow-sm { --tw-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 14px 24px -20px rgba(78, 27, 40, .35); --tw-shadow-colored: 0 14px 24px -20px var(--tw-shadow-color); }
+body.platform .shadow-md, body.platform .shadow-lg { --tw-shadow: 0 22px 36px -22px rgba(78, 27, 40, .42); --tw-shadow-colored: 0 22px 36px -22px var(--tw-shadow-color); }
+
+/* Judul serif lebih halus */
+body.platform .font-serif { letter-spacing: -0.005em; }
+body.platform .font-serif.font-bold, body.platform .font-serif.font-black { font-weight: 600; }
+
+/* Tanda emas pada logo & tombol bergaya "gold" (tetap bordeaux) */
+body.platform .gold-gradient-bg {
+  background: var(--p-bordeaux);
+  box-shadow: inset 0 0 0 1px rgba(228, 201, 152, .55);
+}
+
+/* Sidebar & navigasi aktif */
+body.platform #sidebar {
+  background-color: var(--p-card);
+  border-right-color: var(--p-line);
+  isolation: isolate;
+}
+body.platform #sidebar::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 3.5rem; height: 13rem; z-index: -1; pointer-events: none;
+  background: url('/assets/img/bloom-corner.svg') left bottom / 13rem no-repeat; transform: scaleY(-1) scaleX(-1); transform-origin: center;
+  opacity: .22;
+}
+body.platform #sidebar .bg-slate-900, body.platform header .bg-slate-900 { background-color: var(--p-bordeaux); box-shadow: inset 0 0 0 1px rgba(228, 201, 152, .5); }
+body.platform #sidebar .text-amber-400, body.platform header .text-amber-400 { color: #e4c998; }
+body.platform #sidebar nav a, body.platform header nav a { transition: background-color .25s, color .25s, padding-left .25s; }
+
+/* Fokus terlihat */
+body.platform :focus-visible { outline: 2px solid var(--p-bordeaux); outline-offset: 2px; }
+body.platform input:focus, body.platform select:focus, body.platform textarea:focus { border-color: var(--p-bordeaux); }
+
+/* Bilah gulir */
+html:has(body.platform) ::-webkit-scrollbar-track, body.platform ::-webkit-scrollbar-track { background: #f6efe4; }
+html:has(body.platform) ::-webkit-scrollbar-thumb, body.platform ::-webkit-scrollbar-thumb { background: #d9c8a6; }
+html:has(body.platform) ::-webkit-scrollbar-thumb:hover, body.platform ::-webkit-scrollbar-thumb:hover { background: #b6925a; }
+
+/* Toast: kartu kecil bergaris emas, warna status di sisi kiri (beranda, masuk, dashboard, admin) */
+body.platform .toast, body.site .toast {
+  border-radius: 2px;
+  background: #fffdf9 !important;
+  border-color: rgba(182, 146, 90, .5) !important;
+  border-left-width: 3px;
+  box-shadow: 0 22px 36px -22px rgba(78, 27, 40, .5);
+}
+body.platform .toast.border-emerald-200, body.site .toast.border-emerald-200 { border-left-color: #1f6b45 !important; }
+body.platform .toast.border-rose-200, body.site .toast.border-rose-200 { border-left-color: #a3262a !important; }
+body.platform .toast.border-amber-200, body.site .toast.border-amber-200 { border-left-color: #8a6a1d !important; }
+body.platform .toast.border-sky-200, body.site .toast.border-sky-200 { border-left-color: #b6925a !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.platform .toast, body.site .toast { transition: none; }
+}
+
+/* Kartu sorotan gelap di dashboard: bordeaux berbingkai emas, bukan hitam */
+body.platform .bg-gradient-to-r.from-slate-950 {
+  background-image: linear-gradient(112deg, #4e1b28 0%, #6e2a3a 58%, #7d4a3a 100%);
+  box-shadow: 0 28px 40px -26px rgba(78, 27, 40, .6), inset 0 0 0 1px rgba(228, 201, 152, .45);
+}
+body.platform .bg-gradient-to-r.from-slate-950::after {
+  content: ''; position: absolute; inset: 9px; border: 1px solid rgba(228, 201, 152, .25); border-radius: .6rem; pointer-events: none;
+}
+body.platform [class*="bg-black/40"] { background-color: rgba(46, 16, 24, .5); }

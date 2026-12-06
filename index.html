@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MenikahBersama — Wedding Planner & Undangan Digital</title>
   <meta name="description" content="Wedding planner dan undangan digital dalam satu paket: anggaran, checklist, daftar tamu, RSVP, dan tema undangan. Pesan lewat WhatsApp, pembayaran dikonfirmasi langsung oleh admin.">
-  <meta name="theme-color" content="#f5f2ef">
+  <meta name="theme-color" content="#fbf7f1">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <meta property="og:title" content="MenikahBersama — Wedding Planner &amp; Undangan Digital">
+  <meta property="og:description" content="Anggaran, checklist, daftar tamu, RSVP, dan undangan digital dalam satu paket. Pesan lewat WhatsApp.">
+  <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/assets/css/site.css">
@@ -54,7 +58,8 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <h1>Rencanakan pernikahan dengan tenang. Undang tamu dengan indah.</h1>
+          <img class="hero-mark" src="/assets/img/rings.svg" alt="" width="108" height="84">
+          <h1>Rencanakan pernikahan dengan tenang. <span class="soft">Undang tamu dengan indah.</span></h1>
           <p class="lede">Anggaran, checklist, daftar tamu, dan undangan digital dalam satu paket. Anda memesan lewat WhatsApp, admin kami yang mengonfirmasi pembayaran dan menyiapkan akun Anda.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#pesan">Pesan paket</a>
@@ -73,29 +78,35 @@
       </div>
     </section>
 
-    <hr class="rule">
+    <!-- JANJI -->
+    <section class="promise" aria-label="Ringkasan layanan">
+      <div class="wrap promise-grid">
+        <div class="promise-item"><h3>Sekali bayar</h3><p>Tanpa langganan bulanan.</p></div>
+        <div class="promise-item"><h3>Dicek langsung admin</h3><p>Pembayaran dikonfirmasi lewat WhatsApp.</p></div>
+        <div class="promise-item"><h3>Lihat dulu, baru pilih</h3><p>Setiap tema punya contoh langsung.</p></div>
+      </div>
+    </section>
 
     <!-- LAYANAN -->
     <section class="section" id="layanan">
       <div class="wrap split">
         <div class="split-sticky">
+          <span class="orn sm" aria-hidden="true"></span>
           <h2>Satu paket untuk semua yang perlu disiapkan.</h2>
           <p class="lede" style="margin-top:1.25rem">Semua modul bekerja pada data yang sama, jadi daftar tamu, anggaran, dan undangan tidak perlu dicatat dua kali.</p>
+          <img class="sprig-deco" src="/assets/img/sprig.svg" alt="" width="220" height="600" loading="lazy">
         </div>
         <ul class="service-list" id="service-list"></ul>
       </div>
     </section>
 
-    <hr class="rule">
-
     <!-- KATALOG TEMA -->
-    <section class="section" id="tema">
+    <section class="section tint" id="tema">
       <div class="wrap">
         <div class="catalog-head">
-          <div>
-            <h2>Tema undangan</h2>
-            <p class="lede" style="margin-top:1.1rem">Pilih satu untuk dipakai, atau ubah warnanya setelah akun aktif. Setiap tema bisa dilihat langsung.</p>
-          </div>
+          <span class="orn" aria-hidden="true"></span>
+          <h2>Tema undangan</h2>
+          <p class="lede">Pilih satu untuk dipakai, atau ubah warnanya setelah akun aktif. Setiap tema bisa dilihat langsung.</p>
           <div class="filters" id="catalog-filters" role="group" aria-label="Filter kategori tema"></div>
         </div>
         <div class="catalog-grid" id="catalog-grid" aria-live="polite">
@@ -107,6 +118,7 @@
     <!-- ALUR PEMESANAN -->
     <section class="section band" id="alur">
       <div class="wrap">
+        <span class="orn" aria-hidden="true"></span>
         <h2 style="max-width:40rem">Dari formulir sampai akun aktif, empat langkah.</h2>
         <ol class="steps">
           <li>
@@ -127,7 +139,7 @@
           </li>
         </ol>
         <div class="status-line" aria-label="Status pesanan">
-          <span class="label" style="color:rgba(243,233,230,.78)">Status pesanan Anda:</span>
+          <span class="label" style="color:rgba(243,233,230,.82)">Status pesanan Anda:</span>
           <span id="status-line-items"></span>
         </div>
       </div>
@@ -136,11 +148,15 @@
     <!-- HARGA & PEMESANAN -->
     <section class="section" id="pesan">
       <div class="wrap">
-        <h2 style="max-width:38rem">Pesan paket Anda.</h2>
+        <div class="order-head">
+          <span class="orn" aria-hidden="true"></span>
+          <h2>Pesan paket Anda.</h2>
+        </div>
 
-        <div class="order-grid" style="margin-top:3.5rem">
+        <div class="order-grid">
           <!-- Ringkasan paket -->
           <div class="package">
+            <span class="orn sm" aria-hidden="true"></span>
             <div class="package-name" id="package-name">Paket Lengkap Pengantin</div>
             <p class="small" style="margin-top:.6rem">Sekali bayar, tanpa langganan bulanan.</p>
             <div class="price-row" id="price-row">
@@ -220,14 +236,13 @@
       </div>
     </section>
 
-    <hr class="rule">
-
     <!-- PENUTUP -->
     <section class="section closing">
       <div class="wrap closing-grid">
+        <span class="script" aria-hidden="true">Dengan sepenuh hati</span>
         <h2>Masih ragu? Tanyakan dulu ke admin.</h2>
         <div>
-          <p class="lede" style="margin-bottom:1.75rem">Ceritakan rencana Anda. Admin akan menjelaskan paket dan menjawab pertanyaan sebelum Anda memutuskan.</p>
+          <p class="lede">Ceritakan rencana Anda. Admin akan menjelaskan paket dan menjawab pertanyaan sebelum Anda memutuskan.</p>
           <div class="btn-row">
             <a class="btn btn-wa js-wa" href="#pesan" data-wa-text="Halo Admin MenikahBersama, saya ingin bertanya tentang paket wedding planner dan undangan digital.">
               <svg aria-hidden="true"><use href="#i-wa"/></svg><span>Hubungi Admin via WhatsApp</span>
@@ -241,12 +256,14 @@
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <span class="small">© 2026 MenikahBersama · menikahbersama.my.id</span>
+      <a href="/" class="wordmark" aria-label="MenikahBersama, beranda">Menikah<em>Bersama</em></a>
+      <span class="orn sm" aria-hidden="true"></span>
       <nav aria-label="Tautan footer">
         <a href="#tema">Tema undangan</a>
         <a href="/login.html">Masuk</a>
         <a href="/register.html">Aktivasi token</a>
       </nav>
+      <span class="small">© 2026 MenikahBersama · menikahbersama.my.id</span>
     </div>
   </footer>
 
@@ -275,6 +292,13 @@
       let activeCategory = 'all';
       let priceInfo = null;      // { normal, discount, total }
       let adminWa = '';
+      let selectedTemplate = '';  // nama tema yang dipilih dari katalog
+
+      /* ---------- Header: bayangan halus setelah digulir ---------- */
+      const masthead = document.querySelector('.masthead');
+      const onScroll = () => masthead.classList.toggle('is-stuck', window.scrollY > 8);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
 
       /* ---------- Menu seluler ---------- */
       const toggle = $('menu-toggle');
@@ -295,7 +319,7 @@
         `<li><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></li>`).join('');
       $('package-list').innerHTML = SERVICE_DETAILS.map(s => `<li>${esc(s.title)}</li>`).join('');
       $('package-name').textContent = PACKAGE_NAME;
-      $('status-line-items').innerHTML = ORDER_STATUSES.map(s => `<span><b>›</b>${esc(s.label)}</span>`).join(' ');
+      $('status-line-items').innerHTML = ORDER_STATUSES.map(s => `<span><b aria-hidden="true"></b>${esc(s.label)}</span>`).join(' ');
       $('status-line-items').style.display = 'contents';
 
       /* ---------- Tema undangan ---------- */
@@ -333,14 +357,27 @@
           grid.innerHTML = `<p class="empty-note">${templates.length ? 'Belum ada tema pada kategori ini.' : 'Katalog tema sedang disiapkan.'}</p>`;
           return;
         }
-        grid.innerHTML = list.map(t => {
+        grid.innerHTML = list.map((t, i) => {
           const href = `/u?preview=true&admin_template_preview=true&tpl_id=${encodeURIComponent(t.id)}&tpl_slug=${encodeURIComponent(t.slug || '')}`;
+          const c = t.default_colors_json || {};
+          const swatches = [c.bg, c.accent, c.text].filter(Boolean)
+            .map(col => `<i style="background:${esc(col)}"></i>`).join('');
+          const picked = selectedTemplate === t.name;
           return `
-            <a class="tpl" href="${href}" target="_blank" rel="noopener noreferrer">
-              <div class="tpl-cover">${coverHtml(t)}</div>
-              <div class="tpl-name">${esc(t.name)}</div>
-              <div class="tpl-meta"><span>${esc(t.category || 'Tema')}</span><span class="view">Lihat contoh</span></div>
-            </a>`;
+            <article class="tpl${picked ? ' is-picked' : ''}" style="--i:${i}" data-name="${esc(t.name)}">
+              <a class="tpl-link" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Lihat contoh tema ${esc(t.name)}">
+                <div class="tpl-mat">
+                  ${t.is_premium ? '<span class="tpl-badge">Premium</span>' : ''}
+                  <div class="tpl-cover">${coverHtml(t)}</div>
+                  <span class="tpl-peek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Lihat contoh</span>
+                </div>
+              </a>
+              <div class="tpl-info">
+                <a class="tpl-name" href="${href}" target="_blank" rel="noopener noreferrer">${esc(t.name)}</a>
+                <div class="tpl-meta"><span>${esc(t.category || 'Tema')}</span>${swatches ? `<span class="tpl-swatches" role="img" aria-label="Palet warna tema">${swatches}</span>` : ''}</div>
+                <button type="button" class="tpl-pick" data-pick="${esc(t.name)}">${picked ? 'Tema terpilih' : 'Pilih tema ini'}</button>
+              </div>
+            </article>`;
         }).join('');
         if (typeof window.fitCoverThumbnails === 'function') window.fitCoverThumbnails(grid);
       }
@@ -351,6 +388,31 @@
         activeCategory = b.dataset.cat;
         renderFilters();
         renderGrid();
+      });
+
+      function markPicked() {
+        document.querySelectorAll('#catalog-grid .tpl').forEach(card => {
+          const on = !!selectedTemplate && card.dataset.name === selectedTemplate;
+          card.classList.toggle('is-picked', on);
+          const btn = card.querySelector('.tpl-pick');
+          if (btn) btn.textContent = on ? 'Tema terpilih' : 'Pilih tema ini';
+        });
+      }
+
+      /* Pilih tema dari katalog: mengisi formulir pesanan, tanpa mengubah alur pemesanan */
+      $('catalog-grid').addEventListener('click', (e) => {
+        const b = e.target.closest('.tpl-pick');
+        if (!b) return;
+        const sel = $('o-template');
+        sel.value = b.dataset.pick;
+        selectedTemplate = sel.value;
+        markPicked();
+        sel.classList.remove('is-flash'); void sel.offsetWidth; sel.classList.add('is-flash');
+        $('pesan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      $('o-template').addEventListener('change', (e) => {
+        selectedTemplate = e.target.value;
+        markPicked();
       });
 
       function fillTemplateSelect() {
@@ -516,6 +578,8 @@
 
       $('order-reset').addEventListener('click', () => {
         $('order-form').reset();
+        selectedTemplate = '';
+        markPicked();
         $('order-confirm').classList.add('is-hidden');
         $('order-form').classList.remove('is-hidden');
         $('o-name').focus();
