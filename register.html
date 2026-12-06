@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aktivasi Akun — MenikahBersama</title>
+  <meta name="description" content="Aktifkan akun MenikahBersama dengan token dari admin.">
+  <meta name="theme-color" content="#f5f2ef">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Tailwind dipertahankan untuk komponen toast dari config.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { fontFamily: { sans: ['"DM Sans"', 'system-ui', 'sans-serif'], serif: ['"Cormorant Garamond"', 'Georgia', 'serif'] } } }
+    }
+  </script>
+
+  <!-- Supabase JS SDK v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="site" style="min-height:100vh;display:flex;flex-direction:column">
+
+  <header class="masthead">
+    <div class="wrap">
+      <div class="masthead-inner">
+        <a href="/" class="wordmark" aria-label="MenikahBersama, beranda">Menikah<em>Bersama</em></a>
+        <div class="small">Sudah punya akun? <a class="text-link" href="/login.html">Masuk</a></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card wide">
+      <h1>Aktivasi akun pengantin.</h1>
+      <p class="lede">Masukkan token yang dikirim admin lewat WhatsApp setelah pesanan Anda dikonfirmasi. Belum punya token? <a class="text-link" href="/#pesan">Pesan paket dulu</a>.</p>
+
+      <form id="register-form" class="auth-form" novalidate>
+        <div class="field token-field">
+          <label for="token_code">Kode token aktivasi</label>
+          <input class="input" type="text" id="token_code" name="token_code" required autocomplete="off" placeholder="WED-2027-XXXX">
+          <span id="token-status-indicator" class="hint is-hidden" style="color:var(--wa)">Token terbaca</span>
+        </div>
+
+        <div class="auth-sep">
+          <span class="label">Akun</span>
+          <div class="form-grid two">
+            <div class="field">
+            <label for="full_name">Nama lengkap pengantin</label>
+            <input class="input" type="text" id="full_name" name="full_name" required autocomplete="name" placeholder="Yogi Pradana">
+          </div>
+            <div class="field">
+            <label for="whatsapp">Nomor WhatsApp aktif</label>
+            <input class="input" type="tel" id="whatsapp" name="whatsapp" required autocomplete="tel" placeholder="081234567890">
+          </div>
+            <div class="field">
+            <label for="email">Alamat email</label>
+            <input class="input" type="email" id="email" name="email" required autocomplete="email" placeholder="nama@email.com">
+          </div>
+            <div class="field">
+            <label for="password">Kata sandi</label>
+            <input class="input" type="password" id="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter">
+          </div>
+          </div>
+        </div>
+
+        <div class="auth-sep">
+          <span class="label">Mempelai dan acara</span>
+          <div class="form-grid two">
+            <div class="field">
+            <label for="groom_name">Nama panggilan pria</label>
+            <input class="input" type="text" id="groom_name" name="groom_name" required  placeholder="Yogi">
+          </div>
+            <div class="field">
+            <label for="bride_name">Nama panggilan wanita</label>
+            <input class="input" type="text" id="bride_name" name="bride_name" required  placeholder="Rina">
+          </div>
+          </div>
+          <div class="field" style="margin-top:1.5rem">
+            <label for="wedding_date">Tanggal rencana pernikahan (akad atau resepsi)</label>
+            <input class="input" type="date" id="wedding_date" name="wedding_date" required>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn btn-primary btn-block" style="margin-top:.5rem">
+          <span id="btn-text">Aktifkan token dan buat workspace</span>
+        </button>
+      </form>
+
+      <p class="auth-foot">Sudah punya akun? <a class="text-link" href="/login.html">Masuk di sini</a>.</p>
+    </div>
+  </main>
+
+  <footer class="footer" style="padding-bottom:2.5rem">
+    <div class="wrap footer-inner">
+      <span class="small">© 2026 MenikahBersama · menikahbersama.my.id</span>
+      <nav aria-label="Tautan footer"><a href="/">Beranda</a><a href="/#pesan">Pesan paket</a></nav>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/seeder.js"></script>
+  <script>
+    // Auto set default tanggal ke 6 bulan mendatang
+    const defaultDate = new Date();
+    defaultDate.setMonth(defaultDate.getMonth() + 6);
+    document.getElementById('wedding_date').value = defaultDate.toISOString().split('T')[0];
+
+    // Cek apakah ada parameter ?token= di URL (misal dari tautan yang dikirim admin lewat WhatsApp)
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenParam = urlParams.get('token');
+    if (tokenParam) {
+      document.getElementById('token_code').value = tokenParam.toUpperCase();
+    }
+
+    const form = document.getElementById('register-form');
+    const submitBtn = document.getElementById('btn-submit');
+    const btnText = document.getElementById('btn-text');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const tokenCode = document.getElementById('token_code').value.trim().toUpperCase();
+      const fullName = document.getElementById('full_name').value.trim();
+      const whatsapp = document.getElementById('whatsapp').value.trim();
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const groomName = document.getElementById('groom_name').value.trim();
+      const brideName = document.getElementById('bride_name').value.trim();
+      const weddingDate = document.getElementById('wedding_date').value;
+
+      if (!tokenCode || !fullName || !email || !password || !groomName || !brideName || !weddingDate) {
+        showToast('Mohon lengkapi seluruh field yang bertanda *', 'warning');
+        return;
+      }
+
+      // Set Loading State
+      submitBtn.disabled = true;
+      btnText.textContent = 'Memvalidasi Token & Mempersiapkan Data...';
+
+      try {
+        const client = window.supabaseClient;
+        if (!client) {
+          throw new Error('Koneksi Supabase belum siap');
+        }
+
+        // 1. Validasi Token di tabel activation_tokens
+        const { data: tokenRecord, error: tokenError } = await client
+          .from('activation_tokens')
+          .select('*')
+          .eq('token_code', tokenCode)
+          .maybeSingle();
+
+        if (tokenError) {
+          console.error('Error cek token:', tokenError);
+          checkRlsError(tokenError);
+          throw new Error('Gagal memeriksa token: ' + tokenError.message);
+        }
+
+        if (!tokenRecord) {
+          throw new Error(`Token "${tokenCode}" tidak terdaftar di sistem. Periksa kembali kode token Anda.`);
+        }
+
+        if (tokenRecord.status !== 'unused') {
+          throw new Error(`Token "${tokenCode}" sudah digunakan pada ${formatDateIndo(tokenRecord.used_at)}.`);
+        }
+
+        // 2. Cek apakah email sudah terdaftar di tabel users
+        const { data: existingUser, error: checkUserError } = await client
+          .from('users')
+          .select('id, email')
+          .eq('email', email)
+          .maybeSingle();
+
+        if (existingUser) {
+          throw new Error(`Email ${email} sudah terdaftar. Silakan login ke akun Anda.`);
+        }
+
+        // 3. Insert Pengguna Baru ke tabel users
+        const userPayload = {
+          name: fullName,
+          email: email,
+          password_hash: password, // Pada Alpha/Beta test disimpan langsung
+          role: 'user',
+          wedding_date: weddingDate
+        };
+
+        const { data: newUser, error: insertUserError } = await client
+          .from('users')
+          .insert([userPayload])
+          .select()
+          .single();
+
+        if (insertUserError || !newUser) {
+          console.error('Error insert users:', insertUserError);
+          checkRlsError(insertUserError);
+          throw new Error('Gagal mendaftarkan user: ' + (insertUserError?.message || 'Unknown error'));
+        }
+
+        // 4. Update status token aktivasi menjadi 'used'
+        const { error: updateTokenError } = await client
+          .from('activation_tokens')
+          .update({
+            status: 'used',
+            used_by_user_id: newUser.id,
+            used_at: new Date().toISOString()
+          })
+          .eq('id', tokenRecord.id);
+
+        if (updateTokenError) {
+          console.warn('Peringatan update token:', updateTokenError);
+          checkRlsError(updateTokenError);
+        }
+
+        // 5. Jalankan seeder otomatis data pengantin (weddings, 16 checklists, 7 budgets)
+        btnText.textContent = 'Menyusun 16 Checklist & 7 Pos Anggaran...';
+        const seedResult = await window.seedNewBrideAccount(newUser.id, groomName, brideName, weddingDate);
+
+        // 6. Simpan Session Login ke LocalStorage
+        setCurrentUser({
+          id: newUser.id,
+          name: newUser.name,
+          email: newUser.email,
+          role: newUser.role,
+          wedding_date: newUser.wedding_date,
+          whatsapp: whatsapp,
+          groom_name: groomName,
+          bride_name: brideName,
+          slug: seedResult.wedding?.slug || ''
+        });
+
+        localStorage.setItem(STORAGE_KEYS.TOKEN, tokenCode);
+
+        showToast('Aktivasi Berhasil! Selamat datang di MenikahBersama 🎉', 'success', 3000);
+
+        // 7. Redirect ke Dashboard Pengantin
+        setTimeout(() => {
+          window.location.href = '/dashboard/index.html';
+        }, 1200);
+
+      } catch (err) {
+        console.error('Pendaftaran gagal:', err);
+        showToast(err.message, 'error', 5000);
+        submitBtn.disabled = false;
+        btnText.textContent = 'Aktifkan token dan buat workspace';
+      }
+    });
+  </script>
+</body>
+</html>
+

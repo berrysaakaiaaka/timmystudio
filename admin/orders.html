@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan — MenikahBersama | Wedding Planner & Undangan Digital</title>
+  <meta name="description" content="Portal Admin untuk memantau pesanan masuk dan mengubah status pesanan secara manual.">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            amber: {
+              50: '#f8eef0', 100: '#f1dde1', 200: '#e4bfc7', 300: '#d39aa6', 400: '#c0788a',
+              500: '#9b4458', 600: '#7a2e3f', 700: '#63243a', 800: '#4b1b29', 900: '#381420', 950: '#240c14'
+            },
+            brand: {
+              50: '#fffbf5',
+              100: '#f7eee1',
+              500: '#b48342',
+              600: '#996515',
+              gold: '#d4af37'
+            }
+          },
+          fontFamily: {
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase JS SDK v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="platform bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar Admin -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Left Brand & Navigation Tabs -->
+        <div class="flex items-center space-x-6">
+          <a href="/" class="flex items-center space-x-2">
+            <div class="w-8 h-8 rounded-lg gold-gradient-bg flex items-center justify-center text-white shadow-sm">
+              <i data-lucide="shield" class="w-4 h-4"></i>
+            </div>
+            <span class="font-serif text-xl font-bold tracking-tight text-slate-900">Menikah<span class="text-amber-600">Bersama</span></span>
+          </a>
+
+          <!-- Admin Nav Menu -->
+          <nav class="hidden md:flex items-center space-x-1.5">
+            <a href="/admin/tokens.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="key" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Kelola Token</span>
+            </a>
+            <a href="/admin/orders.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs">
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i>
+              <span>Pesanan</span>
+            </a>
+            <a href="/admin/templates.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="palette" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Kelola Template</span>
+            </a>
+            <a href="/admin/users.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="users" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Manajemen Akun</span>
+            </a>
+            <a href="/admin/pricing.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="tag" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Pengaturan Harga</span>
+            </a>
+            <a href="/admin/media.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Manajemen Media</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Right Profile & Logout -->
+        <div class="flex items-center space-x-4">
+          <div class="hidden sm:flex flex-col text-right">
+            <span class="text-xs font-bold text-slate-800" id="admin-name">Super Admin</span>
+            <span class="text-[11px] text-slate-400" id="admin-email">admin@platformnikah.id</span>
+          </div>
+          <button 
+            onclick="logout()" 
+            class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <div>
+      <h1 class="font-serif text-3xl font-bold text-slate-900">Pesanan</h1>
+      <p class="text-sm text-slate-500 mt-1 max-w-3xl">
+        Pesanan masuk dari formulir di website. Pembayaran dikonfirmasi manual lewat WhatsApp: ubah status sesuai perkembangan, lalu kirim token aktivasi setelah pembayaran dicek.
+      </p>
+    </div>
+
+    <!-- Filter status -->
+    <div class="flex flex-wrap items-center gap-2" id="status-filters"></div>
+
+    <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+      <input id="search" type="search" placeholder="Cari nama, nomor WhatsApp, atau kode pesanan"
+        class="w-full sm:max-w-md px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500/40 focus:outline-none">
+      <button type="button" onclick="loadOrders()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer self-start sm:self-auto">Muat ulang</button>
+    </div>
+
+    <!-- Info jika tabel belum ada -->
+    <div id="setup-note" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 space-y-1">
+      <p class="font-bold">Tabel <code>orders</code> belum tersedia di Supabase.</p>
+      <p>Jalankan isi file <code>supabase/orders.sql</code> di SQL Editor Supabase, lalu muat ulang halaman ini.</p>
+    </div>
+
+    <div id="orders-list" class="space-y-4" aria-live="polite">
+      <p class="text-sm text-slate-500">Memuat pesanan…</p>
+    </div>
+  </main>
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/orders.js"></script>
+  <script>
+    lucide.createIcons();
+
+    const currentUser = requireAuth('admin');
+    if (currentUser) {
+      document.getElementById('admin-name').textContent = currentUser.name || 'Super Admin';
+      document.getElementById('admin-email').textContent = currentUser.email || 'admin@platformnikah.id';
+    }
+
+    let allOrders = [];
+    let activeStatus = 'all';
+
+    const esc = (v) => String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+
+    const STATUS_STYLE = {
+      menunggu_konfirmasi: 'bg-amber-50 text-amber-800 border-amber-200',
+      menunggu_pembayaran: 'bg-sky-50 text-sky-800 border-sky-200',
+      diproses: 'bg-violet-50 text-violet-800 border-violet-200',
+      selesai: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+    };
+
+    function renderFilters() {
+      const counts = { all: allOrders.length };
+      ORDER_STATUSES.forEach(s => counts[s.value] = allOrders.filter(o => o.status === s.value).length);
+      const items = [{ value: 'all', label: 'Semua' }, ...ORDER_STATUSES];
+      document.getElementById('status-filters').innerHTML = items.map(s => {
+        const on = activeStatus === s.value;
+        return `<button type="button" data-status="${s.value}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}">${esc(s.label)} <span class="${on ? 'text-amber-300' : 'text-slate-400'}">${counts[s.value] || 0}</span></button>`;
+      }).join('');
+    }
+
+    function visibleOrders() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      return allOrders.filter(o => {
+        if (activeStatus !== 'all' && o.status !== activeStatus) return false;
+        if (!q) return true;
+        return [o.customer_name, o.customer_wa, o.order_code, o.customer_email].some(v => String(v || '').toLowerCase().includes(q));
+      });
+    }
+
+    function customerMessage(o) {
+      const total = formatRupiah(o.total_price);
+      const head = `Halo ${o.customer_name}, terima kasih telah memesan ${o.package_name} di MenikahBersama (kode pesanan ${o.order_code}).`;
+      switch (o.status) {
+        case 'menunggu_pembayaran':
+          return `${head}\n\nPesanan Anda sudah kami konfirmasi. Total pembayaran: ${total}.\nKami akan mengirimkan rincian rekening di pesan ini. Setelah transfer, mohon kirim bukti pembayaran di chat ini.`;
+        case 'diproses':
+          return `${head}\n\nPembayaran sudah kami terima dan pesanan Anda sedang diproses. Token aktivasi akan kami kirim segera.`;
+        case 'selesai': {
+          const link = o.token_code ? `${getAppOrigin()}/register.html?token=${encodeURIComponent(o.token_code)}` : `${getAppOrigin()}/register.html`;
+          return `${head}\n\nPesanan Anda selesai.${o.token_code ? `\nToken aktivasi: ${o.token_code}` : ''}\nAktifkan akun di: ${link}\n\nSelamat mempersiapkan hari bahagia Anda.`;
+        }
+        default:
+          return `${head}\n\nPesanan Anda sudah kami terima dan sedang kami cek. Kami kabari kembali segera.`;
+      }
+    }
+
+    function renderOrders() {
+      renderFilters();
+      const list = document.getElementById('orders-list');
+      const rows = visibleOrders();
+      if (!rows.length) {
+        list.innerHTML = `<div class="p-8 rounded-2xl border border-dashed border-slate-300 bg-white text-center text-sm text-slate-500">${allOrders.length ? 'Tidak ada pesanan yang cocok dengan filter.' : 'Belum ada pesanan masuk.'}</div>`;
+        return;
+      }
+      list.innerHTML = rows.map(o => {
+        const st = STATUS_STYLE[o.status] || STATUS_STYLE.menunggu_konfirmasi;
+        const created = o.created_at ? new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+        const chat = buildWaUrl(o.customer_wa, customerMessage(o));
+        return `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4" data-id="${esc(o.id)}">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-bold text-slate-900">${esc(o.order_code)}</span>
+                <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${st}">${esc(getOrderStatusLabel(o.status))}</span>
+              </div>
+              <h2 class="font-serif text-xl font-bold text-slate-900 mt-1">${esc(o.customer_name)}</h2>
+              <p class="text-xs text-slate-500">${esc(created)}</p>
+            </div>
+            <div class="text-right">
+              <div class="font-serif text-2xl font-bold text-slate-900">${esc(formatRupiah(o.total_price))}</div>
+              <div class="text-xs text-slate-500">${esc(o.package_name)}</div>
+            </div>
+          </div>
+
+          <dl class="grid sm:grid-cols-3 gap-3 text-sm">
+            <div><dt class="text-[11px] text-slate-500">WhatsApp</dt><dd class="font-medium">${esc(o.customer_wa)}</dd></div>
+            <div><dt class="text-[11px] text-slate-500">Email</dt><dd class="font-medium break-all">${esc(o.customer_email || '-')}</dd></div>
+            <div><dt class="text-[11px] text-slate-500">Tema undangan</dt><dd class="font-medium">${esc(o.template_name || 'Belum memilih')}</dd></div>
+          </dl>
+
+          ${o.notes ? `<div class="text-sm"><span class="text-[11px] text-slate-500 block">Catatan pelanggan</span>${esc(o.notes)}</div>` : ''}
+
+          <div class="grid sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+            <div class="space-y-1.5">
+              <label class="text-[11px] font-bold text-slate-700" for="st-${esc(o.id)}">Status pesanan</label>
+              <select id="st-${esc(o.id)}" data-action="status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500/40 focus:outline-none">
+                ${ORDER_STATUSES.map(s => `<option value="${s.value}" ${s.value === o.status ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[11px] font-bold text-slate-700" for="nt-${esc(o.id)}">Catatan admin</label>
+              <textarea id="nt-${esc(o.id)}" data-action="admin-notes" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500/40 focus:outline-none" placeholder="Hanya terlihat oleh admin">${esc(o.admin_notes || '')}</textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            ${chat ? `<a href="${chat}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Chat pelanggan via WhatsApp</a>` : ''}
+            <button type="button" data-action="token" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">${o.token_code ? 'Ganti token' : 'Sertakan token'}</button>
+            ${o.token_code ? `<span class="font-mono text-xs font-bold text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100">${esc(o.token_code)}</span>` : '<span class="text-[11px] text-slate-400">Belum ada token</span>'}
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    async function loadOrders() {
+      const note = document.getElementById('setup-note');
+      note.classList.add('hidden');
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('orders').select('*').order('created_at', { ascending: false });
+        if (error) {
+          checkRlsError(error);
+          const missing = error.code === '42P01' || error.code === 'PGRST205' || /does not exist|schema cache/i.test(error.message || '');
+          if (missing) note.classList.remove('hidden');
+          throw error;
+        }
+        allOrders = data || [];
+        renderOrders();
+      } catch (err) {
+        console.error('Gagal memuat pesanan:', err);
+        document.getElementById('orders-list').innerHTML = `<div class="p-6 rounded-2xl bg-white border border-rose-200 text-sm text-rose-700">Gagal memuat pesanan: ${esc(err.message || err)}</div>`;
+      }
+    }
+
+    async function patchOrder(id, patch) {
+      const { error } = await window.supabaseClient
+        .from('orders').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id);
+      if (error) { checkRlsError(error); showToast('Gagal menyimpan: ' + error.message, 'error'); return false; }
+      const o = allOrders.find(x => String(x.id) === String(id));
+      if (o) Object.assign(o, patch);
+      return true;
+    }
+
+    async function assignToken(id) {
+      const client = window.supabaseClient;
+      const { data: unused, error } = await client.from('activation_tokens').select('token_code').eq('status', 'unused').order('created_at', { ascending: true });
+      if (error) { showToast('Gagal membaca token: ' + error.message, 'error'); return; }
+      const taken = new Set(allOrders.map(o => o.token_code).filter(Boolean));
+      const pick = (unused || []).find(t => !taken.has(t.token_code));
+      if (!pick) { showToast('Tidak ada token tersedia. Buat token baru di halaman Kelola Token.', 'warning', 5000); return; }
+      if (await patchOrder(id, { token_code: pick.token_code })) {
+        showToast('Token ' + pick.token_code + ' disertakan pada pesanan.', 'success');
+        renderOrders();
+      }
+    }
+
+    document.getElementById('status-filters').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-status]');
+      if (!b) return;
+      activeStatus = b.dataset.status;
+      renderOrders();
+    });
+    document.getElementById('search').addEventListener('input', renderOrders);
+
+    document.getElementById('orders-list').addEventListener('change', async (e) => {
+      const card = e.target.closest('[data-id]');
+      if (!card) return;
+      const id = card.dataset.id;
+      if (e.target.dataset.action === 'status') {
+        if (await patchOrder(id, { status: e.target.value })) {
+          showToast('Status diubah menjadi ' + getOrderStatusLabel(e.target.value), 'success');
+          renderOrders();
+        }
+      } else if (e.target.dataset.action === 'admin-notes') {
+        if (await patchOrder(id, { admin_notes: e.target.value.trim() })) showToast('Catatan admin disimpan', 'success', 2000);
+      }
+    });
+    document.getElementById('orders-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="token"]');
+      if (!btn) return;
+      assignToken(btn.closest('[data-id]').dataset.id);
+    });
+
+    document.addEventListener('DOMContentLoaded', loadOrders);
+  </script>
+</body>
+</html>

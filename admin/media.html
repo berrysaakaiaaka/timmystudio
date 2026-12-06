@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Media Storage — MenikahBersama | Portal Admin</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗂️</text></svg>">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+          colors: {
+            amber: {
+              50: '#f8eef0', 100: '#f1dde1', 200: '#e4bfc7', 300: '#d39aa6', 400: '#c0788a',
+              500: '#9b4458', 600: '#7a2e3f', 700: '#63243a', 800: '#4b1b29', 900: '#381420', 950: '#240c14'
+            },
+            champagne: {
+              50: '#FAF8F5',
+              100: '#F5F0EA',
+              200: '#EADECF',
+              500: '#C5A880',
+              600: '#B08E60',
+              700: '#8E6F45',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Global Config & Helpers -->
+  <script src="/assets/js/config.js"></script>
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+  <style>
+    .checkerboard-bg {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+  </style>
+</head>
+<body class="platform bg-stone-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+  <!-- Top Admin Navbar -->
+  <header class="bg-white border-b border-stone-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Left Brand & Nav -->
+        <div class="flex items-center space-x-6">
+          <a href="/" class="flex items-center space-x-2">
+            <div class="w-8 h-8 rounded-lg gold-gradient-bg flex items-center justify-center text-white shadow-sm">
+              <i data-lucide="shield" class="w-4 h-4"></i>
+            </div>
+            <span class="font-serif text-xl font-bold tracking-tight text-slate-900">Menikah<span class="text-amber-600">Bersama</span></span>
+          </a>
+
+          <!-- Admin Nav Menu -->
+          <nav class="hidden md:flex items-center space-x-1.5">
+            <a href="/admin/tokens.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="key" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Kelola Token</span>
+            </a>
+            <a href="/admin/orders.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Pesanan</span>
+            </a>
+            <a href="/admin/templates.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="palette" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Kelola Template</span>
+            </a>
+            <a href="/admin/users.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="users" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Manajemen Akun</span>
+            </a>
+            <a href="/admin/pricing.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="tag" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Pengaturan Harga</span>
+            </a>
+            <a href="/admin/media.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i>
+              <span>Manajemen Media</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Right Profile & Logout -->
+        <div class="flex items-center space-x-4">
+          <div class="hidden sm:flex flex-col text-right">
+            <span class="text-xs font-bold text-slate-800" id="admin-name">Super Admin</span>
+            <span class="text-[11px] text-slate-400" id="admin-email">admin@platformnikah.id</span>
+          </div>
+          <button 
+            onclick="logout()" 
+            class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Mobile Scrollable Admin Nav -->
+      <div class="md:hidden flex items-center gap-1.5 overflow-x-auto pb-2.5 text-[11px]">
+        <a href="/admin/tokens.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Token</a>
+        <a href="/admin/templates.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Template</a>
+        <a href="/admin/users.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Akun</a>
+        <a href="/admin/pricing.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Harga</a>
+        <a href="/admin/media.html" class="px-2.5 py-1 rounded-lg font-bold bg-slate-900 text-white whitespace-nowrap">Media</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- Title & Action Buttons -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-3xl font-bold text-slate-900">Manajemen Media Storage</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Kelola seluruh file media unggahan Admin di Supabase Storage (<span class="font-mono text-slate-700">wedding-media</span>) untuk mengontrol kapasitas penyimpanan.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button 
+          onclick="deleteAllOrphanMedia()" 
+          id="btn-clean-orphans"
+          class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled
+        >
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Hapus Semua File Orphan (<span id="btn-orphan-count">0</span>)</span>
+        </button>
+
+        <button 
+          onclick="loadAdminMedia()" 
+          id="btn-refresh-media"
+          class="px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-slate-700 text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+        >
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Segarkan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 Metrics Card -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-slate-500">Total File Admin</span>
+          <h3 class="font-serif text-3xl font-bold text-slate-900 mt-1" id="metric-total-files">0</h3>
+          <span class="text-[11px] text-slate-400">Aset Master Template & Admin</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-stone-100 text-slate-700 flex items-center justify-center">
+          <i data-lucide="files" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-sky-700">Total Kapasitas Admin</span>
+          <h3 class="font-serif text-3xl font-bold text-sky-900 mt-1" id="metric-total-mb">0.00 MB</h3>
+          <span class="text-[11px] text-sky-600" id="metric-total-kb">0 KB digunakan</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+          <i data-lucide="hard-drive" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-emerald-700">Terpakai di Template</span>
+          <h3 class="font-serif text-3xl font-bold text-emerald-900 mt-1" id="metric-used-files">0</h3>
+          <span class="text-[11px] text-emerald-600" id="metric-used-mb">0.00 MB aktif</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-amber-700">Tidak Terpakai (Orphan)</span>
+          <h3 class="font-serif text-3xl font-bold text-amber-900 mt-1" id="metric-orphan-files">0</h3>
+          <span class="text-[11px] text-amber-600" id="metric-orphan-mb">0.00 MB bisa dihemat</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+          <i data-lucide="trash-2" class="w-6 h-6"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs flex flex-col lg:flex-row items-center justify-between gap-3">
+      <div class="relative w-full lg:w-96">
+        <input 
+          type="text" 
+          id="search-media-input" 
+          oninput="renderMediaGrid()"
+          placeholder="Cari nama file, folder template, atau nama template..." 
+          class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+        >
+        <div class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+        <select id="filter-media-type" onchange="renderMediaGrid()" class="px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+          <option value="all">Semua Tipe Media</option>
+          <option value="image">Gambar (PNG / WebP / JPG)</option>
+          <option value="video">Video (MP4 / WebM)</option>
+          <option value="audio">Audio (MP3)</option>
+          <option value="other">Lainnya</option>
+        </select>
+
+        <select id="filter-media-status" onchange="renderMediaGrid()" class="px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+          <option value="all">Semua Status</option>
+          <option value="used">Terpakai di Template</option>
+          <option value="orphan">Tidak Terpakai (Orphan)</option>
+        </select>
+
+        <select id="sort-media-by" onchange="renderMediaGrid()" class="px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+          <option value="size_desc">Ukuran Terbesar</option>
+          <option value="date_desc">Terbaru Diunggah</option>
+          <option value="name_asc">Nama File (A-Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Media Grid Container -->
+    <div id="media-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div class="col-span-full py-16 text-center bg-white rounded-3xl border border-stone-200/80 text-slate-400 text-xs">
+        <i data-lucide="loader-2" class="w-7 h-7 animate-spin mx-auto mb-2 text-amber-600"></i>
+        <span>Memindai media Admin di Supabase Storage...</span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal Lightbox Preview -->
+  <div id="media-preview-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this) closeMediaModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-stone-200">
+      <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between">
+        <div class="min-w-0 pr-4">
+          <h3 id="modal-media-title" class="font-bold text-sm text-slate-900 truncate">Pratinjau Media</h3>
+          <span id="modal-media-path" class="text-[11px] font-mono text-slate-400 block truncate">path</span>
+        </div>
+        <button type="button" onclick="closeMediaModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-stone-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-media-body" class="p-6 checkerboard-bg flex items-center justify-center max-h-[70vh] overflow-auto"></div>
+      <div class="px-5 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-3">
+        <span id="modal-media-meta" class="text-xs text-slate-500 font-mono"></span>
+        <a id="modal-media-open-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Buka URL Asli</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-6 border-t border-stone-200 bg-white text-center text-xs text-slate-400 mt-auto">
+    MenikahBersama Admin Panel © 2026 (menikahbersama.my.id). Secured with Supabase Storage.
+  </footer>
+
+  <script>
+    // 1. Auth Guard Super Admin
+    const currentUser = getCurrentUser();
+    if (!currentUser || currentUser.role !== 'admin') {
+      showToast('Akses ditolak! Halaman ini hanya untuk Administrator.', 'error');
+      setTimeout(() => {
+        window.location.href = '/login.html';
+      }, 1000);
+    }
+
+    if (currentUser) {
+      document.getElementById('admin-name').textContent = currentUser.name || 'Super Admin';
+      document.getElementById('admin-email').textContent = currentUser.email || 'admin@platformnikah.id';
+    }
+
+    // State
+    let adminMediaItems = [];
+    let allTemplatesCache = [];
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function detectMediaCategory(file) {
+      const mime = (file.mimetype || '').toLowerCase();
+      const name = (file.name || file.path || '').toLowerCase();
+      if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(name)) return 'image';
+      if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(name)) return 'video';
+      if (mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(name)) return 'audio';
+      return 'other';
+    }
+
+    function formatSizeReadable(bytes) {
+      const b = Number(bytes) || 0;
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function collectPathsReferencedInTemplate(tpl) {
+      const paths = new Set();
+      function walk(val) {
+        if (!val) return;
+        if (typeof val === 'string') {
+          const p = typeof window.extractStoragePathFromUrl === 'function'
+            ? window.extractStoragePathFromUrl(val)
+            : null;
+          if (p) paths.add(p);
+          return;
+        }
+        if (Array.isArray(val)) { val.forEach(walk); return; }
+        if (typeof val === 'object') Object.values(val).forEach(walk);
+      }
+      if (tpl) {
+        walk(tpl.preview_url);
+        walk(tpl.config_json);
+      }
+      return paths;
+    }
+
+    function stripPathReferencesFromObject(obj, targetPath) {
+      let changed = false;
+      function clean(val) {
+        if (typeof val === 'string') {
+          const p = typeof window.extractStoragePathFromUrl === 'function'
+            ? window.extractStoragePathFromUrl(val)
+            : null;
+          if (p === targetPath) {
+            changed = true;
+            return null;
+          }
+          return val;
+        }
+        if (Array.isArray(val)) {
+          return val.map(clean).filter(v => v !== null);
+        }
+        if (val && typeof val === 'object') {
+          const next = {};
+          for (const [k, v] of Object.entries(val)) {
+            next[k] = clean(v);
+          }
+          return next;
+        }
+        return val;
+      }
+      const result = clean(obj);
+      return { result, changed };
+    }
+
+    // 2. Scan Semua Media Admin di Supabase Storage (wedding-media)
+    async function loadAdminMedia() {
+      const container = document.getElementById('media-grid-container');
+      const refreshBtn = document.getElementById('btn-refresh-media');
+      if (refreshBtn) refreshBtn.disabled = true;
+
+      container.innerHTML = `
+        <div class="col-span-full py-16 text-center bg-white rounded-3xl border border-stone-200/80 text-slate-400 text-xs">
+          <i data-lucide="loader-2" class="w-7 h-7 animate-spin mx-auto mb-2 text-amber-600"></i>
+          <span>Memindai seluruh file media Admin dari Supabase Storage...</span>
+        </div>
+      `;
+      lucide.createIcons();
+
+      try {
+        const client = window.supabaseClient;
+        if (!client || !client.storage) throw new Error('Supabase Storage client tidak siap.');
+
+        // Ambil daftar templates & akun admin secara paralel
+        const [tplRes, adminUsersRes, rootListRes] = await Promise.all([
+          client.from('templates').select('id, name, slug, preview_url, config_json'),
+          client.from('users').select('id, role').eq('role', 'admin'),
+          client.storage.from('wedding-media').list('', { limit: 1000, sortBy: { column: 'name', order: 'asc' } })
+        ]);
+
+        if (tplRes.error) {
+          checkRlsError(tplRes.error);
+        }
+        allTemplatesCache = Array.isArray(tplRes.data) ? tplRes.data : [];
+        const adminIds = new Set((adminUsersRes.data || []).map(u => String(u.id)));
+
+        // Petakan storage path -> daftar template yang menggunakannya
+        const usageByPath = {};
+        for (const tpl of allTemplatesCache) {
+          const refPaths = collectPathsReferencedInTemplate(tpl);
+          for (const p of refPaths) {
+            if (!usageByPath[p]) usageByPath[p] = [];
+            usageByPath[p].push({ id: tpl.id, name: tpl.name, slug: tpl.slug });
+          }
+        }
+
+        // Kumpulkan semua file Admin:
+        // - Semua folder root SELAIN 'users' (seperti 'templates', 'admin', dll.)
+        // - Ditambah file root level (jika ada)
+        // - Ditambah folder 'users/{adminId}' milik akun role admin (jika pernah ada upload admin di sana)
+        const collectedFiles = [];
+        const seenPaths = new Set();
+
+        const pushFiles = (filesList) => {
+          for (const f of filesList) {
+            if (!f?.path || seenPaths.has(f.path)) continue;
+            seenPaths.add(f.path);
+            collectedFiles.push(f);
+          }
+        };
+
+        const rootItems = Array.isArray(rootListRes.data) ? rootListRes.data : [];
+        const prefixesToScan = [];
+
+        for (const item of rootItems) {
+          if (!item || !item.name || item.name === '.emptyFolderPlaceholder') continue;
+          if (item.id === null) {
+            if (item.name === 'users') {
+              for (const aid of adminIds) {
+                prefixesToScan.push(`users/${aid}`);
+              }
+            } else {
+              prefixesToScan.push(item.name);
+            }
+          } else {
+            const size = Number(item.metadata?.size || item.size || 0);
+            pushFiles([{
+              path: item.name,
+              name: item.name,
+              size: Number.isFinite(size) ? size : 0,
+              mimetype: item.metadata?.mimetype || '',
+              created_at: item.created_at || null,
+              updated_at: item.updated_at || null
+            }]);
+          }
+        }
+
+        // Pastikan folder default admin juga dicek jika root list kosong karena batasan
+        if (!rootItems.length) {
+          prefixesToScan.push('templates', 'admin');
+          for (const aid of adminIds) prefixesToScan.push(`users/${aid}`);
+        }
+
+        await Promise.all(prefixesToScan.map(async (prefix) => {
+          try {
+            const res = await window.listStorageFolderRecursive(prefix);
+            if (Array.isArray(res.files)) pushFiles(res.files);
+          } catch (e) {
+            console.warn('Scan prefix notice:', prefix, e);
+          }
+        }));
+
+        adminMediaItems = collectedFiles.map(file => {
+          const { data: pubData } = client.storage.from('wedding-media').getPublicUrl(file.path);
+          const publicUrl = pubData?.publicUrl || '';
+          const usedIn = usageByPath[file.path] || [];
+          return {
+            ...file,
+            publicUrl,
+            mediaType: detectMediaCategory(file),
+            usedIn,
+            isOrphan: usedIn.length === 0
+          };
+        });
+
+        updateMediaMetrics();
+        renderMediaGrid();
+      } catch (err) {
+        console.error('Error load admin media:', err);
+        container.innerHTML = `
+          <div class="col-span-full py-12 text-center bg-white rounded-3xl border border-rose-200 text-rose-600 text-xs font-semibold">
+            Gagal memuat daftar media Supabase Storage: ${escapeHtml(err.message)}
+          </div>
+        `;
+        showToast('Gagal memuat media storage: ' + err.message, 'error');
+      } finally {
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+
+    function updateMediaMetrics() {
+      const totalFiles = adminMediaItems.length;
+      const totalBytes = adminMediaItems.reduce((acc, it) => acc + (Number(it.size) || 0), 0);
+      const usedItems = adminMediaItems.filter(it => !it.isOrphan);
+      const orphanItems = adminMediaItems.filter(it => it.isOrphan);
+      const usedBytes = usedItems.reduce((acc, it) => acc + (Number(it.size) || 0), 0);
+      const orphanBytes = orphanItems.reduce((acc, it) => acc + (Number(it.size) || 0), 0);
+
+      document.getElementById('metric-total-files').textContent = totalFiles;
+      document.getElementById('metric-total-mb').textContent = `${(totalBytes / (1024 * 1024)).toFixed(2)} MB`;
+      document.getElementById('metric-total-kb').textContent = `${Math.round(totalBytes / 1024).toLocaleString('id-ID')} KB digunakan`;
+
+      document.getElementById('metric-used-files').textContent = usedItems.length;
+      document.getElementById('metric-used-mb').textContent = `${(usedBytes / (1024 * 1024)).toFixed(2)} MB aktif`;
+
+      document.getElementById('metric-orphan-files').textContent = orphanItems.length;
+      document.getElementById('metric-orphan-mb').textContent = `${(orphanBytes / (1024 * 1024)).toFixed(2)} MB bisa dihemat`;
+
+      const orphanBtn = document.getElementById('btn-clean-orphans');
+      const orphanBtnCount = document.getElementById('btn-orphan-count');
+      if (orphanBtnCount) orphanBtnCount.textContent = orphanItems.length;
+      if (orphanBtn) orphanBtn.disabled = orphanItems.length === 0;
+    }
+
+    function renderMediaGrid() {
+      const container = document.getElementById('media-grid-container');
+      const query = (document.getElementById('search-media-input')?.value || '').toLowerCase().trim();
+      const typeFilter = document.getElementById('filter-media-type')?.value || 'all';
+      const statusFilter = document.getElementById('filter-media-status')?.value || 'all';
+      const sortBy = document.getElementById('sort-media-by')?.value || 'size_desc';
+
+      let filtered = adminMediaItems.filter(item => {
+        const matchType = typeFilter === 'all' || item.mediaType === typeFilter;
+        const matchStatus = statusFilter === 'all'
+          || (statusFilter === 'used' && !item.isOrphan)
+          || (statusFilter === 'orphan' && item.isOrphan);
+        const usedText = item.usedIn.map(t => `${t.name} ${t.slug}`).join(' ').toLowerCase();
+        const matchQuery = !query
+          || item.name.toLowerCase().includes(query)
+          || item.path.toLowerCase().includes(query)
+          || usedText.includes(query);
+        return matchType && matchStatus && matchQuery;
+      });
+
+      filtered = [...filtered].sort((a, b) => {
+        if (sortBy === 'size_desc') return (b.size || 0) - (a.size || 0);
+        if (sortBy === 'name_asc') return a.name.localeCompare(b.name);
+        const da = new Date(a.updated_at || a.created_at || 0).getTime();
+        const db = new Date(b.updated_at || b.created_at || 0).getTime();
+        return db - da;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="col-span-full py-16 text-center bg-white rounded-3xl border border-stone-200/80 p-8 space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-full bg-stone-100 flex items-center justify-center text-slate-400">
+              <i data-lucide="folder-open" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-serif text-lg font-bold text-slate-800">Tidak ada media yang cocok</h4>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto">Belum ada file Admin di Storage atau ubah filter pencarian di atas.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const idx = adminMediaItems.indexOf(item);
+        const sizeLabel = formatSizeReadable(item.size);
+        const dateLabel = item.updated_at || item.created_at ? formatDateIndo(item.updated_at || item.created_at) : '-';
+        const extLabel = (item.name.split('.').pop() || 'FILE').toUpperCase();
+
+        let previewHtml = '';
+        if (item.mediaType === 'image') {
+          previewHtml = `
+            <img src="${escapeHtml(item.publicUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-105">
+          `;
+        } else if (item.mediaType === 'video') {
+          previewHtml = `
+            <video src="${escapeHtml(item.publicUrl)}#t=0.2" muted playsinline preload="metadata" class="w-full h-full object-cover"></video>
+            <div class="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
+              <span class="w-10 h-10 rounded-full bg-white/90 text-slate-900 flex items-center justify-center shadow-md">
+                <i data-lucide="play" class="w-4 h-4 fill-slate-900"></i>
+              </span>
+            </div>
+          `;
+        } else if (item.mediaType === 'audio') {
+          previewHtml = `
+            <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-amber-50 to-stone-100 gap-2">
+              <div class="w-11 h-11 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="music" class="w-5 h-5"></i>
+              </div>
+              <audio controls preload="none" src="${escapeHtml(item.publicUrl)}" class="w-full h-8"></audio>
+            </div>
+          `;
+        } else {
+          previewHtml = `
+            <div class="w-full h-full flex flex-col items-center justify-center p-4 text-slate-400">
+              <i data-lucide="file" class="w-8 h-8 mb-1"></i>
+              <span class="text-[10px] font-mono">${escapeHtml(extLabel)}</span>
+            </div>
+          `;
+        }
+
+        const statusHtml = item.isOrphan
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Orphan (Tidak Terpakai)</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 truncate max-w-full" title="${escapeHtml(item.usedIn.map(t => t.name).join(', '))}">Dipakai: ${escapeHtml(item.usedIn.map(t => t.name).join(', '))}</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200/90 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col group">
+            <!-- Visual Preview Box -->
+            <div class="relative h-44 checkerboard-bg border-b border-stone-100 overflow-hidden flex items-center justify-center ${item.mediaType !== 'audio' ? 'cursor-pointer' : ''}" ${item.mediaType !== 'audio' ? `onclick="openMediaModal(${idx})"` : ''}>
+              ${previewHtml}
+
+              <!-- Top Badges -->
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1 pointer-events-none">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/80 text-white backdrop-blur-xs font-mono">
+                  ${escapeHtml(extLabel)}
+                </span>
+              </div>
+              <div class="absolute top-2.5 right-2.5 pointer-events-none">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-slate-800 shadow-xs font-mono">
+                  ${escapeHtml(sizeLabel)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Metadata & Actions -->
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <h3 class="font-bold text-xs text-slate-900 truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h3>
+                <p class="font-mono text-[10px] text-slate-400 break-all line-clamp-2" title="${escapeHtml(item.path)}">${escapeHtml(item.path)}</p>
+                <div class="pt-0.5">${statusHtml}</div>
+                <span class="text-[10px] text-slate-400 block">${escapeHtml(dateLabel)}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 pt-2 border-t border-stone-100">
+                <button 
+                  type="button" 
+                  onclick="copyMediaUrl(${idx})" 
+                  class="px-2.5 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-slate-700 text-[11px] font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                  title="Salin URL Publik"
+                >
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin</span>
+                </button>
+
+                <button 
+                  type="button" 
+                  onclick="openMediaModal(${idx})" 
+                  class="px-2.5 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-slate-700 text-[11px] font-semibold inline-flex items-center justify-center cursor-pointer"
+                  title="Lihat Pratinjau"
+                >
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <button 
+                  type="button" 
+                  onclick="deleteMediaItem(${idx})" 
+                  class="flex-1 py-1.5 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                  title="Hapus Permanen dari Web & Supabase Storage"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Hapus</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openMediaModal(idx) {
+      const item = adminMediaItems[idx];
+      if (!item) return;
+
+      const modal = document.getElementById('media-preview-modal');
+      const body = document.getElementById('modal-media-body');
+      document.getElementById('modal-media-title').textContent = item.name;
+      document.getElementById('modal-media-path').textContent = item.path;
+      document.getElementById('modal-media-meta').textContent = `${formatSizeReadable(item.size)} • ${item.mediaType.toUpperCase()}`;
+      document.getElementById('modal-media-open-link').href = item.publicUrl;
+
+      if (item.mediaType === 'image') {
+        body.innerHTML = `<img src="${escapeHtml(item.publicUrl)}" alt="${escapeHtml(item.name)}" class="max-h-[60vh] w-auto object-contain rounded-lg shadow-sm">`;
+      } else if (item.mediaType === 'video') {
+        body.innerHTML = `<video src="${escapeHtml(item.publicUrl)}" controls autoplay loop playsinline class="max-h-[60vh] w-auto rounded-lg shadow-sm bg-black"></video>`;
+      } else if (item.mediaType === 'audio') {
+        body.innerHTML = `<audio src="${escapeHtml(item.publicUrl)}" controls autoplay class="w-full max-w-md"></audio>`;
+      } else {
+        body.innerHTML = `<div class="text-center py-8 text-slate-500 text-xs">File ${escapeHtml(item.name)} siap dibuka lewat tombol URL Asli.</div>`;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeMediaModal() {
+      const modal = document.getElementById('media-preview-modal');
+      const body = document.getElementById('modal-media-body');
+      if (body) body.innerHTML = '';
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    async function copyMediaUrl(idx) {
+      const item = adminMediaItems[idx];
+      if (!item?.publicUrl) return;
+      try {
+        await navigator.clipboard.writeText(item.publicUrl);
+        showToast('URL media berhasil disalin!', 'success');
+      } catch (e) {
+        showToast('Gagal menyalin URL.', 'warning');
+      }
+    }
+
+    async function cleanTemplateReferencesForPath(path) {
+      const client = window.supabaseClient;
+      if (!client || !allTemplatesCache.length) return;
+
+      for (const tpl of allTemplatesCache) {
+        let needsUpdate = false;
+        const updatePayload = {};
+
+        const pPrev = stripPathReferencesFromObject(tpl.preview_url, path);
+        if (pPrev.changed) {
+          tpl.preview_url = pPrev.result;
+          updatePayload.preview_url = pPrev.result;
+          needsUpdate = true;
+        }
+
+        const pCfg = stripPathReferencesFromObject(tpl.config_json, path);
+        if (pCfg.changed) {
+          tpl.config_json = pCfg.result;
+          updatePayload.config_json = pCfg.result;
+          needsUpdate = true;
+        }
+
+        if (needsUpdate) {
+          const { error } = await client
+            .from('templates')
+            .update(updatePayload)
+            .eq('id', tpl.id);
+          if (error) {
+            console.warn('Gagal membersihkan referensi template:', tpl.id, error.message);
+          }
+        }
+      }
+    }
+
+    // Hapus satu media permanen dari Supabase Storage + bersihkan referensi DB
+    async function deleteMediaItem(idx) {
+      const item = adminMediaItems[idx];
+      if (!item) return;
+
+      const warnUsed = item.usedIn.length > 0
+        ? `\n\n⚠️ PERHATIAN: File ini masih digunakan oleh template: ${item.usedIn.map(t => t.name).join(', ')}. Menghapusnya akan menghapus file dari Supabase Storage sekaligus melepaskan kaitannya di template tersebut.`
+        : '';
+
+      if (!confirm(`Hapus permanen file "${item.name}" (${formatSizeReadable(item.size)}) dari web & Supabase Storage?${warnUsed}`)) {
+        return;
+      }
+
+      try {
+        const client = window.supabaseClient;
+        if (!client || !client.storage) throw new Error('Supabase Storage belum siap.');
+
+        const { error } = await client.storage.from('wedding-media').remove([item.path]);
+        if (error) throw error;
+
+        if (item.usedIn.length > 0) {
+          await cleanTemplateReferencesForPath(item.path);
+        }
+
+        adminMediaItems.splice(idx, 1);
+        updateMediaMetrics();
+        renderMediaGrid();
+        showToast(`File "${item.name}" berhasil dihapus permanen dari Supabase Storage!`, 'success');
+      } catch (err) {
+        console.error('Delete media error:', err);
+        showToast('Gagal menghapus media: ' + err.message, 'error');
+      }
+    }
+
+    // Hapus massal seluruh file Orphan (yang tidak terpakai oleh template manapun)
+    async function deleteAllOrphanMedia() {
+      const orphans = adminMediaItems.filter(it => it.isOrphan);
+      if (!orphans.length) return;
+
+      const totalBytes = orphans.reduce((acc, it) => acc + (Number(it.size) || 0), 0);
+      if (!confirm(`Hapus permanen ${orphans.length} file orphan (${formatSizeReadable(totalBytes)}) yang sudah tidak terpakai di template manapun dari Supabase Storage?`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btn-clean-orphans');
+      if (btn) btn.disabled = true;
+
+      try {
+        const client = window.supabaseClient;
+        if (!client || !client.storage) throw new Error('Supabase Storage belum siap.');
+
+        const paths = orphans.map(it => it.path);
+        for (let i = 0; i < paths.length; i += 100) {
+          const chunk = paths.slice(i, i + 100);
+          const { error } = await client.storage.from('wedding-media').remove(chunk);
+          if (error) throw error;
+        }
+
+        const removedSet = new Set(paths);
+        adminMediaItems = adminMediaItems.filter(it => !removedSet.has(it.path));
+        updateMediaMetrics();
+        renderMediaGrid();
+        showToast(`${paths.length} file orphan (${formatSizeReadable(totalBytes)}) berhasil dibersihkan dari Supabase Storage!`, 'success');
+      } catch (err) {
+        console.error('Bulk delete orphan media error:', err);
+        showToast('Gagal membersihkan file orphan: ' + err.message, 'error');
+      } finally {
+        updateMediaMetrics();
+      }
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAdminMedia();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

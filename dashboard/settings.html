@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Akun — MenikahBersama | Wedding Planner & Undangan Digital</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💍</text></svg>">
+
+  <!-- Google Fonts: DM Sans & Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+          colors: {
+            amber: {
+              50: '#f8eef0', 100: '#f1dde1', 200: '#e4bfc7', 300: '#d39aa6', 400: '#c0788a',
+              500: '#9b4458', 600: '#7a2e3f', 700: '#63243a', 800: '#4b1b29', 900: '#381420', 950: '#240c14'
+            },
+            champagne: {
+              50: '#FAF8F5',
+              100: '#F5F0EA',
+              200: '#EADECF',
+              500: '#C5A880',
+              600: '#B08E60',
+              700: '#8E6F45',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Global Config & Helpers -->
+  <script src="/assets/js/config.js"></script>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="platform bg-[#FAF8F5] text-slate-800 font-sans min-h-screen flex antialiased">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- Left Sidebar -->
+  <aside id="sidebar" class="fixed top-0 bottom-0 left-0 z-50 w-64 bg-white border-r border-stone-200/80 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
+    <div>
+      <!-- Brand Logo -->
+      <div class="p-6 border-b border-stone-200/60 flex items-center justify-between">
+        <a href="/" class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-700 via-amber-600 to-amber-500 flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="heart" class="w-4 h-4 fill-white"></i>
+          </div>
+          <div>
+            <span class="font-serif text-lg font-bold tracking-tight text-slate-900 block leading-tight">Menikah<span class="text-amber-600">Bersama</span></span>
+            <span class="text-[10px] text-amber-700 font-semibold uppercase tracking-wider block">menikahbersama.my.id</span>
+          </div>
+        </a>
+        <button id="btn-close-sidebar" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Couple Header Small Widget -->
+      <div class="p-4 mx-4 mt-4 rounded-2xl bg-amber-50/60 border border-amber-200/60">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-900 font-serif font-bold text-base flex items-center justify-center" id="couple-initials">
+            💍
+          </div>
+          <div class="overflow-hidden">
+            <span class="text-xs font-bold text-slate-900 block truncate" id="sidebar-couple-name">Mempelai Pengantin</span>
+            <span class="text-[11px] text-amber-800 block truncate" id="sidebar-countdown-pill">Menghitung hari...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu List -->
+      <nav class="px-4 py-4 space-y-1 text-xs font-semibold">
+        <!-- 1. Ringkasan -->
+        <a href="/dashboard/index.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Ringkasan Dashboard</span>
+        </a>
+
+        <!-- 2. Identitas Calon Pengantin -->
+        <a href="/dashboard/couple.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="heart" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Identitas Calon Pengantin</span>
+        </a>
+
+        <!-- 3. Smart Budget & Katering -->
+        <a href="/dashboard/budget.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="pie-chart" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Smart Budget & Katering</span>
+        </a>
+
+        <!-- 3. Checklist Timeline -->
+        <a href="/dashboard/checklist.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="check-square" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Checklist Timeline (16)</span>
+        </a>
+
+        <!-- 4. Seserahan & Rundown -->
+        <a href="/dashboard/extras.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="gift" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Seserahan & Rundown</span>
+        </a>
+
+        <!-- 5. Master Tamu & WA -->
+        <a href="/dashboard/guests.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="users" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Master Tamu & WA RSVP</span>
+        </a>
+
+        <!-- 6. Undangan Digital -->
+        <a href="/dashboard/invitation.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="sparkles" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Edit Undangan Digital</span>
+        </a>
+
+        <!-- 7. Pengaturan Akun (ACTIVE) -->
+        <a href="/dashboard/settings.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-900 text-white shadow-sm transition-all">
+          <i data-lucide="settings" class="w-4 h-4 text-amber-400"></i>
+          <span>Pengaturan Akun</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Action & Logout -->
+    <div class="p-4 border-t border-stone-200/60">
+      <button 
+        onclick="logout()" 
+        class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors cursor-pointer"
+      >
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span>Keluar dari Akun</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+    
+    <!-- Topbar -->
+    <header class="h-16 bg-white/80 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button id="btn-open-sidebar" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-stone-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 class="font-serif text-lg sm:text-2xl font-bold text-slate-900">
+            Pengaturan Akun & Keamanan
+          </h2>
+          <span class="text-xs text-slate-500 hidden sm:inline">Kelola data profil dan keamanan login pernikahan Anda</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a 
+          href="/dashboard/index.html" 
+          class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+        >
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span class="hidden sm:inline">Kembali ke Dashboard</span>
+          <span class="sm:hidden">Kembali</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-8 space-y-8 max-w-5xl mx-auto w-full">
+
+      <!-- Grid 2 Kolom Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Kolom Kiri: Form Profil & Form Password (2 Kolom Lebar) -->
+        <div class="lg:col-span-2 space-y-8">
+          
+          <!-- Card 1: Data Profil Pengantin -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-xs">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-stone-100">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-serif text-xl font-bold text-slate-900">Profil Pengantin</h3>
+                <p class="text-xs text-slate-500">Perbarui nama lengkap dan tanggal rencana pernikahan Anda</p>
+              </div>
+            </div>
+
+            <form id="form-profile" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Pengguna *</label>
+                <input 
+                  type="text" 
+                  id="profile-name" 
+                  required 
+                  placeholder="Nama Lengkap Anda"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40 focus:outline-none"
+                >
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Email Terdaftar (Tidak dapat diubah)</label>
+                  <input 
+                    type="email" 
+                    id="profile-email" 
+                    readonly 
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-100 text-slate-500 text-xs cursor-not-allowed font-mono"
+                  >
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Pengantin</label>
+                  <input 
+                    type="text" 
+                    id="profile-phone" 
+                    placeholder="081234567890"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40 focus:outline-none font-mono"
+                  >
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Rencana Pernikahan (Akad/Hari-H)</label>
+                <input 
+                  type="date" 
+                  id="profile-wedding-date" 
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40 focus:outline-none"
+                >
+                <p class="text-[11px] text-slate-400 mt-1">Perubahan tanggal akan otomatis memperbarui hitung mundur detik demi detik dan target checklist Anda.</p>
+              </div>
+
+              <div class="pt-3 flex justify-end">
+                <button 
+                  type="submit" 
+                  id="btn-save-profile" 
+                  class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+                >
+                  <i data-lucide="save" class="w-4 h-4 text-amber-400"></i>
+                  <span id="btn-save-profile-text">Simpan Profil</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Card 2: Ubah Kata Sandi Akun -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-xs">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-stone-100">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i data-lucide="key-round" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-serif text-xl font-bold text-slate-900">Ubah Kata Sandi</h3>
+                <p class="text-xs text-slate-500">Gunakan kata sandi yang aman untuk melindungi data pernikahan Anda</p>
+              </div>
+            </div>
+
+            <form id="form-password" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi Saat Ini *</label>
+                <div class="relative">
+                  <input 
+                    type="password" 
+                    id="current-password" 
+                    required 
+                    placeholder="Masukkan kata sandi lama Anda"
+                    class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40 focus:outline-none"
+                  >
+                  <button type="button" onclick="togglePassVisibility('current-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi Baru *</label>
+                  <div class="relative">
+                    <input 
+                      type="password" 
+                      id="new-password" 
+                      required 
+                      minlength="6"
+                      placeholder="Minimal 6 karakter"
+                      class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40 focus:outline-none"
+                    >
+                    <button type="button" onclick="togglePassVisibility('new-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Kata Sandi Baru *</label>
+                  <div class="relative">
+                    <input 
+                      type="password" 
+                      id="confirm-password" 
+                      required 
+                      minlength="6"
+                      placeholder="Ulangi kata sandi baru"
+                      class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40 focus:outline-none"
+                    >
+                    <button type="button" onclick="togglePassVisibility('confirm-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 flex justify-end">
+                <button 
+                  type="submit" 
+                  id="btn-save-password" 
+                  class="px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+                >
+                  <i data-lucide="shield-check" class="w-4 h-4 text-amber-200"></i>
+                  <span id="btn-save-pass-text">Perbarui Kata Sandi</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- Kolom Kanan: Info Akun & Lisensi (1 Kolom Lebar) -->
+        <div class="space-y-6">
+          
+          <!-- Card Info Akun -->
+          <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-xs space-y-4">
+            <h4 class="font-serif text-lg font-bold text-slate-900 border-b border-stone-100 pb-3 flex items-center gap-2">
+              <i data-lucide="badge-check" class="w-5 h-5 text-amber-600"></i>
+              <span>Status Akun Lisensi</span>
+            </h4>
+
+            <div class="space-y-3 text-xs">
+              <div class="flex items-center justify-between py-1 border-b border-stone-100">
+                <span class="text-slate-500">Status Lisensi</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[11px]">
+                  Aktif (Lifetime)
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between py-1 border-b border-stone-100">
+                <span class="text-slate-500">Peran Pengguna</span>
+                <span class="font-semibold text-slate-800 capitalize" id="info-role">Pengantin</span>
+              </div>
+
+              <div class="flex items-center justify-between py-1 border-b border-stone-100">
+                <span class="text-slate-500">ID Pengguna</span>
+                <span class="font-mono text-[11px] text-slate-400 truncate max-w-[140px]" id="info-user-id">-</span>
+              </div>
+
+              <div class="flex items-center justify-between py-1">
+                <span class="text-slate-500">Penyimpanan Media</span>
+                <span class="text-slate-800 font-medium">WebP Auto-Compress</span>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-xs text-amber-900 space-y-1">
+                <div class="font-bold flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+                  <span>Fitur All-in-One Aktif</span>
+                </div>
+                <p class="text-[11px] text-amber-800 leading-relaxed">
+                  Akun Anda memiliki akses penuh ke Smart Budget, Timeline 16 Tahapan, Master Tamu WA RSVP, dan Builder Undangan Digital.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Bantuan / Support -->
+          <div class="bg-gradient-to-br from-stone-900 to-slate-900 rounded-3xl p-6 text-white space-y-3 shadow-md">
+            <div class="w-9 h-9 rounded-xl bg-white/10 text-amber-400 flex items-center justify-center">
+              <i data-lucide="help-circle" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-serif text-lg font-bold">Butuh Bantuan?</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Jika mengalami kendala teknis atau memiliki pertanyaan seputar aktivasi lisensi, hubungi tim support kami.
+            </p>
+            <div class="pt-2">
+              <a 
+                id="support-wa" href="#" 
+                target="_blank"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+              >
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>Hubungi via WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 px-8 border-t border-stone-200/70 text-center text-xs text-slate-400 bg-white/40">
+      © 2026 MenikahBersama (menikahbersama.my.id). All rights reserved.
+    </footer>
+
+  </div>
+
+  <script>
+    // 1. Auth Guard
+    const currentUser = getCurrentUser();
+    if (!currentUser) {
+      window.location.href = '/login.html';
+    }
+
+    // Toggle Password Visibility
+    window.togglePassVisibility = function(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      btn.innerHTML = isPassword 
+        ? `<i data-lucide="eye-off" class="w-4 h-4"></i>` 
+        : `<i data-lucide="eye" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    };
+
+    // Initialize Page
+    async function initPage() {
+      // Sidebar Couple Header
+      const groom = currentUser.groom_name || 'Pria';
+      const bride = currentUser.bride_name || 'Wanita';
+      document.getElementById('sidebar-couple-name').textContent = `${groom} & ${bride}`;
+      document.getElementById('couple-initials').textContent = `${groom.charAt(0)}&${bride.charAt(0)}`;
+
+      if (currentUser.wedding_date) {
+        startLiveCountdown(currentUser.wedding_date, (cd) => {
+          const pill = document.getElementById('sidebar-countdown-pill');
+          if (pill) {
+            pill.textContent = cd.isPast ? 'Acara Selesai' : `${cd.days}h ${cd.hours}j ${cd.minutes}m ${cd.seconds}d`;
+          }
+        });
+      }
+
+      // Populate Form Profil
+      document.getElementById('profile-name').value = currentUser.name || '';
+      document.getElementById('profile-email').value = currentUser.email || '';
+      document.getElementById('profile-phone').value = currentUser.phone || currentUser.phone_wa || '';
+      if (currentUser.wedding_date) {
+        document.getElementById('profile-wedding-date').value = currentUser.wedding_date.split('T')[0];
+      }
+
+      // Populate Info Akun
+      document.getElementById('info-role').textContent = currentUser.role === 'admin' ? 'Super Admin' : 'Pengantin';
+      document.getElementById('info-user-id').textContent = currentUser.id || '-';
+
+      // Load latest user data from Supabase
+      try {
+        const client = window.supabaseClient;
+        if (client) {
+          const { data: dbUser } = await client
+            .from('users')
+            .select('*')
+            .eq('id', currentUser.id)
+            .maybeSingle();
+
+          if (dbUser) {
+            if (dbUser.name) document.getElementById('profile-name').value = dbUser.name;
+            if (dbUser.phone) document.getElementById('profile-phone').value = dbUser.phone;
+            if (dbUser.wedding_date) document.getElementById('profile-wedding-date').value = dbUser.wedding_date.split('T')[0];
+            
+            // Sync with local state
+            Object.assign(currentUser, dbUser);
+            setCurrentUser(currentUser);
+          }
+        }
+      } catch (err) {
+        console.warn('Gagal sinkron data user terkini:', err);
+      }
+    }
+
+    // Form Profile Submit
+    document.getElementById('form-profile').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const newName = document.getElementById('profile-name').value.trim();
+      const newPhone = document.getElementById('profile-phone').value.trim();
+      const newWeddingDate = document.getElementById('profile-wedding-date').value || null;
+
+      const saveBtn = document.getElementById('btn-save-profile');
+      const saveText = document.getElementById('btn-save-profile-text');
+
+      saveBtn.disabled = true;
+      saveText.textContent = 'Menyimpan...';
+
+      try {
+        const client = window.supabaseClient;
+        if (!client) throw new Error('Supabase client tidak siap');
+
+        const updatePayload = {
+          name: newName
+        };
+        if (newWeddingDate) {
+          updatePayload.wedding_date = newWeddingDate;
+        }
+
+        // Try updating with phone, fallback without phone if column doesn't exist
+        let updateSuccess = false;
+        try {
+          const { error: phoneErr } = await client
+            .from('users')
+            .update({ ...updatePayload, phone: newPhone })
+            .eq('id', currentUser.id);
+
+          if (!phoneErr) {
+            updateSuccess = true;
+            currentUser.phone = newPhone;
+          } else if (phoneErr.message && phoneErr.message.includes('phone')) {
+            // Fallback without phone column
+            const { error: baseErr } = await client
+              .from('users')
+              .update(updatePayload)
+              .eq('id', currentUser.id);
+            if (baseErr) throw baseErr;
+            updateSuccess = true;
+          } else {
+            throw phoneErr;
+          }
+        } catch (innerErr) {
+          const { error: baseErr } = await client
+            .from('users')
+            .update(updatePayload)
+            .eq('id', currentUser.id);
+          if (baseErr) throw baseErr;
+          updateSuccess = true;
+        }
+
+        // Update local session
+        currentUser.name = newName;
+        if (newWeddingDate) currentUser.wedding_date = newWeddingDate;
+        setCurrentUser(currentUser);
+
+        // Also update wedding table if wedding exists
+        try {
+          if (newWeddingDate) {
+            await client
+              .from('weddings')
+              .update({ akad_date: newWeddingDate, resepsi_date: newWeddingDate })
+              .eq('user_id', currentUser.id);
+          }
+        } catch (_) {}
+
+        showToast('Profil berhasil diperbarui! ✨', 'success');
+
+      } catch (err) {
+        console.error('Gagal update profil:', err);
+        showToast('Gagal memperbarui profil: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveText.textContent = 'Simpan Profil';
+      }
+    });
+
+    // Form Password Submit
+    document.getElementById('form-password').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const currentPass = document.getElementById('current-password').value;
+      const newPass = document.getElementById('new-password').value;
+      const confirmPass = document.getElementById('confirm-password').value;
+
+      // Validasi
+      if (currentUser.password_hash && currentPass !== currentUser.password_hash) {
+        showToast('Kata sandi saat ini tidak sesuai!', 'error');
+        return;
+      }
+
+      if (newPass.length < 6) {
+        showToast('Kata sandi baru minimal 6 karakter!', 'warning');
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        showToast('Konfirmasi kata sandi baru tidak cocok!', 'error');
+        return;
+      }
+
+      const saveBtn = document.getElementById('btn-save-password');
+      const saveText = document.getElementById('btn-save-pass-text');
+
+      saveBtn.disabled = true;
+      saveText.textContent = 'Memperbarui...';
+
+      try {
+        const client = window.supabaseClient;
+        if (!client) throw new Error('Supabase client tidak siap');
+
+        const { error } = await client
+          .from('users')
+          .update({ password_hash: newPass })
+          .eq('id', currentUser.id);
+
+        if (error) {
+          checkRlsError(error);
+          throw error;
+        }
+
+        currentUser.password_hash = newPass;
+        setCurrentUser(currentUser);
+
+        document.getElementById('current-password').value = '';
+        document.getElementById('new-password').value = '';
+        document.getElementById('confirm-password').value = '';
+
+        showToast('Kata sandi berhasil diperbarui! Gunakan sandi baru pada login berikutnya. 🔒', 'success');
+
+      } catch (err) {
+        console.error('Gagal update password:', err);
+        showToast('Gagal memperbarui kata sandi: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveText.textContent = 'Perbarui Kata Sandi';
+      }
+    });
+
+    // Mobile Sidebar Toggle
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('btn-open-sidebar')?.addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-sidebar')?.addEventListener('click', () => {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    });
+    backdrop?.addEventListener('click', () => {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    });
+
+    // Run Init
+    window.addEventListener('DOMContentLoaded', () => {
+      initPage();
+      lucide.createIcons();
+    });
+  </script>
+  <script>
+    // Nomor WhatsApp admin diambil dari konfigurasi terpusat (site_settings.admin_wa)
+    getAdminWa().then(function (n) {
+      var a = document.getElementById('support-wa');
+      if (!a) return;
+      if (!n) { a.style.display = 'none'; return; }
+      a.href = buildWaUrl(n, 'Halo Admin MenikahBersama, saya butuh bantuan');
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timeline & Checklist Persiapan Nikah — MenikahBersama | Wedding Planner & Undangan Digital</title>
+  <meta name="description" content="Checklist timeline 16 tahapan pernikahan Indonesia dari H-12 hingga D-Day.">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            amber: {
+              50: '#f8eef0', 100: '#f1dde1', 200: '#e4bfc7', 300: '#d39aa6', 400: '#c0788a',
+              500: '#9b4458', 600: '#7a2e3f', 700: '#63243a', 800: '#4b1b29', 900: '#381420', 950: '#240c14'
+            },
+            brand: {
+              50: '#fffbf5',
+              100: '#f7eee1',
+              500: '#b48342',
+              600: '#996515',
+              gold: '#d4af37'
+            }
+          },
+          fontFamily: {
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase JS SDK v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="platform bg-[#F8F7F4] text-slate-800 antialiased min-h-screen flex">
+
+  <!-- Mobile Sidebar Overlay Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigasi Responsif -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-stone-200/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+    
+    <div>
+      <!-- Brand Header -->
+      <div class="h-20 flex items-center justify-between px-6 border-b border-stone-200/60">
+        <a href="/" class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-full gold-gradient-bg flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="gem" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <span class="font-serif text-xl font-bold tracking-tight text-slate-900 block leading-none">Menikah<span class="text-amber-600">Bersama</span></span>
+            <span class="text-[9px] uppercase tracking-widest text-amber-700 font-semibold">menikahbersama.my.id</span>
+          </div>
+        </a>
+
+        <!-- Close button mobile -->
+        <button id="btn-close-sidebar" class="lg:hidden text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Pasangan Info Card Ringkas -->
+      <div class="p-4 mx-4 mt-4 rounded-2xl bg-amber-50/60 border border-amber-200/60">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-amber-500/20 text-amber-900 font-serif font-bold text-base flex items-center justify-center" id="couple-initials">
+            💍
+          </div>
+          <div class="overflow-hidden">
+            <span class="text-xs font-bold text-slate-900 block truncate" id="sidebar-couple-name">Mempelai Pengantin</span>
+            <span class="text-[11px] text-amber-800 block truncate" id="sidebar-countdown-pill">Menghitung hari...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu List -->
+      <nav class="px-4 py-4 space-y-1 text-xs font-semibold">
+        <!-- 1. Ringkasan -->
+        <a href="/dashboard/index.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Ringkasan Dashboard</span>
+        </a>
+
+        <!-- 2. Identitas Calon Pengantin -->
+        <a href="/dashboard/couple.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="heart" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Identitas Calon Pengantin</span>
+        </a>
+
+        <!-- 3. Smart Budget & Katering -->
+        <a href="/dashboard/budget.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="pie-chart" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Smart Budget & Katering</span>
+        </a>
+
+        <!-- 3. Checklist Timeline (Active) -->
+        <a href="/dashboard/checklist.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-900 text-white shadow-sm transition-all">
+          <i data-lucide="check-square" class="w-4 h-4 text-amber-400"></i>
+          <span>Checklist Timeline (16)</span>
+        </a>
+
+        <!-- 4. Seserahan & Rundown -->
+        <a href="/dashboard/extras.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="gift" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Seserahan & Rundown</span>
+        </a>
+
+        <!-- 5. Master Tamu & WA -->
+        <a href="/dashboard/guests.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="users" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Master Tamu & WA RSVP</span>
+        </a>
+
+        <!-- 6. Undangan Digital -->
+        <a href="/dashboard/invitation.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="sparkles" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Edit Undangan Digital</span>
+        </a>
+
+        <!-- 7. Pengaturan Akun -->
+        <a href="/dashboard/settings.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-stone-100 hover:text-slate-900 transition-all group">
+          <i data-lucide="settings" class="w-4 h-4 text-slate-400 group-hover:text-amber-600"></i>
+          <span>Pengaturan Akun</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Action & Logout -->
+    <div class="p-4 border-t border-stone-200/60">
+      <button 
+        onclick="logout()" 
+        class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors cursor-pointer"
+      >
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span>Keluar dari Akun</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+    
+    <!-- Topbar Header -->
+    <header class="h-20 bg-white/80 backdrop-blur-md border-b border-stone-200/70 sticky top-0 z-30 px-4 sm:px-8 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button id="btn-open-sidebar" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-stone-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">
+            Timeline & Auto-Checklist Pernikahan
+          </h2>
+          <span class="text-xs text-slate-500 hidden sm:inline">16 tahapan terarah dari H-12 bulan hingga D-Day akad nikah</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button 
+          id="btn-open-add-task-modal"
+          class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4 text-amber-400"></i>
+          <span>Tambah Tugas Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-8 space-y-8 max-w-7xl mx-auto w-full">
+
+      <!-- Hero Banner Tanggal & Progress Kesiapan Acara -->
+      <div class="rounded-3xl bg-gradient-to-r from-slate-950 via-stone-900 to-amber-950 p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-semibold border border-white/10 flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                <span id="banner-wedding-date-text">Tanggal Pernikahan: -</span>
+              </span>
+              <button 
+                id="btn-open-change-date" 
+                class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[11px] font-bold border border-amber-400/30 transition-all flex items-center gap-1 cursor-pointer"
+              >
+                <i data-lucide="edit-2" class="w-3 h-3"></i>
+                <span>Ubah Tanggal</span>
+              </button>
+            </div>
+            
+            <h1 class="font-serif text-2xl sm:text-4xl font-bold tracking-tight">
+              Progress Kesiapan: <span class="gold-gradient-text" id="banner-progress-pct">0%</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-stone-300 mt-1" id="banner-progress-sub">
+              0 dari 16 tahapan telah selesai dilaksanakan.
+            </p>
+
+            <!-- Big Progress Bar -->
+            <div class="w-full max-w-lg bg-stone-800 rounded-full h-3 mt-4 overflow-hidden border border-white/10">
+              <div id="banner-progress-bar" class="gold-gradient-bg h-3 rounded-full transition-all duration-700 w-[0%]"></div>
+            </div>
+          </div>
+
+          <!-- Countdown Live Box Real-Time -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 text-center flex-shrink-0 min-w-[280px]">
+            <span class="text-[11px] uppercase tracking-widest text-amber-300 font-bold block mb-2 flex items-center justify-center gap-1.5">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Hitung Mundur Real-Time</span>
+            </span>
+            <div class="grid grid-cols-4 gap-2 text-center" id="countdown-grid">
+              <div class="bg-black/40 rounded-xl px-2 py-2 border border-white/10">
+                <span class="text-xl sm:text-2xl font-black text-white font-mono block leading-none" id="cd-days">0</span>
+                <span class="text-[9px] uppercase tracking-wider text-amber-200 font-semibold mt-1 block">Hari</span>
+              </div>
+              <div class="bg-black/40 rounded-xl px-2 py-2 border border-white/10">
+                <span class="text-xl sm:text-2xl font-black text-white font-mono block leading-none" id="cd-hours">0</span>
+                <span class="text-[9px] uppercase tracking-wider text-amber-200 font-semibold mt-1 block">Jam</span>
+              </div>
+              <div class="bg-black/40 rounded-xl px-2 py-2 border border-white/10">
+                <span class="text-xl sm:text-2xl font-black text-white font-mono block leading-none" id="cd-minutes">0</span>
+                <span class="text-[9px] uppercase tracking-wider text-amber-200 font-semibold mt-1 block">Menit</span>
+              </div>
+              <div class="bg-black/40 rounded-xl px-2 py-2 border border-white/10">
+                <span class="text-xl sm:text-2xl font-black text-amber-400 font-mono block leading-none" id="cd-seconds">0</span>
+                <span class="text-[9px] uppercase tracking-wider text-amber-200 font-semibold mt-1 block">Detik</span>
+              </div>
+            </div>
+            <span class="text-xs text-amber-100 font-medium mt-2.5 block tracking-wide" id="cd-full-string">
+              Menghitung waktu...
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tab 4 Fase + Search Input -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        
+        <!-- Tabs 4 Fase Waktu -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-stone-100 p-1.5 rounded-2xl border border-stone-200/80">
+          <button class="phase-tab px-4 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm" data-phase="all">
+            Semua Fase (<span id="count-phase-all">16</span>)
+          </button>
+          <button class="phase-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all" data-phase="H-12_H-6">
+            H-12 s/d H-6 <span class="text-[10px] opacity-70">(Awal & Venue)</span>
+          </button>
+          <button class="phase-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all" data-phase="H-6_H-3">
+            H-6 s/d H-3 <span class="text-[10px] opacity-70">(Vendor & MUA)</span>
+          </button>
+          <button class="phase-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all" data-phase="H-3_H-1">
+            H-3 s/d H-1 <span class="text-[10px] opacity-70">(KUA N1-N4 & Tamu)</span>
+          </button>
+          <button class="phase-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all" data-phase="H-30_D-Day">
+            H-30 s/d D-Day <span class="text-[10px] opacity-70">(TM & Eksekusi)</span>
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative w-full md:w-64">
+          <input 
+            type="text" 
+            id="search-task" 
+            placeholder="Cari tugas / berkas KUA..." 
+            class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40 bg-white"
+          >
+          <div class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Checklist Task Cards Grid / Container -->
+      <div id="tasks-list-container" class="space-y-3.5">
+        <div class="py-16 text-center text-slate-400 text-xs">
+          <i data-lucide="loader-2" class="w-8 h-8 animate-spin mx-auto mb-2 text-amber-600"></i>
+          <span>Memuat daftar tugas checklist...</span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 px-8 border-t border-stone-200/70 text-center text-xs text-slate-400 bg-white/40">
+      © 2026 MenikahBersama (menikahbersama.my.id). All rights reserved.
+    </footer>
+
+  </div>
+
+  <!-- Modal Edit Tanggal Pernikahan -->
+  <div id="date-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-stone-200 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+          <i data-lucide="calendar" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg font-bold text-slate-900">Ubah Tanggal Pernikahan</h3>
+          <p class="text-xs text-slate-500">Target selesai seluruh tugas akan dihitung ulang</p>
+        </div>
+      </div>
+
+      <form id="form-change-date" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Akad / Resepsi Baru *</label>
+          <input 
+            type="date" 
+            id="input-new-wedding-date" 
+            required
+            class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm font-semibold focus:ring-2 focus:ring-amber-500/40"
+          >
+        </div>
+
+        <div class="pt-3 border-t border-stone-100 flex items-center justify-end gap-2">
+          <button 
+            type="button" 
+            id="btn-cancel-date"
+            class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-600 hover:bg-stone-50"
+          >
+            Batal
+          </button>
+          <button 
+            type="submit" 
+            id="btn-save-date"
+            class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5"
+          >
+            <i data-lucide="check" class="w-4 h-4 text-amber-400"></i>
+            <span>Simpan Tanggal</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Checklist Task -->
+  <div id="task-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-stone-200 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+      
+      <button id="btn-close-task-modal" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+          <i data-lucide="check-square" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-serif text-xl font-bold text-slate-900" id="task-modal-title">Tambah Tugas Checklist</h3>
+          <p class="text-xs text-slate-500">Tentukan nama kegiatan, fase waktu, dan target bulan pelaksanaan</p>
+        </div>
+      </div>
+
+      <form id="task-form" class="space-y-4">
+        <input type="hidden" id="form-task-id">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Kegiatan / Tugas *</label>
+          <input 
+            type="text" 
+            id="form-task-title" 
+            required 
+            placeholder="Misal: Fitting busana pengantin akad & resepsi"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40"
+          >
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fase Waktu Persiapan *</label>
+            <select id="form-task-phase" required class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40">
+              <option value="H-12_H-6">H-12 s/d H-6 (Awal & Venue)</option>
+              <option value="H-6_H-3">H-6 s/d H-3 (Vendor & MUA)</option>
+              <option value="H-3_H-1">H-3 s/d H-1 (KUA N1-N4 & Tamu)</option>
+              <option value="H-30_D-Day">H-30 s/d D-Day (TM & Eksekusi)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bulan Sebelum Hari-H (Months Before)</label>
+            <div class="flex items-center gap-2">
+              <input 
+                type="number" 
+                id="form-task-months" 
+                min="0" 
+                max="24"
+                value="3" 
+                class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40"
+              >
+              <span class="text-xs text-slate-500 whitespace-nowrap">Bulan sebelum</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan / Detail Dokumen</label>
+          <textarea 
+            id="form-task-notes" 
+            rows="2" 
+            placeholder="Keterangan berkas KUA N1-N4, kontak vendor, atau penanggung jawab..."
+            class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-amber-500/40"
+          ></textarea>
+        </div>
+
+        <div class="pt-4 border-t border-stone-100 flex items-center justify-end gap-2">
+          <button 
+            type="button" 
+            id="btn-cancel-task-modal"
+            class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-600 hover:bg-stone-50"
+          >
+            Batal
+          </button>
+          <button 
+            type="submit" 
+            id="btn-save-task"
+            class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5"
+          >
+            <i data-lucide="check" class="w-4 h-4 text-amber-400"></i>
+            <span id="btn-save-task-text">Simpan Tugas</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/assets/js/config.js"></script>
+  <script>
+    lucide.createIcons();
+
+    // 1. Auth Guard
+    const currentUser = requireAuth();
+    if (!currentUser) { /* Redirect di-handle oleh requireAuth */ }
+
+    // Sidebar drawer mobile
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('btn-open-sidebar')?.addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-sidebar')?.addEventListener('click', () => {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    });
+    backdrop?.addEventListener('click', () => {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    });
+
+    // 2. State
+    let userWeddingDate = currentUser.wedding_date || null;
+    let checklists = [];
+    let activePhase = 'all';
+
+    async function initPage() {
+      // Couple info on sidebar
+      const groom = currentUser.groom_name || 'Pria';
+      const bride = currentUser.bride_name || 'Wanita';
+      document.getElementById('sidebar-couple-name').textContent = `${groom} & ${bride}`;
+      document.getElementById('couple-initials').textContent = `${groom.charAt(0)}&${bride.charAt(0)}`;
+
+      // Ambil data wedding_date terbaru dari Supabase
+      try {
+        const client = window.supabaseClient;
+        const { data: userRow } = await client
+          .from('users')
+          .select('wedding_date')
+          .eq('id', currentUser.id)
+          .maybeSingle();
+
+        if (userRow?.wedding_date) {
+          userWeddingDate = userRow.wedding_date;
+        }
+      } catch (e) {
+        console.warn('Error fetching wedding date:', e);
+      }
+
+      updateWeddingDateDisplay();
+      await loadChecklists();
+    }
+
+    let liveTimerId = null;
+
+    function updateWeddingDateDisplay() {
+      if (liveTimerId) clearInterval(liveTimerId);
+      
+      liveTimerId = startLiveCountdown(userWeddingDate, (cd) => {
+        document.getElementById('cd-days').textContent = cd.days;
+        document.getElementById('cd-hours').textContent = String(cd.hours).padStart(2, '0');
+        document.getElementById('cd-minutes').textContent = String(cd.minutes).padStart(2, '0');
+        document.getElementById('cd-seconds').textContent = String(cd.seconds).padStart(2, '0');
+        document.getElementById('cd-full-string').textContent = cd.fullText;
+        document.getElementById('sidebar-countdown-pill').textContent = cd.isPast ? 'Acara Selesai' : `${cd.days}h ${cd.hours}j ${cd.minutes}m ${cd.seconds}d`;
+      }, '08:00:00');
+
+      document.getElementById('banner-wedding-date-text').textContent = `Tanggal Pernikahan: ${formatDateIndo(userWeddingDate)}`;
+      document.getElementById('input-new-wedding-date').value = userWeddingDate ? userWeddingDate.split('T')[0] : '';
+    }
+
+    // Helper: Hitung Target Selesai (Bulan Tahun) dari wedding_date - months_before
+    function calculateTargetMonthYear(weddingDateStr, monthsBefore) {
+      if (!weddingDateStr) return 'Target: -';
+      const wDate = new Date(weddingDateStr);
+      const months = Number(monthsBefore) || 0;
+      
+      const targetDate = new Date(wDate.getFullYear(), wDate.getMonth() - months, 1);
+      const monthNames = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      
+      return `${monthNames[targetDate.getMonth()]} ${targetDate.getFullYear()}`;
+    }
+
+    // 3. Load Checklists dari Supabase
+    async function loadChecklists() {
+      const container = document.getElementById('tasks-list-container');
+      try {
+        const client = window.supabaseClient;
+        const { data, error } = await client
+          .from('planner_checklists')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('sort_order', { ascending: true });
+
+        if (error) {
+          checkRlsError(error);
+          throw error;
+        }
+
+        checklists = data || [];
+        updateProgress();
+        renderTasks();
+
+      } catch (err) {
+        console.error('Error load checklist:', err);
+        container.innerHTML = `
+          <div class="p-8 text-center text-rose-500 text-xs">
+            <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2"></i>
+            <span>Error: ${err.message}</span>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    // 4. Update Progress KPI
+    function updateProgress() {
+      const total = checklists.length;
+      const completed = checklists.filter(c => c.is_completed).length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('banner-progress-pct').textContent = `${pct}%`;
+      document.getElementById('banner-progress-sub').textContent = `${completed} dari ${total} tahapan telah selesai dilaksanakan.`;
+      document.getElementById('banner-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('count-phase-all').textContent = total;
+    }
+
+    // 5. Render Tasks List
+    function renderTasks() {
+      const container = document.getElementById('tasks-list-container');
+      const searchKey = document.getElementById('search-task').value.trim().toLowerCase();
+
+      let filtered = checklists;
+
+      // Filter by phase
+      if (activePhase !== 'all') {
+        filtered = filtered.filter(item => {
+          if (item.notes && item.notes.includes(`[${activePhase}]`)) return true;
+          return false;
+        });
+      }
+
+      // Filter by search keyword
+      if (searchKey) {
+        filtered = filtered.filter(item => 
+          (item.task_title && item.task_title.toLowerCase().includes(searchKey)) ||
+          (item.notes && item.notes.toLowerCase().includes(searchKey))
+        );
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-12 text-center text-slate-400 bg-white rounded-3xl border border-stone-200">
+            <i data-lucide="check-check" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+            <span class="text-xs">Tidak ada tugas pada fase ini atau kata kunci tidak cocok.</span>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isDone = item.is_completed;
+        const phaseMatch = item.notes ? item.notes.match(/\[(.*?)\]/) : null;
+        const phaseCode = phaseMatch ? phaseMatch[1] : '';
+        const cleanNotes = item.notes ? item.notes.replace(/\[.*?\]\s*/, '') : '';
+        
+        // Target selesai badge
+        const monthsBefore = item.months_before !== undefined && item.months_before !== null ? item.months_before : 0;
+        const targetString = calculateTargetMonthYear(userWeddingDate, monthsBefore);
+
+        const phaseBadgeClasses = {
+          'H-12_H-6': 'bg-blue-50 text-blue-800 border-blue-200',
+          'H-6_H-3': 'bg-purple-50 text-purple-800 border-purple-200',
+          'H-3_H-1': 'bg-amber-50 text-amber-800 border-amber-200',
+          'H-30_D-Day': 'bg-rose-50 text-rose-800 border-rose-200'
+        };
+
+        return `
+          <div id="card-task-${item.id}" class="p-4 sm:p-5 rounded-3xl border transition-all ${isDone ? 'bg-emerald-50/40 border-emerald-200 shadow-none' : 'bg-white border-stone-200/90 shadow-sm hover:shadow-md'} flex items-start gap-3.5">
+            
+            <!-- Checkbox -->
+            <input 
+              type="checkbox" 
+              id="task-${item.id}"
+              ${isDone ? 'checked' : ''}
+              onchange="toggleTaskStatus('${item.id}', this.checked)"
+              class="w-5 h-5 mt-1 rounded text-amber-600 focus:ring-amber-500 border-stone-300 cursor-pointer accent-amber-600 flex-shrink-0"
+            >
+
+            <!-- Detail Task -->
+            <div class="flex-1">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label for="task-${item.id}" class="text-sm font-bold cursor-pointer transition-all ${isDone ? 'line-through text-slate-400' : 'text-slate-900'}">
+                  ${item.task_title}
+                </label>
+
+                <!-- Badges -->
+                <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
+                  <!-- Target Selesai Badge -->
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-900 border border-amber-300/80">
+                    <i data-lucide="clock" class="w-3 h-3 text-amber-600"></i>
+                    <span>Target: ${targetString} (${monthsBefore} bln sblm)</span>
+                  </span>
+
+                  <!-- Phase Badge -->
+                  ${phaseCode ? `
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${phaseBadgeClasses[phaseCode] || 'bg-stone-100 text-slate-700'}">
+                      ${phaseCode}
+                    </span>
+                  ` : ''}
+                </div>
+              </div>
+
+              ${cleanNotes ? `
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed ${isDone ? 'text-slate-400' : ''}">
+                  ${cleanNotes}
+                </p>
+              ` : ''}
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex items-center gap-1 flex-shrink-0 ml-1">
+              <button 
+                onclick="editTaskItem('${item.id}')"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-amber-700 hover:bg-amber-50 transition-colors"
+                title="Edit Tugas"
+              >
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+              </button>
+              <button 
+                onclick="deleteTaskItem('${item.id}', '${item.task_title}')"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                title="Hapus Tugas"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Toggle Task Status Real-Time dengan Teknik OPTIMISTIC UI UPDATE
+    window.toggleTaskStatus = function(id, isChecked) {
+      // 1. Optimistic Update Local State
+      const task = checklists.find(c => c.id === id);
+      if (task) task.is_completed = isChecked;
+
+      // 2. Langsung Ubah Tampilan HTML saat itu juga (0 Detik)
+      const card = document.getElementById(`card-task-${id}`);
+      const label = document.querySelector(`label[for="task-${id}"]`);
+
+      if (card) {
+        if (isChecked) {
+          card.className = "p-4 sm:p-5 rounded-3xl border transition-all bg-emerald-50/40 border-emerald-200 shadow-none flex items-start gap-3.5";
+        } else {
+          card.className = "p-4 sm:p-5 rounded-3xl border transition-all bg-white border-stone-200/90 shadow-sm hover:shadow-md flex items-start gap-3.5";
+        }
+      }
+
+      if (label) {
+        if (isChecked) {
+          label.classList.add('line-through', 'text-slate-400');
+          label.classList.remove('text-slate-900');
+        } else {
+          label.classList.remove('line-through', 'text-slate-400');
+          label.classList.add('text-slate-900');
+        }
+      }
+
+      // 3. Langsung Hitung Ulang Angka Persentase pada Progress Bar di Layar
+      updateProgress();
+
+      showToast(isChecked ? 'Tahapan selesai! Luar biasa 🎉' : 'Status tugas dikembalikan belum selesai', 'info', 1500);
+
+      // 4. Kirim Update ke Supabase di Latar Belakang (Non-Blocking)
+      const client = window.supabaseClient;
+      if (client) {
+        client
+          .from('planner_checklists')
+          .update({ is_completed: isChecked })
+          .eq('id', id)
+          .then(({ error }) => {
+            if (error) {
+              console.error('Error update checklist di Supabase:', error);
+              checkRlsError(error);
+              // Rollback jika gagal
+              if (task) task.is_completed = !isChecked;
+              const cb = document.getElementById(`task-${id}`);
+              if (cb) cb.checked = !isChecked;
+              updateProgress();
+              renderTasks();
+              showToast('Gagal sinkron ke database: ' + error.message, 'error');
+            }
+          })
+          .catch(err => {
+            console.error('Network error checklist:', err);
+            if (task) task.is_completed = !isChecked;
+            const cb = document.getElementById(`task-${id}`);
+            if (cb) cb.checked = !isChecked;
+            updateProgress();
+            renderTasks();
+            showToast('Koneksi terputus: ' + err.message, 'error');
+          });
+      }
+    };
+
+    // Filter phase tabs
+    document.querySelectorAll('.phase-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.phase-tab').forEach(t => {
+          t.className = 'phase-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        });
+        tab.className = 'phase-tab px-4 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-900 shadow-sm';
+        activePhase = tab.getAttribute('data-phase');
+        renderTasks();
+      });
+    });
+
+    document.getElementById('search-task').addEventListener('input', renderTasks);
+
+    // 6. Modal Ubah Tanggal Pernikahan
+    const dateModal = document.getElementById('date-modal');
+    document.getElementById('btn-open-change-date').addEventListener('click', () => {
+      dateModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-cancel-date').addEventListener('click', () => {
+      dateModal.classList.add('hidden');
+    });
+
+    document.getElementById('form-change-date').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newDate = document.getElementById('input-new-wedding-date').value;
+      if (!newDate) return;
+
+      const saveBtn = document.getElementById('btn-save-date');
+      saveBtn.disabled = true;
+
+      try {
+        const client = window.supabaseClient;
+        // Update di tabel users
+        await client
+          .from('users')
+          .update({ wedding_date: newDate })
+          .eq('id', currentUser.id);
+
+        // Update di tabel weddings jika ada
+        await client
+          .from('weddings')
+          .update({ akad_date: newDate, resepsi_date: newDate })
+          .eq('user_id', currentUser.id);
+
+        userWeddingDate = newDate;
+        currentUser.wedding_date = newDate;
+        setCurrentUser(currentUser);
+
+        updateWeddingDateDisplay();
+        renderTasks();
+
+        showToast('Tanggal pernikahan berhasil diperbarui! Seluruh target selesai disesuaikan.', 'success');
+        dateModal.classList.add('hidden');
+
+      } catch (err) {
+        console.error('Gagal update tanggal:', err);
+        showToast('Gagal memperbarui tanggal: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    // 7. Modal CRUD Checklist Task
+    const taskModal = document.getElementById('task-modal');
+    const taskForm = document.getElementById('task-form');
+    const openAddTaskBtn = document.getElementById('btn-open-add-task-modal');
+    const closeTaskModalBtn = document.getElementById('btn-close-task-modal');
+    const cancelTaskModalBtn = document.getElementById('btn-cancel-task-modal');
+
+    function openTaskModal() {
+      taskModal.classList.remove('hidden');
+    }
+    function closeTaskModal() {
+      taskModal.classList.add('hidden');
+      taskForm.reset();
+      document.getElementById('form-task-id').value = '';
+      document.getElementById('task-modal-title').textContent = 'Tambah Tugas Checklist';
+      document.getElementById('btn-save-task-text').textContent = 'Simpan Tugas';
+    }
+
+    openAddTaskBtn.addEventListener('click', () => {
+      taskForm.reset();
+      document.getElementById('form-task-id').value = '';
+      document.getElementById('task-modal-title').textContent = 'Tambah Tugas Checklist Baru';
+      document.getElementById('btn-save-task-text').textContent = 'Simpan Tugas';
+      openTaskModal();
+    });
+
+    closeTaskModalBtn.addEventListener('click', closeTaskModal);
+    cancelTaskModalBtn.addEventListener('click', closeTaskModal);
+
+    // Edit Task
+    window.openEditTaskModal = window.editTaskItem = function(id) {
+      const item = checklists.find(c => c.id == id || String(c.id) === String(id));
+      if (!item) {
+        console.warn('Checklist item tidak ditemukan untuk id:', id);
+        return;
+      }
+
+      document.getElementById('form-task-id').value = item.id;
+      document.getElementById('task-modal-title').textContent = 'Edit Tugas Checklist';
+      document.getElementById('btn-save-task-text').textContent = 'Simpan Perubahan';
+
+      document.getElementById('form-task-title').value = item.task_title || '';
+      
+      const phaseMatch = item.notes ? item.notes.match(/\[(.*?)\]/) : null;
+      if (phaseMatch) {
+        document.getElementById('form-task-phase').value = phaseMatch[1];
+      }
+      
+      const cleanNotes = item.notes ? item.notes.replace(/\[.*?\]\s*/, '') : '';
+      document.getElementById('form-task-notes').value = cleanNotes;
+      document.getElementById('form-task-months').value = item.months_before !== undefined ? item.months_before : 3;
+
+      openTaskModal();
+    };
+
+    // Delete Task
+    window.deleteTaskItem = async function(id, title) {
+      if (!confirm(`Hapus tugas "${title}"?`)) return;
+
+      try {
+        const client = window.supabaseClient;
+        const { error } = await client
+          .from('planner_checklists')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          checkRlsError(error);
+          throw error;
+        }
+
+        showToast(`Tugas "${title}" berhasil dihapus`, 'info');
+        await loadChecklists();
+
+      } catch (err) {
+        console.error('Error delete task:', err);
+        showToast('Gagal menghapus tugas: ' + err.message, 'error');
+      }
+    };
+
+    // Submit Task Form (Insert or Update)
+    taskForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const taskId = document.getElementById('form-task-id').value;
+      const title = document.getElementById('form-task-title').value.trim();
+      const phase = document.getElementById('form-task-phase').value;
+      const months = parseInt(document.getElementById('form-task-months').value) || 0;
+      const rawNotes = document.getElementById('form-task-notes').value.trim();
+
+      const fullNotes = `[${phase}] ${rawNotes}`;
+      const saveBtn = document.getElementById('btn-save-task');
+      const saveText = document.getElementById('btn-save-task-text');
+
+      saveBtn.disabled = true;
+      saveText.textContent = 'Menyimpan...';
+
+      try {
+        const client = window.supabaseClient;
+        const payload = {
+          user_id: currentUser.id,
+          task_title: title,
+          notes: fullNotes,
+          months_before: months
+        };
+
+        if (taskId) {
+          // Update
+          const { error } = await client
+            .from('planner_checklists')
+            .update(payload)
+            .eq('id', taskId);
+
+          if (error) {
+            checkRlsError(error);
+            throw error;
+          }
+          showToast('Tugas berhasil diperbarui! ✨', 'success');
+        } else {
+          // Insert
+          payload.is_completed = false;
+          payload.sort_order = checklists.length + 1;
+
+          const { error } = await client
+            .from('planner_checklists')
+            .insert([payload]);
+
+          if (error) {
+            checkRlsError(error);
+            throw error;
+          }
+          showToast('Tugas checklist baru berhasil ditambahkan! 📋', 'success');
+        }
+
+        closeTaskModal();
+        await loadChecklists();
+
+      } catch (err) {
+        console.error('Gagal simpan task:', err);
+        showToast('Gagal menyimpan: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveText.textContent = taskId ? 'Simpan Perubahan' : 'Simpan Tugas';
+      }
+    });
+
+    initPage();
+  </script>
+</body>
+</html>
+
