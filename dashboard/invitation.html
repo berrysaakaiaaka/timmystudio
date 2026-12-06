@@ -1983,6 +1983,119 @@
         show_music: true
       }
     };
+
+    // ==========================================
+    // TEMA = TEMPLATE (dasar) + OVERRIDE PENGGUNA
+    // Tampilan dasar selalu sama dengan preview di halaman utama (config template).
+    // Yang disimpan & dikirim ke preview hanya nilai yang sengaja diubah pengguna.
+    // ==========================================
+    const THEME_STORE_VERSION = 2;
+    const DEFAULT_INTRO_TEXT = 'Dengan memohon rahmat dan ridho Allah SWT, perkenankanlah kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan putra-putri kami:';
+    // Nilai bawaan lama editor (sebelum perbaikan). Data lama yang sama persis dengan ini
+    // dianggap bukan pilihan pengguna, melainkan sisa bawaan editor.
+    const LEGACY_EDITOR_DEFAULTS = {
+      cover_frame_shape: 'grand_arch', cover_frame_ornament: 'floral_wreath', cover_style: 'classic',
+      cover_bg_mode: 'lava_lamp', cover_show_frame: true, cover_photo_as_bg: false, cover_bg_dim: 45,
+      cover_particles_enabled: true, cover_logo_shape: 'original', card_opacity: 95,
+      card_animation: 'fade-up', particle_effect: 'auto', particle_physics: 'breeze_right',
+      particle_layer: 'behind', frame_shape: 'auto',
+      couple_intro_title: 'Bride & Groom', couple_intro_text: DEFAULT_INTRO_TEXT,
+      typography: { font_heading: "'Cormorant Garamond', serif", font_body: "'Plus Jakarta Sans', sans-serif" },
+      dresscode: { title: 'Dresscode', note: '', colors: [] }
+    };
+    const THEME_FOLLOW_KEYS = [
+      'cover_frame_shape', 'cover_frame_ornament', 'cover_style', 'cover_bg_mode', 'cover_show_frame',
+      'cover_photo_as_bg', 'cover_bg_dim', 'cover_particles_enabled', 'cover_logo_shape', 'card_opacity',
+      'card_animation', 'particle_effect', 'particle_physics', 'particle_layer', 'particle_opacity',
+      'frame_shape', 'divider_preset', 'couple_intro_title', 'couple_intro_text', 'typography', 'dresscode'
+    ];
+
+    function themeEq(a, b) {
+      return JSON.stringify(a) === JSON.stringify(b);
+    }
+
+    // Nilai yang dipakai undangan bila pengguna TIDAK mengubah apa pun (sama dengan preview katalog).
+    function themeBaseline(tpl) {
+      const cfg = (tpl && tpl.config_json) || {};
+      const shape = cfg.cover_frame_shape === 'none' ? 'grand_arch' : (cfg.cover_frame_shape || 'grand_arch');
+      const bgMode = cfg.cover_bg_mode || (cfg.cover_photo_as_bg ? 'photo' : 'lava_lamp');
+      const typo = cfg.typography || {};
+      return {
+        cover_frame_shape: shape,
+        cover_frame_ornament: cfg.cover_frame_ornament || 'floral_wreath',
+        cover_style: cfg.cover_style || 'classic',
+        cover_bg_mode: bgMode,
+        cover_show_frame: cfg.cover_show_frame !== undefined ? Boolean(cfg.cover_show_frame) : (cfg.cover_frame_shape !== 'none'),
+        cover_photo_as_bg: bgMode === 'photo',
+        cover_bg_dim: cfg.cover_bg_dim !== undefined ? Number(cfg.cover_bg_dim) : 45,
+        cover_particles_enabled: cfg.cover_particles_enabled !== undefined ? Boolean(cfg.cover_particles_enabled) : true,
+        cover_logo_shape: cfg.cover_logo_shape || 'original',
+        card_opacity: cfg.card_opacity !== undefined ? Number(cfg.card_opacity) : 95,
+        card_animation: cfg.card_animation || 'fade-up',
+        particle_effect: cfg.particle_effect || 'auto',
+        particle_physics: cfg.particle_physics || 'breeze_right',
+        particle_layer: cfg.particle_layer || 'behind',
+        particle_opacity: cfg.particle_opacity !== undefined ? Number(cfg.particle_opacity) : 0.7,
+        frame_shape: cfg.frame_shape || 'auto',
+        divider_preset: cfg.divider_preset || 'floral_branch',
+        couple_intro_title: cfg.couple_intro_title || 'Bride & Groom',
+        couple_intro_text: cfg.couple_intro_text || DEFAULT_INTRO_TEXT,
+        typography: {
+          font_heading: typo.font_heading || LEGACY_EDITOR_DEFAULTS.typography.font_heading,
+          font_body: typo.font_body || LEGACY_EDITOR_DEFAULTS.typography.font_body
+        },
+        dresscode: cfg.dresscode ? JSON.parse(JSON.stringify(cfg.dresscode)) : { title: 'Dresscode', note: '', colors: [] }
+      };
+    }
+
+    // Data tersimpan versi lama menyimpan salinan bawaan editor/template. Buang yang sama dengan bawaan lama.
+    function stripLegacyThemeDefaults(saved) {
+      const out = { ...(saved || {}) };
+      if (out._v >= THEME_STORE_VERSION) return out;
+      THEME_FOLLOW_KEYS.forEach(k => {
+        if (k in out && k in LEGACY_EDITOR_DEFAULTS && themeEq(out[k], LEGACY_EDITOR_DEFAULTS[k])) delete out[k];
+      });
+      if (out.typography && typeof out.typography === 'object') {
+        const t = { ...out.typography };
+        ['font_heading', 'font_body'].forEach(f => {
+          if (t[f] === LEGACY_EDITOR_DEFAULTS.typography[f]) delete t[f];
+        });
+        if (Object.keys(t).length) out.typography = t; else delete out.typography;
+      }
+      return out;
+    }
+
+    // Menyusun customTheme untuk UI: dasar template + override tersimpan.
+    function hydrateThemeFromTemplate(tpl, saved) {
+      const base = themeBaseline(tpl);
+      const over = stripLegacyThemeDefaults(saved);
+      const merged = { ...customTheme, ...base, ...over };
+      merged.typography = { ...base.typography, ...(over.typography || {}) };
+      merged.ornaments = { ...customTheme.ornaments, ...(over.ornaments || {}) };
+      merged.sections = { ...customTheme.sections, ...(over.sections || {}) };
+      if ('cover_bg_mode' in over) merged.cover_photo_as_bg = (over.cover_bg_mode === 'photo');
+      return merged;
+    }
+
+    // Hanya nilai yang berbeda dari dasar template. Inilah yang disimpan dan dikirim ke preview.
+    function buildThemeOverrides() {
+      const tpl = templatesList.find(t => t.id === selectedTemplateId) || templatesList[0] || null;
+      const base = themeBaseline(tpl);
+      const out = JSON.parse(JSON.stringify(customTheme));
+      THEME_FOLLOW_KEYS.forEach(k => {
+        if (k === 'typography' || !(k in out)) return;
+        if (themeEq(out[k], base[k])) delete out[k];
+      });
+      if (out.typography) {
+        ['font_heading', 'font_body'].forEach(f => {
+          if (!out.typography[f] || out.typography[f] === base.typography[f]) delete out.typography[f];
+        });
+        if (!Object.keys(out.typography).length) delete out.typography;
+      }
+      if (!('cover_bg_mode' in out)) delete out.cover_photo_as_bg;
+      out._v = THEME_STORE_VERSION;
+      return out;
+    }
     let isSlugAvailable = true;
     let slugCheckTimeout = null;
     let livePreviewWindow = null;
@@ -2173,7 +2286,7 @@
               akad_date: currentUser.wedding_date || '2027-12-31',
               resepsi_date: currentUser.wedding_date || '2027-12-31',
               is_published: false,
-              custom_theme_json: customTheme
+              custom_theme_json: { _v: THEME_STORE_VERSION }
             }])
             .select()
             .single();
@@ -2225,14 +2338,13 @@
       selectedTemplateId = w.template_id || templatesList[0]?.id || 1;
       renderTemplatesCatalog();
 
-      // 3. Custom theme hydration
-      if (w.custom_theme_json && typeof w.custom_theme_json === 'object') {
-        customTheme = {
-          ...customTheme,
-          ...w.custom_theme_json,
-          ornaments: { ...customTheme.ornaments, ...(w.custom_theme_json.ornaments || {}) },
-          sections: { ...customTheme.sections, ...(w.custom_theme_json.sections || {}) }
-        };
+      // 3. Custom theme hydration: dasar = template (sama dengan preview katalog), lalu override pengguna
+      {
+        const hydTpl = templatesList.find(t => t.id === selectedTemplateId) || templatesList[0] || null;
+        const savedTheme = (w.custom_theme_json && typeof w.custom_theme_json === 'object') ? w.custom_theme_json : {};
+        customTheme = hydrateThemeFromTemplate(hydTpl, savedTheme);
+        // Data lama yang berisi sisa bawaan editor akan dibersihkan saat disimpan
+        window.__themeNeedsCleanup = !(savedTheme._v >= THEME_STORE_VERSION);
       }
 
       // Lock colors strictly to chosen template
@@ -2477,6 +2589,8 @@
 
       // Reset unsaved flag on initial hydration
       markAsSaved();
+      // Data lama masih berisi sisa bawaan editor: tandai agar dibersihkan saat Simpan
+      if (window.__themeNeedsCleanup) markAsUnsaved();
     }
 
     const populateForm = populateStudioForm;
@@ -2527,7 +2641,10 @@
 
       const frame = document.getElementById('live-preview-frame');
       const tpl = templatesList.find(t => t.id === selectedTemplateId);
+      const themeOverrides = buildThemeOverrides();
       const payload = {
+        // Kirim template lengkap agar dasar tampilan identik dengan preview katalog
+        ...(tpl ? { template: { id: tpl.id, name: tpl.name, slug: tpl.slug, config_json: tpl.config_json || {}, default_colors_json: tpl.default_colors_json || {} } } : {}),
         wedding: {
           slug: getValSafe('wedding-slug'),
           cover_photo: currentWedding?.cover_photo || currentWedding?.custom_theme_json?.cover_photo || null,
@@ -2557,10 +2674,10 @@
           gallery_json: galleryPhotos,
           love_story_json: loveStories.filter(s => s.title || s.story),
           envelopes_json: envelopes.filter(e => e.number && e.holder),
-          custom_theme_json: customTheme
+          custom_theme_json: themeOverrides
         },
         presetSlug: tpl?.slug || 'minimalist-sage',
-        custom_theme_json: customTheme
+        custom_theme_json: themeOverrides
       };
 
       if (frame && frame.contentWindow) {
@@ -2718,8 +2835,9 @@
           customTheme.secondary = tpl.default_colors_json.secondary;
         }
 
-        if (tpl.config_json) {
-          const cfg = tpl.config_json;
+        {
+          // Ganti seluruh gaya ke bawaan template baru (bukan hanya kunci yang didefinisikan template)
+          const cfg = themeBaseline(tpl);
           if (cfg.particle_opacity !== undefined) {
             customTheme.particle_opacity = cfg.particle_opacity;
             const opVal = Math.round(cfg.particle_opacity * 100);
@@ -2824,6 +2942,14 @@
             if (nEl) nEl.value = customTheme.dresscode.note || '';
             renderUserDresscodeColors();
           }
+          // Font & teks pembuka mengikuti template baru
+          customTheme.typography = { ...cfg.typography };
+          setSelectValueFuzzy(document.getElementById('select-font-heading'), cfg.typography.font_heading);
+          setSelectValueFuzzy(document.getElementById('select-font-body'), cfg.typography.font_body);
+          customTheme.couple_intro_title = cfg.couple_intro_title;
+          customTheme.couple_intro_text = cfg.couple_intro_text;
+          setValSafe('couple-intro-title', cfg.couple_intro_title);
+          setValSafe('couple-intro-text', cfg.couple_intro_text);
         }
         setCoverLogoPreview(customTheme.cover_logo_url || null);
       }
@@ -2942,7 +3068,7 @@
       try {
         await window.supabaseClient
           .from('weddings')
-          .update({ custom_theme_json: customTheme })
+          .update({ custom_theme_json: buildThemeOverrides() })
           .eq('id', currentWedding.id)
           .eq('user_id', currentUser.id);
       } catch (e) {
@@ -4408,7 +4534,7 @@
           slug: slug,
           template_id: selectedTemplateId,
           is_published: pubEl ? pubEl.checked : false,
-          custom_theme_json: customTheme,
+          custom_theme_json: buildThemeOverrides(),
 
           // Foto Sampul Utama & Profil
           cover_photo: coverUrl,
