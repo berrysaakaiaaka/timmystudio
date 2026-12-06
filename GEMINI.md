@@ -191,7 +191,7 @@ Pesanan manual via WhatsApp (SQL: `supabase/orders.sql`):
 ## 3. Aturan Arsitektur Zero-Bloat
 1. **Frontend Stack:**
    - HTML5 Semantik murni.
-   - Halaman publik (`index`, `login`, `register`) memakai `assets/css/site.css` (token desain: porselen, tinta aubergine, garnet `#7a2e3f`, blush, sage). Tailwind CDN hanya dimuat di login/register untuk komponen toast.
+   - Halaman publik (`index`, `login`, `register`) memakai `assets/css/site.css` (konsep Luxury Wedding / Romantic / Modern Editorial; token: ivory `#faf6ef`, champagne `#ebdfcb`, soft gold `#b08d57`, dusty rose `#8e5058`, mulberry `#6a2c3a`, tinta `#3a2a2d`). Ornamen floral/pembatas ada di `assets/img/ornaments.svg` (sprite, dipakai via `<use>`), pola halus di `assets/img/pattern.svg`. Template undangan (`u.html`, `invitation-core.js`, `cover-thumbnail.js`) tidak boleh terpengaruh `site.css`. Tailwind CDN hanya dimuat di login/register untuk komponen toast.
    - Dashboard & admin memakai Tailwind CDN; palet `amber` di-remap ke skala garnet pada `tailwind.config`, dan `body.platform` (style.css) menerapkan font/warna platform. Halaman undangan tamu (`u.html`) sengaja tidak diubah.
    - Google Fonts: `Cormorant Garamond` (judul) & `DM Sans` (isi). `Plus Jakarta Sans` hanya tersisa sebagai opsi font undangan.
    - Icons: Lucide Icons CDN di dashboard/admin; halaman publik memakai SVG inline.
