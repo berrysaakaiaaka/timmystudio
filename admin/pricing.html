@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengaturan Harga & Web — MenikahBersama | Wedding Planner & Undangan Digital</title>
+  <title>Pengaturan Harga & Web — Invitra | Wedding Planner & Undangan Digital</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon.png">
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
   <meta name="description" content="Portal Admin untuk mengatur harga normal, harga diskon, dan nomor WhatsApp admin pemesanan di landing page.">
 
   <!-- Tailwind CSS CDN -->
@@ -53,10 +56,7 @@
         <!-- Left Brand & Navigation Tabs -->
         <div class="flex items-center space-x-6">
           <a href="/" class="flex items-center space-x-2">
-            <div class="w-8 h-8 rounded-lg gold-gradient-bg flex items-center justify-center text-white shadow-sm">
-              <i data-lucide="shield" class="w-4 h-4"></i>
-            </div>
-            <span class="font-serif text-xl font-bold tracking-tight text-slate-900">Menikah<span class="text-amber-600">Bersama</span></span>
+            <img src="/assets/img/logo-horizontal.png" alt="Invitra" class="h-8 w-auto" width="121" height="28">
           </a>
 
           <!-- Admin Nav Menu -->
@@ -163,7 +163,7 @@
               >
             </div>
             <p class="text-[11px] text-slate-500 mt-1">
-              Harga acuan dasar paket MenikahBersama sebelum potongan diskon.
+              Harga acuan dasar paket Invitra sebelum potongan diskon.
             </p>
           </div>
 
@@ -439,7 +439,7 @@
         mainPriceEl.classList.add('text-slate-900');
       }
 
-      btnWa.href = adminWa ? buildWaUrl(adminWa, 'Halo Admin MenikahBersama, saya ingin bertanya tentang paket wedding planner dan undangan digital.') : '#';
+      btnWa.href = adminWa ? buildWaUrl(adminWa, 'Halo Admin Invitra, saya ingin bertanya tentang paket wedding planner dan undangan digital.') : '#';
     }
 
     // 5. Matikan Diskon (Set 0)

@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pesanan — MenikahBersama | Wedding Planner & Undangan Digital</title>
+  <title>Pesanan — Invitra | Wedding Planner & Undangan Digital</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon.png">
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
   <meta name="description" content="Portal Admin untuk memantau pesanan masuk dan mengubah status pesanan secara manual.">
 
   <!-- Tailwind CSS CDN -->
@@ -53,10 +56,7 @@
         <!-- Left Brand & Navigation Tabs -->
         <div class="flex items-center space-x-6">
           <a href="/" class="flex items-center space-x-2">
-            <div class="w-8 h-8 rounded-lg gold-gradient-bg flex items-center justify-center text-white shadow-sm">
-              <i data-lucide="shield" class="w-4 h-4"></i>
-            </div>
-            <span class="font-serif text-xl font-bold tracking-tight text-slate-900">Menikah<span class="text-amber-600">Bersama</span></span>
+            <img src="/assets/img/logo-horizontal.png" alt="Invitra" class="h-8 w-auto" width="121" height="28">
           </a>
 
           <!-- Admin Nav Menu -->
@@ -183,7 +183,7 @@
 
     function customerMessage(o) {
       const total = formatRupiah(o.total_price);
-      const head = `Halo ${o.customer_name}, terima kasih telah memesan ${o.package_name} di MenikahBersama (kode pesanan ${o.order_code}).`;
+      const head = `Halo ${o.customer_name}, terima kasih telah memesan ${o.package_name} di Invitra (kode pesanan ${o.order_code}).`;
       switch (o.status) {
         case 'menunggu_pembayaran':
           return `${head}\n\nPesanan Anda sudah kami konfirmasi. Total pembayaran: ${total}.\nKami akan mengirimkan rincian rekening di pesan ini. Setelah transfer, mohon kirim bukti pembayaran di chat ini.`;

@@ -1,6 +1,6 @@
 /**
  * invitation-core.js - Engine Interaksi & Penampil Undangan Publik Terpadu (Tahap A)
- * MenikahBersama - All-in-One Wedding Planner & Digital Invitation Platform (menikahbersama.my.id)
+ * Invitra - All-in-One Wedding Planner & Digital Invitation Platform (invitra.web.id)
  */
 
 // ============================================================================
@@ -2220,7 +2220,7 @@ class InvitationEngine {
     const cDate = this.wedding.akad_date || this.wedding.resepsi_date || this.weddingUser?.wedding_date;
     const formattedDate = cDate ? formatDateIndo(cDate) : 'Menuju Hari Bahagia';
 
-    document.title = `Undangan Pernikahan ${couple} — MenikahBersama | Wedding Planner & Undangan Digital`;
+    document.title = `Undangan Pernikahan ${couple} — Invitra | Wedding Planner & Undangan Digital`;
 
     // Sync teks ke Classic, Collage Scroll, & Envelope
     ['cover-couple-name', 'cover-collage-couple-name', 'cover-envelope-couple-name'].forEach(id => {
@@ -3272,7 +3272,7 @@ class InvitationEngine {
     this.renderNoticeScreen(
       'alert-circle',
       'Undangan Tidak Ditemukan',
-      msg || 'Alamat tautan undangan yang Anda buka tidak terdaftar di sistem MenikahBersama (menikahbersama.my.id).',
+      msg || 'Alamat tautan undangan yang Anda buka tidak terdaftar di sistem Invitra (invitra.web.id).',
       'Kembali ke Beranda',
       '/'
     );

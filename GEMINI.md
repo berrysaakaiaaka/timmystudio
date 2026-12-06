@@ -1,7 +1,7 @@
-# GEMINI.md - Panduan & Aturan Permanen Proyek MenikahBersama
+# GEMINI.md - Panduan & Aturan Permanen Proyek Invitra
 
-> **Sistem:** All-in-One Wedding Planner & Digital Invitation Platform — MenikahBersama (LIVE on GitHub + Vercel + Supabase)  
-> **Domain Resmi (Live):** https://menikahbersama.my.id  
+> **Sistem:** All-in-One Wedding Planner & Digital Invitation Platform — Invitra (LIVE on GitHub + Vercel + Supabase)  
+> **Domain Resmi (Live):** https://invitra.web.id  
 > **Repository GitHub:** https://github.com/yogi2610/wedding-planner-and-invitation.git  
 > **Branch Utama:** `main`
 

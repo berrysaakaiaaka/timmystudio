@@ -457,7 +457,7 @@
                 <div style="font-family:${escapeHtml(fontHeading)};font-size:17px;font-weight:700;color:${escapeHtml(textMain)};">${escapeHtml(guestName)}</div>
                 <div style="font-size:9px;color:${escapeHtml(textSec)};margin-top:2px;">Ketuk segel surat untuk membuka undangan</div>
               </div>
-              <div style="font-size:8px;text-transform:uppercase;letter-spacing:0.12em;color:${escapeHtml(textTert)};">MenikahBersama Digital Invitation</div>
+              <div style="font-size:8px;text-transform:uppercase;letter-spacing:0.12em;color:${escapeHtml(textTert)};">Invitra Digital Invitation</div>
             </div>
           </div>
           <!-- Center Wax Seal -->
@@ -515,7 +515,7 @@
                   <span>Buka Undangan</span>
                 </div>
               </div>
-              <div style="margin-top:6px;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:${escapeHtml(bottomBrandColor)};font-family:monospace;">MenikahBersama Digital Invitation</div>
+              <div style="margin-top:6px;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:${escapeHtml(bottomBrandColor)};font-family:monospace;">Invitra Digital Invitation</div>
             </div>
           </div>
         </div>

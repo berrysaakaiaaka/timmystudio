@@ -52,7 +52,7 @@
    */
   function buildOrderMessage(order) {
     const lines = [];
-    lines.push('Halo Admin MenikahBersama, saya ingin memesan paket berikut.');
+    lines.push('Halo Admin Invitra, saya ingin memesan paket berikut.');
     lines.push('');
     lines.push(`*Kode pesanan:* ${order.order_code}`);
     lines.push(`*Nama:* ${order.customer_name}`);
