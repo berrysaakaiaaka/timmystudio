@@ -75,17 +75,11 @@
       background-size: 18px 18px;
     }
 
-    /* Rail Icon Active Indicator */
+    /* Rail Icon Active Indicator (sudut tumpul) */
     .rail-btn.active {
       background-color: #1e293b;
       color: #fbbf24;
-      border-bottom: 3px solid #f59e0b;
-    }
-    @media (min-width: 1024px) {
-      .rail-btn.active {
-        border-bottom: none;
-        border-left: 3px solid #f59e0b;
-      }
+      box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.6);
     }
 
     /* Phone Mockup Frame */
@@ -198,7 +192,7 @@
     <div id="studio-tools-column" class="w-full lg:w-[480px] xl:w-[540px] flex-1 lg:flex-initial lg:h-full flex flex-col lg:flex-row shrink-0 bg-white lg:border-r border-slate-200 z-20 overflow-hidden min-h-0">
       
       <!-- Tool Rail Navigation (Horizontal scroll on Mobile < lg, Vertical Rail on Desktop lg+) -->
-      <nav class="w-full lg:w-20 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-row lg:flex-col justify-between px-1.5 py-1.5 lg:px-0 lg:py-2 shrink-0 select-none text-slate-400 overflow-x-auto lg:overflow-y-auto custom-scrollbar">
+      <nav class="w-full lg:w-20 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-row lg:flex-col justify-between px-1.5 py-1.5 lg:px-1.5 lg:py-2 shrink-0 select-none text-slate-400 overflow-x-auto lg:overflow-y-auto custom-scrollbar">
         <div class="flex flex-row lg:flex-col gap-1 lg:gap-0 lg:space-y-1 min-w-max lg:min-w-0 w-full">
           
           <!-- 1. Tema & Preset -->
@@ -206,7 +200,7 @@
             type="button" 
             onclick="switchToolTab('theme')" 
             data-tab="theme" 
-            class="rail-btn active shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-lg lg:rounded-none hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+            class="rail-btn active shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-2xl hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             title="Pilih Tema, Tipografi & Transparansi Kartu"
           >
             <i data-lucide="palette" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -218,7 +212,7 @@
             type="button" 
             onclick="switchToolTab('cover')" 
             data-tab="cover" 
-            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-lg lg:rounded-none hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-2xl hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             title="Jenis Cover, Background Cover, Kolase & Foto Sampul"
           >
             <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -230,7 +224,7 @@
             type="button" 
             onclick="switchToolTab('effects')" 
             data-tab="effects" 
-            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-lg lg:rounded-none hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-2xl hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             title="Efek Partikel, Ornamen Bunga & Bingkai Foto"
           >
             <i data-lucide="sparkle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -242,7 +236,7 @@
             type="button" 
             onclick="switchToolTab('couple')" 
             data-tab="couple" 
-            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-lg lg:rounded-none hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-2xl hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             title="Data & Foto Profil Mempelai"
           >
             <i data-lucide="heart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -254,7 +248,7 @@
             type="button" 
             onclick="switchToolTab('events')" 
             data-tab="events" 
-            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-lg lg:rounded-none hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-2xl hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             title="Jadwal Akad & Resepsi"
           >
             <i data-lucide="calendar" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -266,7 +260,7 @@
             type="button" 
             onclick="switchToolTab('media')" 
             data-tab="media" 
-            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-lg lg:rounded-none hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-2xl hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             title="Kutipan Ayat, Galeri Prewedding & Kisah Cinta"
           >
             <i data-lucide="image" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -278,7 +272,7 @@
             type="button" 
             onclick="switchToolTab('gift')" 
             data-tab="gift" 
-            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-lg lg:rounded-none hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-2xl hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             title="Amplop Digital, Kado Fisik & Musik Romantis"
           >
             <i data-lucide="gift" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -290,7 +284,7 @@
             type="button" 
             onclick="switchToolTab('sections')" 
             data-tab="sections" 
-            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-lg lg:rounded-none hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+            class="rail-btn shrink-0 lg:w-full flex flex-col items-center justify-center py-2 px-3 lg:py-3 lg:px-1 gap-1 text-[10px] font-semibold rounded-2xl hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap"
             title="Atur Tampilan Seksi (Tampilkan / Sembunyikan)"
           >
             <i data-lucide="sliders" class="w-4 h-4 sm:w-5 sm:h-5"></i>

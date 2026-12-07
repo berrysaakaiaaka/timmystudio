@@ -288,12 +288,12 @@
       </section>
 
       <!-- NAVIGATION TABS -->
-      <section class="border-b border-stone-200 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1 sm:gap-2 -mb-px overflow-x-auto custom-scrollbar whitespace-nowrap">
+      <section class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 py-1 overflow-x-auto custom-scrollbar whitespace-nowrap">
           <button 
             id="tab-btn-guests" 
             onclick="switchTab('guests')" 
-            class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-slate-900 text-slate-900 transition-colors cursor-pointer shrink-0"
+            class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-full bg-slate-900 text-white transition-colors cursor-pointer shrink-0"
           >
             <i data-lucide="list" class="w-4 h-4 text-amber-600"></i>
             <span>Kelola Tamu & WA</span>
@@ -303,7 +303,7 @@
           <button 
             id="tab-btn-wishes" 
             onclick="switchTab('wishes')" 
-            class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-stone-300 transition-colors cursor-pointer shrink-0"
+            class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-800 transition-colors cursor-pointer shrink-0"
           >
             <i data-lucide="message-square-heart" class="w-4 h-4 text-slate-400"></i>
             <span>RSVP & Ucapan</span>
@@ -1218,13 +1218,13 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
       const contentWishes = document.getElementById('tab-content-wishes');
 
       if (tab === 'guests') {
-        btnGuests.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-slate-900 text-slate-900 transition-colors cursor-pointer shrink-0';
-        btnWishes.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-stone-300 transition-colors cursor-pointer shrink-0';
+        btnGuests.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-full bg-slate-900 text-white transition-colors cursor-pointer shrink-0';
+        btnWishes.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-800 transition-colors cursor-pointer shrink-0';
         contentGuests.classList.remove('hidden');
         contentWishes.classList.add('hidden');
       } else {
-        btnWishes.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-slate-900 text-slate-900 transition-colors cursor-pointer shrink-0';
-        btnGuests.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:border-stone-300 transition-colors cursor-pointer shrink-0';
+        btnWishes.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-full bg-slate-900 text-white transition-colors cursor-pointer shrink-0';
+        btnGuests.className = 'flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-800 transition-colors cursor-pointer shrink-0';
         contentGuests.classList.add('hidden');
         contentWishes.classList.remove('hidden');
         renderWishesTab();
