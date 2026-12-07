@@ -42,6 +42,7 @@
   let cfg = { getKnowledge: () => '', getWaUrl: () => '' };
   let state = { sid: '', msgs: [] };
   let busy = false;
+  let epoch = 0; // naik setiap Clear agar balasan lama diabaikan
   let els = {};
 
   const esc = (v) => String(v == null ? '' : v)
@@ -132,6 +133,25 @@
     return wrap;
   }
 
+  function renderLog() {
+    els.log.innerHTML = '';
+    state.msgs.forEach((m) => addBubble(m.role, m.text));
+    if (els.quick) els.quick.hidden = state.msgs.some(m => m.role === 'user');
+  }
+
+  /* Hapus percakapan: sesi AI baru, kembali ke sapaan awal. */
+  function clearChat() {
+    epoch++;
+    busy = false;
+    state = { sid: newSid(), msgs: [{ role: 'bot', text: GREETING }] };
+    save();
+    renderLog();
+    els.quick.hidden = false;
+    els.send.disabled = !els.input.value.trim();
+    updateWaLinks();
+    els.input.focus();
+  }
+
   function showTyping() {
     const t = document.createElement('div');
     t.className = 'ia-msg ia-bot ia-typing';
@@ -200,6 +220,7 @@
     addBubble('user', text);
     save();
 
+    const myEpoch = epoch;
     const typing = showTyping();
     let reply = '', failed = false, soft = '';
     try {
@@ -208,6 +229,7 @@
       failed = true;
       soft = e && e.soft ? e.message : '';
     }
+    if (myEpoch !== epoch) return; // percakapan sudah di-Clear
     typing.remove();
 
     if (failed) {
@@ -250,10 +272,10 @@
       <div class="ia-nudge" hidden>Ada pertanyaan? Tanya asisten Invitra</div>
       <section class="ia-panel" id="ia-panel" role="dialog" aria-label="Asisten Invitra" hidden>
         <header class="ia-head">
-          <img src="/assets/img/logo-mark-light.png" alt="" width="40" height="29" class="ia-head-logo">
-          <div class="ia-head-text"><strong>Asisten Invitra</strong><span><i class="ia-dot"></i>Menjawab seputar layanan Invitra</span></div>
+          <strong class="ia-title">Asisten Invitra</strong>
+          <button type="button" class="ia-clear">Clear</button>
           <button type="button" class="ia-close" aria-label="Tutup chat">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
           </button>
         </header>
         <div class="ia-log" role="log" aria-live="polite"></div>
@@ -280,20 +302,19 @@
       nudge: root.querySelector('.ia-nudge'), log: root.querySelector('.ia-log'),
       quick: root.querySelector('.ia-quick'), form: root.querySelector('.ia-form'),
       input: root.querySelector('#ia-input'), send: root.querySelector('.ia-send'),
-      close: root.querySelector('.ia-close')
+      close: root.querySelector('.ia-close'), clear: root.querySelector('.ia-clear')
     };
 
     // Riwayat atau sapaan awal
     if (!state.msgs.length) {
       state.msgs.push({ role: 'bot', text: GREETING });
     }
-    state.msgs.forEach((m) => addBubble(m.role, m.text));
-    const hasUser = state.msgs.some(m => m.role === 'user');
-    els.quick.hidden = hasUser;
+    renderLog();
     els.quick.innerHTML = QUICK.map(q => `<button type="button" class="ia-chip">${esc(q)}</button>`).join('');
 
     els.fab.addEventListener('click', () => (els.root.classList.contains('is-open') ? close() : open()));
     els.close.addEventListener('click', close);
+    els.clear.addEventListener('click', clearChat);
     els.quick.addEventListener('click', (e) => { const b = e.target.closest('.ia-chip'); if (b) send(b.textContent); });
     els.form.addEventListener('submit', (e) => { e.preventDefault(); send(els.input.value); });
     els.input.addEventListener('input', () => { autosize(); els.send.disabled = busy || !els.input.value.trim(); });
