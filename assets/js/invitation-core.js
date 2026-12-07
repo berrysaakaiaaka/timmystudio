@@ -3042,7 +3042,7 @@ class InvitationEngine {
   }
 
   copyAccountNumber(num, btn) {
-    navigator.clipboard.writeText(num).then(() => {
+    copyToClipboard(num).then(() => {
       showToast('Nomor rekening disalin ke clipboard!', 'success');
       const originalHtml = btn.innerHTML;
       btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i><span>Berhasil Disalin!</span>`;

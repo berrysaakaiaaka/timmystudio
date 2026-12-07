@@ -483,3 +483,26 @@ window.normalizeWaNumber = normalizeWaNumber;
 window.buildWaUrl = buildWaUrl;
 window.getSiteSettings = getSiteSettings;
 window.getAdminWa = getAdminWa;
+
+// 9. Salin ke clipboard dengan cadangan (WebView WhatsApp/Instagram, HTTP, perangkat lama)
+function copyToClipboard(text) {
+  text = String(text == null ? '' : text);
+  function legacy() {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      var ok = false;
+      try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy-gagal'));
+    });
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).catch(legacy);
+  }
+  return legacy();
+}
+window.copyToClipboard = copyToClipboard;

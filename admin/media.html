@@ -729,7 +729,7 @@
       const item = adminMediaItems[idx];
       if (!item?.publicUrl) return;
       try {
-        await navigator.clipboard.writeText(item.publicUrl);
+        await copyToClipboard(item.publicUrl);
         showToast('URL media berhasil disalin!', 'success');
       } catch (e) {
         showToast('Gagal menyalin URL.', 'warning');

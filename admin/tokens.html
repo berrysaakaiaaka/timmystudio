@@ -446,7 +446,7 @@
 
     // 5. Fungsi Salin Single Token
     window.copySingleToken = function(code) {
-      navigator.clipboard.writeText(code).then(() => {
+      copyToClipboard(code).then(() => {
         showToast(`Token "${code}" disalin ke clipboard!`, 'success', 2500);
       }).catch(err => {
         showToast('Gagal menyalin token: ' + err, 'error');
@@ -462,7 +462,7 @@
       }
 
       const text = unusedTokens.join('\n');
-      navigator.clipboard.writeText(text).then(() => {
+      copyToClipboard(text).then(() => {
         showToast(`Berhasil menyalin ${unusedTokens.length} token unused ke clipboard! Siap dikirim ke pelanggan.`, 'success', 4500);
       }).catch(err => {
         showToast('Gagal menyalin: ' + err, 'error');

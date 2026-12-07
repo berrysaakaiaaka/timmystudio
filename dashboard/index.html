@@ -537,8 +537,10 @@
 
         // Copy Invitation Link Handler
         document.getElementById('btn-copy-invitation').addEventListener('click', () => {
-          navigator.clipboard.writeText(invitationPublicUrl).then(() => {
+          copyToClipboard(invitationPublicUrl).then(() => {
             showToast('Tautan undangan digital berhasil disalin ke clipboard!', 'success');
+          }).catch(() => {
+            prompt('Salin tautan undangan manual:', invitationPublicUrl);
           });
         });
 

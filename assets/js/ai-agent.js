@@ -281,6 +281,7 @@
         <div class="ia-log" role="log" aria-live="polite"></div>
         <div class="ia-quick"></div>
         <div class="ia-foot">
+          <a class="ia-wa-btn ia-wa" href="#pesan">${WA_ICON}<span>Lanjut chat ke WhatsApp admin</span></a>
           <form class="ia-form" autocomplete="off">
             <label class="ia-sr" for="ia-input">Tulis pertanyaan Anda</label>
             <textarea id="ia-input" rows="1" maxlength="${MAX_INPUT}" placeholder="Tulis pertanyaan Anda…"></textarea>
@@ -288,6 +289,7 @@
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
           </form>
+          <p class="ia-note">Dijawab oleh AI dan bisa keliru. Untuk pemesanan dan pembayaran, hubungi admin.</p>
         </div>
       </section>
       <button type="button" class="ia-fab" aria-label="Buka asisten AI Invitra" aria-expanded="false" aria-controls="ia-panel">

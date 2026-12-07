@@ -1548,7 +1548,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
     function copyGuestLink(guestName, e) {
       if (e) e.stopPropagation();
       const url = getGuestInvitationUrl(guestName);
-      navigator.clipboard.writeText(url).then(() => {
+      copyToClipboard(url).then(() => {
         showToast(`Tautan undangan untuk "${guestName}" disalin!`, 'success');
       }).catch(() => {
         prompt('Salin tautan undangan manual:', url);
@@ -1565,7 +1565,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
       const text = compileWaMessage(template, guest);
 
       try {
-        await navigator.clipboard.writeText(text);
+        await copyToClipboard(text);
         showToast(`Teks WA lengkap untuk "${guest.name}" berhasil disalin!`, 'success');
         
         // Optimistic UI: mark as sent

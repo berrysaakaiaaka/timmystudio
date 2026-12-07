@@ -138,3 +138,20 @@ body.platform .font-serif { letter-spacing: -0.005em; }
 body.platform .gold-gradient-bg { background: #7a2e3f; }
 body.platform .gold-gradient-text { background: none; -webkit-text-fill-color: currentColor; color: #7a2e3f; }
 body.platform ::selection { background: #e8d9d6; color: #2b2128; }
+
+/* ---------- Kompatibilitas perangkat ---------- */
+/* Browser tanpa satuan dvh (iOS < 15.4, Android lama): kelas Tailwind arbitrer memakai vh */
+@supports not (height: 100dvh) {
+  .h-\[100dvh\] { height: 100vh; }
+  .min-h-\[100dvh\] { min-height: 100vh; }
+  .min-h-\[75dvh\] { min-height: 75vh; }
+  .max-h-\[90dvh\] { max-height: 90vh; }
+  .h-\[calc\(100dvh-56px\)\] { height: calc(100vh - 56px); }
+  .max-h-\[calc\(100dvh-185px\)\] { max-height: calc(100vh - 185px); }
+  @media (min-width: 640px) { .sm\:h-\[calc\(100dvh-64px\)\] { height: calc(100vh - 64px); } }
+}
+/* iOS Safari memperbesar halaman saat kolom isian berfont < 16px */
+@media (max-width: 767.98px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select, textarea { font-size: 16px; }
+}

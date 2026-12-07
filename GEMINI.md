@@ -239,3 +239,9 @@ Tujuannya agar deploy otomatis di Vercel langsung sinkron dan website live selal
 - Panel chat: header "Asisten Invitra" + tombol Clear (hapus percakapan, sesi AI baru) + tombol tutup; layar penuh di ponsel.
 - Panel chat punya tombol lanjut ke WhatsApp admin (nomor dari `site_settings.admin_wa`). Bila nomor belum diatur, tombol menuju formulir pemesanan.
 - Batas: pesan maks 300 karakter, 20 pertanyaan per 5 menit per IP (best-effort).
+
+## Kompatibilitas perangkat
+- `copyToClipboard()` di `assets/js/config.js`: salin ke clipboard dengan cadangan `execCommand` (WebView WhatsApp/Instagram, HTTP, perangkat lama). Jangan panggil `navigator.clipboard` langsung.
+- Tinggi layar memakai `vh` sebagai cadangan sebelum `dvh` (u.html, style.css, site.css). Kelas Tailwind arbitrer `*-[..dvh]` punya cadangan di blok `@supports not (height: 100dvh)`.
+- Kolom isian dipaksa 16px di layar < 768px agar iOS Safari tidak zoom saat fokus.
+- Batas dukungan: browser sejak sekitar 2020 (Chrome/Edge 80+, Safari 14.1+, Samsung Internet 13+); kode memakai `?.` dan `??`.

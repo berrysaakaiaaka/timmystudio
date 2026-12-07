@@ -48,6 +48,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&family=Nunito:wght@300;400;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
+
+/* ---------- Kompatibilitas perangkat ---------- */
+/* Browser tanpa satuan dvh (iOS < 15.4, Android lama): kelas Tailwind arbitrer memakai vh */
+@supports not (height: 100dvh) {
+  .h-\[100dvh\] { height: 100vh; }
+  .min-h-\[100dvh\] { min-height: 100vh; }
+  .min-h-\[75dvh\] { min-height: 75vh; }
+  .max-h-\[90dvh\] { max-height: 90vh; }
+  .h-\[calc\(100dvh-56px\)\] { height: calc(100vh - 56px); }
+  .max-h-\[calc\(100dvh-185px\)\] { max-height: calc(100vh - 185px); }
+  @media (min-width: 640px) { .sm\:h-\[calc\(100dvh-64px\)\] { height: calc(100vh - 64px); } }
+}
+/* iOS Safari memperbesar halaman saat kolom isian berfont < 16px */
+@media (max-width: 767.98px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select, textarea { font-size: 16px; }
+}
+
     :root {
       --font-heading: 'Cormorant Garamond', Georgia, serif;
       --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -77,6 +95,8 @@
 
     html.cover-locked, body.cover-locked {
       overflow: hidden !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
       height: 100dvh !important;
       max-height: 100dvh !important;
     }
@@ -409,6 +429,8 @@
       margin-right: auto;
       width: 100%;
       max-width: 28rem;
+      height: 100vh;
+      min-height: 100vh;
       height: 100dvh;
       min-height: 100dvh;
       box-sizing: border-box;
@@ -441,12 +463,15 @@
 
     /* Adaptive & Responsive Cover Frame Sizing */
     #cover-photo-frame {
+      height: clamp(145px, 34vh, 265px);
       height: clamp(145px, 34dvh, 265px);
       width: auto;
       max-width: min(68vw, 240px);
     }
     #cover-photo-frame.cover-frame-circle_royal,
     #cover-photo-frame.cover-frame-octagon_heritage {
+      height: clamp(140px, 30vh, 220px);
+      width: clamp(140px, 30vh, 220px);
       height: clamp(140px, 30dvh, 220px);
       width: clamp(140px, 30dvh, 220px);
     }
