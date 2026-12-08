@@ -122,7 +122,7 @@ body.site {
   min-height: 3.1rem; padding: 0.8rem 1.75rem;
   font: 600 .78rem/1.2 var(--font-body); letter-spacing: .14em; text-transform: uppercase;
   text-decoration: none; cursor: pointer;
-  border: 1px solid transparent; border-radius: 0;
+  border: 1px solid transparent; border-radius: 999px;
   transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
 }
 .btn:active { transform: translateY(1px); }
@@ -586,7 +586,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .input {
   width: 100%; min-height: 3.1rem; padding: .7rem .95rem;
   font: 400 1rem/1.4 var(--font-body); color: var(--ink);
-  background: var(--ivory); border: 1px solid rgba(58, 42, 45, .26); border-radius: 0;
+  background: var(--ivory); border: 1px solid rgba(58, 42, 45, .26); border-radius: 14px;
   transition: border-color .25s, background-color .25s, box-shadow .25s;
   appearance: none; -webkit-appearance: none;
 }
