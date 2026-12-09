@@ -560,10 +560,10 @@
           const picked = pickedName && pickedName === t.name;
           return `
             <article class="tpl reveal${picked ? ' is-picked' : ''}" style="--d:${Math.min(i, 7) * 0.06}s">
-              <a class="tpl-link" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Lihat contoh tema ${esc(t.name)} (tab baru)">
+              <a class="tpl-link" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Preview tema ${esc(t.name)} (tab baru)">
                 <div class="tpl-frame">
                   <div class="tpl-cover">${coverHtml(t)}</div>
-                  <span class="tpl-hover">Lihat contoh ${ICON_ARROW}</span>
+                  <span class="tpl-hover">Preview ${ICON_ARROW}</span>
                 </div>
               </a>
               <div class="tpl-info">
