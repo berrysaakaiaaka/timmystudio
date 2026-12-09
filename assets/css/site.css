@@ -175,8 +175,8 @@ body.site {
 }
 .wordmark em { font-style: italic; font-weight: 500; color: var(--rose-deep); }
 .wordmark .orn-rings { width: 1.8rem; height: 1.2rem; }
-.wordmark .brand-logo { display: block; height: 2.5rem; width: auto; }
-.footer .wordmark .brand-logo { height: 2.75rem; }
+.wordmark .brand-logo { display: block; height: 2.75rem; width: auto; }
+.footer .wordmark .brand-logo { height: 3.25rem; }
 .nav { grid-area: nav; display: none; gap: 2.25rem; justify-self: start; }
 .nav a {
   position: relative; font-size: .72rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
@@ -220,7 +220,7 @@ body.site {
 
 @media (max-width: 23.99rem) {
   .wordmark { font-size: 1.45rem; gap: .4rem; }
-  .wordmark .brand-logo { height: 2rem; }
+  .wordmark .brand-logo { height: 2.4rem; }
   .wordmark .orn-rings { display: none; }
 }
 .masthead-actions .small { text-align: right; line-height: 1.3; }
