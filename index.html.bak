@@ -273,54 +273,44 @@
             </ol>
           </aside>
 
-<div class="reveal" style="--d:.1s">
-  <div class="form-card">
-    <form class="form" id="order-form" novalidate style="margin-top:0">
-      <p class="fieldset-title">Data Anda</p>
+          <div class="reveal" style="--d:.1s">
+            <div class="form-card">
+              <form class="form" id="order-form" novalidate style="margin-top:0">
+                <p class="fieldset-title">Data Anda</p>
+                <div class="form-grid two">
+                  <div class="field">
+                    <label for="o-name">Nama lengkap</label>
+                    <input class="input" id="o-name" name="name" type="text" autocomplete="name" placeholder="Revan Mahendra" required>
+                    <div class="error-text" id="e-name" role="alert"></div>
+                  </div>
+                  <div class="field">
+                    <label for="o-wa">Nomor WhatsApp</label>
+                    <input class="input" id="o-wa" name="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890" required>
+                    <div class="error-text" id="e-wa" role="alert"></div>
+                  </div>
+                </div>
 
-      <div class="form-grid two">
-        <div class="field">
-          <label for="o-name">Nama lengkap</label>
-          <input class="input" id="o-name" name="name" type="text" autocomplete="name"
-                 placeholder="Revan Mahendra" value="Revan Mahendra" required>
-          <div class="error-text" id="e-name" role="alert"></div>
-        </div>
+                <div class="field">
+                  <label for="o-email">Email <span class="opt">(opsional)</span></label>
+                  <input class="input" id="o-email" name="email" type="email" autocomplete="email">
+                  <div class="error-text" id="e-email" role="alert"></div>
+                </div>
 
-        <div class="field">
-          <label for="o-wa">Nomor WhatsApp</label>
-          <input class="input" id="o-wa" name="wa" type="tel" inputmode="tel" autocomplete="tel"
-                 placeholder="0812 3456 7890" value="0812 3456 7890" required>
-          <div class="error-text" id="e-wa" role="alert"></div>
-        </div>
-      </div>
+                <div class="field">
+                  <label for="o-notes">Catatan tambahan <span class="opt">(opsional)</span></label>
+                  <textarea class="input" id="o-notes" name="notes" placeholder="Tanggal acara, jumlah tamu, atau pertanyaan Anda"></textarea>
+                </div>
 
-      <div class="field">
-        <label for="o-email">Email <span class="opt">(opsional)</span></label>
-        <input class="input" id="o-email" name="email" type="email" autocomplete="email"
-               placeholder="nama@email.com" value="revan.mahendra@email.com">
-        <div class="error-text" id="e-email" role="alert"></div>
-      </div>
+                <div class="total-box">
+                  <span class="label">Total harga</span>
+                  <strong id="total-value">…</strong>
+                </div>
 
-      <div class="field">
-        <label for="o-notes">Catatan tambahan <span class="opt">(opsional)</span></label>
-        <textarea class="input" id="o-notes" name="notes"
-                  placeholder="Tanggal acara, jumlah tamu, atau pertanyaan Anda">Acara: Sabtu, 20 Desember 2025. Jumlah tamu: 50 orang. Mohon info paket catering yang cocok.</textarea>
-      </div>
+                <div class="alert warn is-hidden" id="form-alert" role="alert"></div>
 
-      <div class="total-box">
-        <span class="label">Total harga</span>
-        <strong id="total-value">Rp 4.500.000</strong>
-      </div>
-
-      <div class="alert warn is-hidden" id="form-alert" role="alert"></div>
-
-      <button class="btn btn-primary btn-block" id="order-submit" type="submit">
-        Kirim pesanan ke WhatsApp admin
-      </button>
-      <p class="hint">Data Anda hanya dipakai admin untuk memproses pesanan ini.</p>
-    </form>
-  </div>
-</div>
+                <button class="btn btn-primary btn-block" id="order-submit" type="submit">Kirim pesanan ke WhatsApp admin</button>
+                <p class="hint">Data Anda hanya dipakai admin untuk memproses pesanan ini.</p>
+              </form>
 
               <!-- Konfirmasi setelah pesanan dikirim -->
               <div class="confirm is-hidden" id="order-confirm" aria-live="polite" tabindex="-1">

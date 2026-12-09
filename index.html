@@ -22,7 +22,6 @@
 
   <a class="skip" href="#main">Lewati ke konten</a>
 
-  <!-- Ikon WhatsApp dipakai ulang -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="i-wa" viewBox="0 0 24 24">
       <path fill="currentColor" fill-rule="evenodd" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.2 15.05l-.3-.18-3.1.82.83-3.02-.2-.31A8.1 8.1 0 0 1 12.04 3.8zm-3.2 4.1c-.17 0-.45.06-.69.32-.24.26-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.88 4.45 3.92 2.2.87 2.65.7 3.13.65.48-.04 1.55-.63 1.77-1.24.22-.6.22-1.13.15-1.24-.06-.1-.24-.17-.5-.3-.26-.13-1.55-.77-1.8-.86-.24-.09-.41-.13-.59.13-.17.26-.68.86-.83 1.03-.15.17-.3.2-.57.07-.26-.13-1.1-.4-2.1-1.3-.78-.69-1.3-1.55-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.4-.46.13-.15.17-.26.26-.44.09-.17.04-.33-.02-.46-.07-.13-.59-1.43-.81-1.95-.21-.5-.43-.43-.59-.44h-.5z"/>
@@ -142,13 +141,13 @@
       </div>
     </section>
 
-    <!-- ============ KATALOG TEMA ============ -->
+    <!-- ============ KATALOG TEMA (hanya preview) ============ -->
     <section class="section tint" id="tema">
       <div class="wrap">
         <div class="section-head center reveal">
           <p class="eyebrow">Katalog tema</p>
-          <h2>Pilih tema yang <em>terasa seperti Anda.</em></h2>
-          <p class="lede">Pilih satu untuk dipakai, atau ubah warnanya setelah akun aktif. Setiap tema bisa dilihat langsung.</p>
+          <h2>Lihat tema yang <em>tersedia.</em></h2>
+          <p class="lede">Pilih dan sesuaikan tema setelah akun Anda aktif. Setiap tema bisa dilihat contohnya langsung.</p>
           <div class="filters" id="catalog-filters" role="group" aria-label="Filter kategori tema"></div>
         </div>
         <div class="catalog-grid" id="catalog-grid" aria-live="polite">
@@ -168,7 +167,7 @@
         <ol class="steps">
           <li class="reveal">
             <h3>Isi formulir pesanan</h3>
-            <p>Pilih tema, lalu isi nama dan nomor WhatsApp Anda. Satu menit cukup.</p>
+            <p>Cukup isi nama dan nomor WhatsApp Anda. Satu menit cukup.</p>
           </li>
           <li class="reveal" style="--d:.1s">
             <h3>Kirim ke admin</h3>
@@ -261,7 +260,6 @@
               <h3>Ringkasan pesanan</h3>
               <dl>
                 <div><dt>Paket</dt><dd id="sum-package">Paket Lengkap Pengantin</dd></div>
-                <div><dt>Tema undangan</dt><dd id="sum-template">Belum dipilih</dd></div>
                 <div><dt>Pembayaran</dt><dd>Manual, via admin</dd></div>
               </dl>
               <div class="sum-total"><span class="label">Total harga</span><strong id="sum-total">…</strong></div>
@@ -312,7 +310,6 @@
                 <p class="hint">Data Anda hanya dipakai admin untuk memproses pesanan ini.</p>
               </form>
 
-              <!-- Konfirmasi setelah pesanan dikirim -->
               <div class="confirm is-hidden" id="order-confirm" aria-live="polite" tabindex="-1">
                 <div>
                   <svg class="orn orn-divider" style="margin:0 0 1rem;width:7rem" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-divider"/></svg>
@@ -397,11 +394,10 @@
 
       let templates = [];
       let activeCategory = 'all';
-      let pickedName = '';
-      let priceInfo = null;      // { normal, discount, total }
+      let priceInfo = null;   // { normal, discount, total } — sumber tunggal dari DB
       let adminWa = '';
 
-      /* ---------- Muncul saat digulir ---------- */
+      /* ---------- Reveal ---------- */
       let revealObserver = null;
       function observeReveals(root) {
         const items = (root || document).querySelectorAll('.reveal:not(.in)');
@@ -417,7 +413,7 @@
       }
       try { observeReveals(document); } catch (e) { document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')); }
 
-      /* ---------- Header: bayangan saat digulir & menu aktif ---------- */
+      /* ---------- Header ---------- */
       const masthead = $('masthead');
       const onScroll = () => masthead.classList.toggle('is-scrolled', window.scrollY > 8);
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -448,17 +444,14 @@
         toggle.textContent = 'Menu';
       }));
 
-      /* ---------- Konten layanan (satu sumber dengan pesan WhatsApp) ---------- */
+      /* ---------- Konten layanan ---------- */
       $('service-list').innerHTML = SERVICE_DETAILS.map(s =>
         `<li><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></li>`).join('');
       $('package-list').innerHTML = SERVICE_DETAILS.map(s => `<li>${esc(s.title)}</li>`).join('');
       $('package-name').textContent = PACKAGE_NAME;
       $('sum-package').textContent = PACKAGE_NAME;
-      $('status-line-items').innerHTML = ORDER_STATUSES.map(s => `<span class="stage">${esc(s.label)}</span>`).join('');
 
-      /* ---------- Testimoni ----------
-         CONTOH TEKS. Ganti isi array ini dengan testimoni pelanggan asli sebelum website dipublikasikan.
-         Kosongkan array ([]) untuk menyembunyikan seluruh bagian testimoni. */
+      /* ---------- Testimoni ---------- */
       const TESTIMONIALS = [
         { name: 'Rani & Dimas', role: 'Pengguna Paket Lengkap', text: 'Anggaran, daftar tamu, dan undangan ada di satu tempat. Kami tidak perlu lagi mencatat di beberapa aplikasi berbeda.' },
         { name: 'Sinta & Arga', role: 'Pengguna Paket Lengkap', text: 'Mengirim undangan ke tamu jadi jauh lebih ringan. Tautannya tinggal dikirim lewat WhatsApp dan RSVP langsung tercatat.' },
@@ -478,12 +471,12 @@
         observeReveals($('quotes'));
       }
 
-      /* ---------- FAQ (accordion) ---------- */
+      /* ---------- FAQ ---------- */
       const FAQ = [
         { q: 'Bagaimana cara memesan?', a: 'Isi formulir pemesanan di halaman ini, cukup nama dan nomor WhatsApp. Pesanan Anda tercatat, lalu WhatsApp admin terbuka dengan pesan yang sudah terisi otomatis. Tinggal tekan kirim.' },
         { q: 'Apakah pembayarannya otomatis?', a: 'Tidak. Pembayaran dilakukan manual. Admin mengonfirmasi pesanan dan memberikan rincian pembayaran lewat WhatsApp. Setelah transfer, kirim bukti pembayaran lewat chat yang sama.' },
         { q: 'Apa itu token aktivasi?', a: 'Setelah pembayaran dicek, admin mengirim token ke WhatsApp Anda. Token dipakai di halaman aktivasi untuk membuat akun dan workspace pernikahan Anda.' },
-        { q: 'Bisakah saya melihat tema sebelum memesan?', a: 'Bisa. Setiap tema di katalog punya halaman contoh yang dapat dibuka langsung. Warna tema juga bisa diubah setelah akun Anda aktif.' },
+        { q: 'Bisakah saya melihat tema sebelum memesan?', a: 'Bisa. Setiap tema di katalog punya halaman contoh yang dapat dibuka langsung. Tema bisa dipilih dan warnanya diubah setelah akun Anda aktif.' },
         { q: 'Apakah ada batas jumlah tamu?', a: 'Tidak ada batas kuota pada master tamu dan generator pesan WhatsApp. Tautan undangan dikirim atas nama tiap tamu.' },
         { q: 'Apakah ada biaya langganan bulanan?', a: 'Tidak ada. Paket dibayar sekali, tanpa langganan bulanan.' },
         { q: 'Untuk apa data saya dipakai?', a: 'Data yang Anda isi di formulir hanya dipakai admin untuk memproses pesanan ini.' }
@@ -507,7 +500,7 @@
         if (willOpen) { item.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
       });
 
-      /* ---------- Tema undangan ---------- */
+      /* ---------- Tema (hanya preview) ---------- */
       function coverHtml(t) {
         const c = t.default_colors_json || { bg: '#f5f2ef', text: '#2b2128' };
         if (typeof window.renderStaticCoverThumbnail === 'function') return window.renderStaticCoverThumbnail(t);
@@ -545,9 +538,8 @@
         }
         grid.innerHTML = list.map((t, i) => {
           const href = `/u?preview=true&admin_template_preview=true&tpl_id=${encodeURIComponent(t.id)}&tpl_slug=${encodeURIComponent(t.slug || '')}`;
-          const picked = pickedName && pickedName === t.name;
           return `
-            <article class="tpl reveal${picked ? ' is-picked' : ''}" style="--d:${Math.min(i, 7) * 0.06}s">
+            <article class="tpl reveal" style="--d:${Math.min(i, 7) * 0.06}s">
               <a class="tpl-link" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Preview tema ${esc(t.name)} (tab baru)">
                 <div class="tpl-frame">
                   <div class="tpl-cover">${coverHtml(t)}</div>
@@ -557,7 +549,6 @@
               <div class="tpl-info">
                 <h3 class="tpl-name">${esc(t.name)}</h3>
                 <p class="tpl-meta"><span>${esc(t.category || 'Tema')}</span>${t.is_premium ? '<span class="dot"></span><span>Premium</span>' : ''}</p>
-                <button class="tpl-pick" type="button" data-name="${esc(t.name)}">${picked ? 'Tema terpilih' : 'Pilih tema ini'}</button>
               </div>
             </article>`;
         }).join('');
@@ -572,32 +563,6 @@
         renderFilters();
         renderGrid();
       });
-
-      function setPicked(name, scroll) {
-        pickedName = name || '';
-        $('o-template').value = pickedName;
-        // bila nama tidak ada di daftar pilihan, kembalikan ke kosong
-        if ($('o-template').value !== pickedName) { $('o-template').value = ''; pickedName = ''; }
-        $('sum-template').textContent = pickedName || 'Belum dipilih';
-        renderGrid();
-        if (scroll && pickedName) {
-          $('pesan').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
-
-      $('catalog-grid').addEventListener('click', (e) => {
-        const b = e.target.closest('.tpl-pick');
-        if (!b) return;
-        if (pickedName === b.dataset.name) return;
-        setPicked(b.dataset.name, true);
-      });
-      $('o-template').addEventListener('change', (e) => setPicked(e.target.value, false));
-
-      function fillTemplateSelect() {
-        const sel = $('o-template');
-        sel.innerHTML = '<option value="">Belum memilih, diskusikan dengan admin</option>' +
-          templates.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
-      }
 
       async function loadTemplates() {
         try {
@@ -615,18 +580,16 @@
         renderHero();
         renderFilters();
         renderGrid();
-        fillTemplateSelect();
       }
 
-      /* ---------- Harga & nomor admin (site_settings) ---------- */
+      /* ---------- Harga & admin (dari site_settings) ---------- */
       async function loadSettings() {
         const settings = await getSiteSettings();
         adminWa = await getAdminWa();
         if (window.InvitraAgent) window.InvitraAgent.refreshWa();
 
-        // Semua tombol "Hubungi Admin via WhatsApp"
         document.querySelectorAll('.js-wa').forEach(a => {
-          if (!adminWa) return; // tetap menuju formulir bila nomor belum diatur
+          if (!adminWa) return;
           a.href = buildWaUrl(adminWa, a.dataset.waText || '');
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
@@ -665,7 +628,7 @@
         }
       }
 
-      /* ---------- Formulir pemesanan ---------- */
+      /* ---------- Formulir ---------- */
       function showFormAlert(msg) {
         const el = $('form-alert');
         el.textContent = msg;
@@ -711,8 +674,7 @@
           customer_wa: normalizeWaNumber($('o-wa').value),
           customer_email: $('o-email').value.trim().toLowerCase(),
           package_name: PACKAGE_NAME,
-          template_name: $('o-template').value,
-          total_price: priceInfo.total,
+          total_price: priceInfo.total, // langsung dari DB
           notes: $('o-notes').value.trim()
         };
 
@@ -726,7 +688,6 @@
         submit.textContent = label;
 
         if (waUrl) {
-          // Dicoba otomatis; bila diblokir peramban, tombol di panel konfirmasi tetap tersedia.
           const w = window.open(waUrl, '_blank', 'noopener');
           if (!w) console.info('Peramban memblokir jendela baru; gunakan tombol WhatsApp.');
         }
@@ -759,7 +720,6 @@
 
       $('order-reset').addEventListener('click', () => {
         $('order-form').reset();
-        setPicked('', false);
         $('order-confirm').classList.add('is-hidden');
         $('order-form').classList.remove('is-hidden');
         $('o-name').focus();
@@ -770,7 +730,7 @@
         setError(f, $(id), '');
       }));
 
-      /* ---------- Asisten AI: data layanan & tautan WhatsApp admin ---------- */
+      /* ---------- Asisten AI ---------- */
       if (window.InvitraAgent) {
         window.InvitraAgent.configure({
           getKnowledge: function () {
