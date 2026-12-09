@@ -1104,3 +1104,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (hover: none) {
   .tpl-hover { opacity: 1; transform: none; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
 }
+
+/* Label "Preview": latar transparan, hanya garis tepi (outline) yang terlihat */
+.tpl-hover {
+  background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.95);
+  box-shadow: none; text-shadow: 0 1px 4px rgba(0,0,0,.55);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.tpl-hover .orn-arrow { filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
