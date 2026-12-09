@@ -1118,3 +1118,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   text-shadow: 0 1px 3px rgba(0,0,0,.45);
 }
 .tpl-hover .orn-arrow { filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+
+/* ---------- Banner grand opening ---------- */
+.promo-bar { background: var(--ink); color: #fbf4ea; font-size: .9rem; position: relative; z-index: 51; }
+.promo-bar.is-hidden { display: none; }
+.promo-bar-inner { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .35rem 1rem; padding-block: .6rem; text-align: center; }
+.promo-badge { font-size: .68rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; background: var(--gold); color: var(--ink); padding: .2rem .65rem; }
+.promo-text { margin: 0; line-height: 1.4; }
+.promo-text strong { color: var(--gold); font-weight: 700; font-size: 1.05em; }
+.promo-text s { opacity: .6; margin-left: .35rem; }
+.promo-cta { display: inline-flex; align-items: center; gap: .35rem; color: #fbf4ea; font-weight: 500; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.promo-cta:hover { color: var(--gold); }
+.promo-cta .orn-arrow { width: 1rem; height: 1rem; }
+@media (max-width: 560px) { .promo-bar { font-size: .82rem; } .promo-cta { display: none; } }

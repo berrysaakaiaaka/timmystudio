@@ -28,6 +28,15 @@
     </symbol>
   </svg>
 
+  <!-- ============ BANNER GRAND OPENING ============ -->
+  <div class="promo-bar is-hidden" id="promo-bar" role="region" aria-label="Promo grand opening">
+    <div class="wrap promo-bar-inner">
+      <span class="promo-badge">Grand Opening</span>
+      <p class="promo-text">Paket lengkap hanya <strong id="promo-price"></strong> <s id="promo-was"></s></p>
+      <a class="promo-cta" href="#pesan">Pesan sekarang<svg class="orn orn-arrow" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-arrow"/></svg></a>
+    </div>
+  </div>
+
   <!-- ============ HEADER ============ -->
   <header class="masthead" id="masthead">
     <div class="wrap">
@@ -612,6 +621,15 @@
         const hasDiscount = discount > 0 && discount < normal;
         const total = hasDiscount ? discount : normal;
         priceInfo = { normal, discount: hasDiscount ? discount : 0, total };
+
+        const promoBar = $('promo-bar');
+        if (promoBar) {
+          promoBar.classList.toggle('is-hidden', !hasDiscount);
+          if (hasDiscount) {
+            $('promo-price').textContent = formatRupiah(discount);
+            $('promo-was').textContent = formatRupiah(normal);
+          }
+        }
 
         $('price-main').textContent = formatRupiah(total);
         $('total-value').textContent = formatRupiah(total);
