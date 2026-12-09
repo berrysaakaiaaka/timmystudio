@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invitra — Wedding Planner & Undangan Digital</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon.png">
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <meta name="description" content="Wedding planner dan undangan digital dalam satu paket: anggaran, checklist, daftar tamu, RSVP, dan tema undangan. Pesan lewat WhatsApp, pembayaran dikonfirmasi langsung oleh admin.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Invitra — Wedding Planner & Undangan Digital">
+  <meta property="og:description" content="Anggaran, checklist, daftar tamu, RSVP, dan undangan digital dalam satu paket. Pesan lewat WhatsApp.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <noscript><style>html.js .reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+</head>
+<body class="site">
+
+  <a class="skip" href="#main">Lewati ke konten</a>
+
+  <!-- Ikon WhatsApp dipakai ulang -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-wa" viewBox="0 0 24 24">
+      <path fill="currentColor" fill-rule="evenodd" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.2 15.05l-.3-.18-3.1.82.83-3.02-.2-.31A8.1 8.1 0 0 1 12.04 3.8zm-3.2 4.1c-.17 0-.45.06-.69.32-.24.26-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.88 4.45 3.92 2.2.87 2.65.7 3.13.65.48-.04 1.55-.63 1.77-1.24.22-.6.22-1.13.15-1.24-.06-.1-.24-.17-.5-.3-.26-.13-1.55-.77-1.8-.86-.24-.09-.41-.13-.59.13-.17.26-.68.86-.83 1.03-.15.17-.3.2-.57.07-.26-.13-1.1-.4-2.1-1.3-.78-.69-1.3-1.55-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.4-.46.13-.15.17-.26.26-.44.09-.17.04-.33-.02-.46-.07-.13-.59-1.43-.81-1.95-.21-.5-.43-.43-.59-.44h-.5z"/>
+    </symbol>
+  </svg>
+
+  <!-- ============ HEADER ============ -->
+  <header class="masthead" id="masthead">
+    <div class="wrap">
+      <div class="masthead-inner">
+        <a href="/" class="wordmark" aria-label="Invitra, beranda"><img class="brand-logo" src="/assets/img/logo-horizontal.png" alt="Invitra" width="88" height="40"></a>
+        <nav class="nav" aria-label="Navigasi utama">
+          <a href="#layanan">Layanan</a>
+          <a href="#tema">Tema</a>
+          <a href="#harga">Harga</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="masthead-actions">
+          <a class="signin" href="/login.html">Masuk</a>
+          <a class="btn btn-primary btn-sm" href="#pesan">Pesan paket</a>
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
+        </div>
+      </div>
+      <div class="drawer" id="drawer">
+        <a href="#layanan">Layanan</a>
+        <a href="#tema">Tema undangan</a>
+        <a href="#alur">Cara memesan</a>
+        <a href="#harga">Harga</a>
+        <a href="#faq">Pertanyaan umum</a>
+        <a href="#pesan">Formulir pemesanan</a>
+        <a href="/login.html">Masuk akun</a>
+        <a href="/register.html">Aktivasi token</a>
+        <a class="btn btn-wa btn-block js-wa" href="#pesan" data-wa-text="Halo Admin Invitra, saya ingin bertanya tentang paket wedding planner dan undangan digital.">
+          <svg aria-hidden="true"><use href="#i-wa"/></svg><span>Hubungi Admin via WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Wedding planner &amp; undangan digital</p>
+          <h1>Rencanakan pernikahan dengan tenang. <em>Undang tamu dengan indah.</em></h1>
+          <p class="lede">Anggaran, checklist, daftar tamu, dan undangan digital dalam satu paket. Anda memesan lewat WhatsApp, admin kami yang mengonfirmasi pembayaran dan menyiapkan akun Anda.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#pesan"><span>Pesan paket</span><svg class="orn orn-arrow" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-arrow"/></svg></a>
+            <a class="btn btn-outline js-wa" href="#pesan" data-wa-text="Halo Admin Invitra, saya ingin bertanya tentang paket wedding planner dan undangan digital.">
+              <svg aria-hidden="true"><use href="#i-wa"/></svg><span>Tanya admin</span>
+            </a>
+          </div>
+          <p class="small hero-note">Pembayaran dilakukan manual setelah admin mengonfirmasi pesanan. Tidak ada tagihan otomatis.</p>
+          <ul class="hero-facts" aria-label="Ringkasan paket">
+            <li><strong>Sekali bayar</strong><span>tanpa langganan bulanan</span></li>
+            <li><strong>/u/nama-anda</strong><span>tautan undangan yang unik</span></li>
+            <li><strong>RSVP langsung</strong><span>masuk ke dashboard Anda</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-stage">
+          <svg class="orn orn-sprig hero-sprig left" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-sprig"/></svg>
+          <svg class="orn orn-sprig hero-sprig right" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-sprig"/></svg>
+          <div class="hero-covers" id="hero-covers" aria-label="Contoh sampul undangan">
+            <div class="hero-cover" id="hero-cover-1"></div>
+            <div class="hero-cover" id="hero-cover-2"></div>
+            <div class="hero-cover" id="hero-cover-3"></div>
+            <div class="hero-placeholder">
+              <svg class="orn orn-rings" style="width:3rem;height:2rem" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-rings"/></svg>
+              <strong>Katalog tema segera hadir</strong>
+              <span class="small">Hubungi admin untuk melihat contoh undangan.</span>
+            </div>
+          </div>
+          <span class="hero-caption">Pratinjau tema undangan</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LAYANAN ============ -->
+    <section class="section" id="layanan">
+      <div class="wrap">
+        <div class="split">
+          <div class="split-sticky reveal">
+            <p class="eyebrow">Layanan</p>
+            <h2>Satu paket untuk semua yang perlu <em>disiapkan.</em></h2>
+            <p class="lede">Semua modul bekerja pada data yang sama, jadi daftar tamu, anggaran, dan undangan tidak perlu dicatat dua kali.</p>
+            <div class="arch-frame" aria-hidden="true">
+              <div class="arch-photo">
+                <svg class="orn orn-blossom-bg" viewBox="0 0 48 48" style="position:absolute;inset:0;margin:auto;width:38%;height:auto;color:#b08d57;opacity:.7"><use href="/assets/img/ornaments.svg#i-blossom"/></svg>
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=900&auto=format&fit=crop&q=80" alt="" loading="lazy" decoding="async" onerror="this.remove()" style="position:relative">
+              </div>
+              <svg class="orn orn-sprig" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-sprig"/></svg>
+              <svg class="orn orn-sprig alt" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-sprig"/></svg>
+            </div>
+          </div>
+          <ul class="service-list reveal" id="service-list" style="--d:.1s"></ul>
+        </div>
+
+        <ul class="perks">
+          <li class="reveal">
+            <svg class="orn" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-blossom"/></svg>
+            <h3>Satu data, semua modul</h3>
+            <p>Tamu, anggaran, dan undangan saling terhubung. Cukup dicatat sekali.</p>
+          </li>
+          <li class="reveal" style="--d:.1s">
+            <svg class="orn" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-rings"/></svg>
+            <h3>Dibantu admin langsung</h3>
+            <p>Pesanan, pembayaran, dan token diurus admin lewat WhatsApp, tanpa sistem otomatis yang membingungkan.</p>
+          </li>
+          <li class="reveal" style="--d:.2s">
+            <svg class="orn" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-leaf"/></svg>
+            <h3>Sekali bayar</h3>
+            <p>Tidak ada langganan bulanan. Harga yang tertera adalah harga yang Anda bayar.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ KATALOG TEMA ============ -->
+    <section class="section tint" id="tema">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Katalog tema</p>
+          <h2>Pilih tema yang <em>terasa seperti Anda.</em></h2>
+          <p class="lede">Pilih satu untuk dipakai, atau ubah warnanya setelah akun aktif. Setiap tema bisa dilihat langsung.</p>
+          <div class="filters" id="catalog-filters" role="group" aria-label="Filter kategori tema"></div>
+        </div>
+        <div class="catalog-grid" id="catalog-grid" aria-live="polite">
+          <p class="empty-note">Memuat tema…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ALUR PEMESANAN ============ -->
+    <section class="section band patterned" id="alur">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Cara memesan</p>
+          <h2>Dari formulir sampai akun aktif, <em>empat langkah.</em></h2>
+          <svg class="orn orn-divider" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-divider"/></svg>
+        </div>
+        <ol class="steps">
+          <li class="reveal">
+            <h3>Isi formulir pesanan</h3>
+            <p>Pilih tema, lalu isi nama dan nomor WhatsApp Anda. Satu menit cukup.</p>
+          </li>
+          <li class="reveal" style="--d:.1s">
+            <h3>Kirim ke admin</h3>
+            <p>Pesan WhatsApp berisi pesanan Anda sudah tersusun otomatis. Tinggal tekan kirim.</p>
+          </li>
+          <li class="reveal" style="--d:.2s">
+            <h3>Bayar secara manual</h3>
+            <p>Admin mengonfirmasi dan memberikan rincian pembayaran. Setelah transfer, kirim bukti lewat chat yang sama.</p>
+          </li>
+          <li class="reveal" style="--d:.3s">
+            <h3>Terima token, mulai pakai</h3>
+            <p>Setelah pembayaran dicek, admin mengirim token untuk mengaktifkan akun Anda.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ HARGA ============ -->
+    <section class="section" id="harga">
+      <div class="wrap pricing-grid">
+        <div class="pricing-copy reveal">
+          <p class="eyebrow">Harga paket</p>
+          <h2>Satu paket, <em>semuanya termasuk.</em></h2>
+          <p class="lede">Tidak ada pilihan yang membingungkan. Anda mendapat seluruh modul perencanaan dan undangan digital dalam satu harga.</p>
+          <ul class="assure">
+            <li><svg class="orn" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-leaf"/></svg><span><strong>Sekali bayar.</strong> Tanpa langganan bulanan.</span></li>
+            <li><svg class="orn" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-leaf"/></svg><span><strong>Pembayaran manual.</strong> Admin yang mengonfirmasi, tidak ada tagihan otomatis.</span></li>
+            <li><svg class="orn" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-leaf"/></svg><span><strong>Tanpa batas kuota tamu</strong> pada generator undangan WhatsApp.</span></li>
+          </ul>
+        </div>
+
+        <div class="package reveal" style="--d:.12s">
+          <svg class="orn package-corner tl" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-corner"/></svg>
+          <svg class="orn package-corner br" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-corner"/></svg>
+          <p class="package-tag">Paket pengantin</p>
+          <div class="package-name" id="package-name">Paket Lengkap Pengantin</div>
+          <svg class="orn orn-rings" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-rings"/></svg>
+          <div class="price-row" id="price-row">
+            <span class="price" id="price-main">…</span>
+            <span class="price-was is-hidden" id="price-was"></span>
+            <span class="price-off is-hidden" id="price-off"></span>
+          </div>
+          <p class="small package-note">Sekali bayar, tanpa langganan bulanan.</p>
+          <ul class="package-list" id="package-list"></ul>
+          <a class="btn btn-primary btn-block" href="#pesan"><span>Pesan paket ini</span><svg class="orn orn-arrow" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTIMONI ============ -->
+    <section class="section tint" id="testimoni">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Testimoni</p>
+          <h2>Cerita dari <em>para pengantin.</em></h2>
+          <svg class="orn orn-divider" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-divider"/></svg>
+        </div>
+        <div class="quotes" id="quotes"></div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section" id="faq">
+      <div class="wrap faq-grid">
+        <div class="faq-aside reveal">
+          <p class="eyebrow">Pertanyaan umum</p>
+          <h2>Masih ragu? <em>Tanyakan dulu.</em></h2>
+          <p class="lede">Ceritakan rencana Anda. Admin akan menjelaskan paket dan menjawab pertanyaan sebelum Anda memutuskan.</p>
+          <a class="btn btn-wa js-wa" href="#pesan" data-wa-text="Halo Admin Invitra, saya ingin bertanya tentang paket wedding planner dan undangan digital.">
+            <svg aria-hidden="true"><use href="#i-wa"/></svg><span>Hubungi Admin via WhatsApp</span>
+          </a>
+          <p class="small" style="margin-top:1.5rem">Sudah punya token? <a class="text-link" href="/register.html">Aktivasi akun</a></p>
+        </div>
+        <div class="faq reveal" id="faq-list" style="--d:.1s"></div>
+      </div>
+    </section>
+
+    <!-- ============ PEMESANAN ============ -->
+    <section class="section tint patterned" id="pesan">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Formulir pemesanan</p>
+          <h2>Pesan paket <em>Anda.</em></h2>
+          <p class="lede">Isi data singkat di bawah. Pesanan Anda tercatat dan WhatsApp admin terbuka dengan pesan yang sudah terisi.</p>
+        </div>
+
+        <div class="order-grid">
+          <aside class="order-side reveal" aria-label="Ringkasan pesanan">
+            <div class="summary">
+              <h3>Ringkasan pesanan</h3>
+              <dl>
+                <div><dt>Paket</dt><dd id="sum-package">Paket Lengkap Pengantin</dd></div>
+                <div><dt>Tema undangan</dt><dd id="sum-template">Belum dipilih</dd></div>
+                <div><dt>Pembayaran</dt><dd>Manual, via admin</dd></div>
+              </dl>
+              <div class="sum-total"><span class="label">Total harga</span><strong id="sum-total">…</strong></div>
+            </div>
+            <ol class="next-steps">
+              <li>Kirim pesanan, lalu WhatsApp admin terbuka otomatis.</li>
+              <li>Admin mengonfirmasi dan mengirim rincian pembayaran.</li>
+              <li>Setelah pembayaran dicek, token aktivasi dikirim kepada Anda.</li>
+            </ol>
+          </aside>
+
+<div class="reveal" style="--d:.1s">
+  <div class="form-card">
+    <form class="form" id="order-form" novalidate style="margin-top:0">
+      <p class="fieldset-title">Data Anda</p>
+
+      <div class="form-grid two">
+        <div class="field">
+          <label for="o-name">Nama lengkap</label>
+          <input class="input" id="o-name" name="name" type="text" autocomplete="name"
+                 placeholder="Revan Mahendra" value="Revan Mahendra" required>
+          <div class="error-text" id="e-name" role="alert"></div>
+        </div>
+
+        <div class="field">
+          <label for="o-wa">Nomor WhatsApp</label>
+          <input class="input" id="o-wa" name="wa" type="tel" inputmode="tel" autocomplete="tel"
+                 placeholder="0812 3456 7890" value="0812 3456 7890" required>
+          <div class="error-text" id="e-wa" role="alert"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="o-email">Email <span class="opt">(opsional)</span></label>
+        <input class="input" id="o-email" name="email" type="email" autocomplete="email"
+               placeholder="nama@email.com" value="revan.mahendra@email.com">
+        <div class="error-text" id="e-email" role="alert"></div>
+      </div>
+
+      <div class="field">
+        <label for="o-notes">Catatan tambahan <span class="opt">(opsional)</span></label>
+        <textarea class="input" id="o-notes" name="notes"
+                  placeholder="Tanggal acara, jumlah tamu, atau pertanyaan Anda">Acara: Sabtu, 20 Desember 2025. Jumlah tamu: 50 orang. Mohon info paket catering yang cocok.</textarea>
+      </div>
+
+      <div class="total-box">
+        <span class="label">Total harga</span>
+        <strong id="total-value">Rp 4.500.000</strong>
+      </div>
+
+      <div class="alert warn is-hidden" id="form-alert" role="alert"></div>
+
+      <button class="btn btn-primary btn-block" id="order-submit" type="submit">
+        Kirim pesanan ke WhatsApp admin
+      </button>
+      <p class="hint">Data Anda hanya dipakai admin untuk memproses pesanan ini.</p>
+    </form>
+  </div>
+</div>
+
+              <!-- Konfirmasi setelah pesanan dikirim -->
+              <div class="confirm is-hidden" id="order-confirm" aria-live="polite" tabindex="-1">
+                <div>
+                  <svg class="orn orn-divider" style="margin:0 0 1rem;width:7rem" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-divider"/></svg>
+                  <h3>Pesanan tercatat. Lanjutkan di WhatsApp.</h3>
+                  <p class="small" style="margin-top:.5rem">Kami sudah mencoba membuka WhatsApp dengan pesan yang terisi otomatis. Jika tidak terbuka, gunakan tombol di bawah.</p>
+                </div>
+                <div class="alert warn is-hidden" id="confirm-alert"></div>
+                <dl>
+                  <div><dt>Kode pesanan</dt><dd id="c-code"></dd></div>
+                  <div><dt>Paket</dt><dd id="c-package"></dd></div>
+                  <div><dt>Total harga</dt><dd id="c-total"></dd></div>
+                  <div><dt>Status</dt><dd><span class="status-pill" id="c-status"></span></dd></div>
+                </dl>
+                <a class="btn btn-wa btn-block is-hidden" id="c-wa" href="#" target="_blank" rel="noopener noreferrer">
+                  <svg aria-hidden="true"><use href="#i-wa"/></svg><span>Hubungi Admin via WhatsApp</span>
+                </a>
+                <p class="small">Setelah admin mengonfirmasi, Anda akan menerima rincian pembayaran lewat chat. Status berubah menjadi “Menunggu Pembayaran” setelah itu.</p>
+                <button class="btn btn-ghost" type="button" id="order-reset">Buat pesanan lain</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="/" class="wordmark" aria-label="Invitra, beranda"><img class="brand-logo" src="/assets/img/logo-horizontal-light.png" alt="Invitra" width="88" height="40"></a>
+          <p>Wedding planner dan undangan digital dalam satu paket, dari anggaran sampai RSVP.</p>
+        </div>
+        <div>
+          <h4>Jelajahi</h4>
+          <nav aria-label="Tautan footer">
+            <a href="#layanan">Layanan</a>
+            <a href="#tema">Tema undangan</a>
+            <a href="#alur">Cara memesan</a>
+            <a href="#harga">Harga</a>
+            <a href="#faq">Pertanyaan umum</a>
+          </nav>
+        </div>
+        <div>
+          <h4>Akun</h4>
+          <nav aria-label="Tautan akun">
+            <a href="/login.html">Masuk</a>
+            <a href="/register.html">Aktivasi token</a>
+            <a href="#pesan">Pesan paket</a>
+          </nav>
+        </div>
+        <div>
+          <h4>Hubungi kami</h4>
+          <div class="footer-col">
+            <a class="js-wa" href="#pesan" data-wa-text="Halo Admin Invitra, saya ingin bertanya tentang paket wedding planner dan undangan digital.">WhatsApp admin</a>
+            <span class="small">Pesanan dan pembayaran dikonfirmasi langsung oleh admin.</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="small">© 2026 Invitra · invitra.web.id</span>
+        <svg class="orn orn-divider" style="margin:0;width:7rem;color:#b08d57" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-divider"/></svg>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/orders.js"></script>
+  <script src="/assets/js/cover-thumbnail.js"></script>
+  <script src="/assets/js/ai-agent.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) => String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      const ICON_ARROW = '<svg class="orn orn-arrow" aria-hidden="true"><use href="/assets/img/ornaments.svg#i-arrow"/></svg>';
+
+      let templates = [];
+      let activeCategory = 'all';
+      let pickedName = '';
+      let priceInfo = null;      // { normal, discount, total }
+      let adminWa = '';
+
+      /* ---------- Muncul saat digulir ---------- */
+      let revealObserver = null;
+      function observeReveals(root) {
+        const items = (root || document).querySelectorAll('.reveal:not(.in)');
+        if (!('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('in')); return; }
+        if (!revealObserver) {
+          revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(en => {
+              if (en.isIntersecting) { en.target.classList.add('in'); revealObserver.unobserve(en.target); }
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        }
+        items.forEach(el => revealObserver.observe(el));
+      }
+      try { observeReveals(document); } catch (e) { document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')); }
+
+      /* ---------- Header: bayangan saat digulir & menu aktif ---------- */
+      const masthead = $('masthead');
+      const onScroll = () => masthead.classList.toggle('is-scrolled', window.scrollY > 8);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      const navLinks = Array.from(document.querySelectorAll('.nav a'));
+      if ('IntersectionObserver' in window) {
+        const spy = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id));
+          });
+        }, { rootMargin: '-40% 0px -55% 0px' });
+        ['layanan', 'tema', 'harga', 'faq'].forEach(id => { const el = $(id); if (el) spy.observe(el); });
+      }
+
+      /* ---------- Menu seluler ---------- */
+      const toggle = $('menu-toggle');
+      const drawer = $('drawer');
+      toggle.addEventListener('click', () => {
+        const open = drawer.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? 'Tutup' : 'Menu';
+      });
+      drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        drawer.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = 'Menu';
+      }));
+
+      /* ---------- Konten layanan (satu sumber dengan pesan WhatsApp) ---------- */
+      $('service-list').innerHTML = SERVICE_DETAILS.map(s =>
+        `<li><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></li>`).join('');
+      $('package-list').innerHTML = SERVICE_DETAILS.map(s => `<li>${esc(s.title)}</li>`).join('');
+      $('package-name').textContent = PACKAGE_NAME;
+      $('sum-package').textContent = PACKAGE_NAME;
+      $('status-line-items').innerHTML = ORDER_STATUSES.map(s => `<span class="stage">${esc(s.label)}</span>`).join('');
+
+      /* ---------- Testimoni ----------
+         CONTOH TEKS. Ganti isi array ini dengan testimoni pelanggan asli sebelum website dipublikasikan.
+         Kosongkan array ([]) untuk menyembunyikan seluruh bagian testimoni. */
+      const TESTIMONIALS = [
+        { name: 'Rani & Dimas', role: 'Pengguna Paket Lengkap', text: 'Anggaran, daftar tamu, dan undangan ada di satu tempat. Kami tidak perlu lagi mencatat di beberapa aplikasi berbeda.' },
+        { name: 'Sinta & Arga', role: 'Pengguna Paket Lengkap', text: 'Mengirim undangan ke tamu jadi jauh lebih ringan. Tautannya tinggal dikirim lewat WhatsApp dan RSVP langsung tercatat.' },
+        { name: 'Maya & Bima', role: 'Pengguna Paket Lengkap', text: 'Prosesnya jelas dari awal. Admin cepat menjawab, token datang setelah pembayaran dicek, lalu akun langsung bisa dipakai.' }
+      ];
+      if (!TESTIMONIALS.length) {
+        $('testimoni').classList.add('is-hidden');
+      } else {
+        $('quotes').innerHTML = TESTIMONIALS.map((q, i) => `
+          <figure class="quote reveal" style="--d:${(i * 0.1).toFixed(1)}s">
+            <blockquote style="margin:0"><p>${esc(q.text)}</p></blockquote>
+            <footer>
+              <span class="mono" aria-hidden="true">${esc(String(q.name).charAt(0))}</span>
+              <span><cite>${esc(q.name)}</cite><span class="role">${esc(q.role)}</span></span>
+            </footer>
+          </figure>`).join('');
+        observeReveals($('quotes'));
+      }
+
+      /* ---------- FAQ (accordion) ---------- */
+      const FAQ = [
+        { q: 'Bagaimana cara memesan?', a: 'Isi formulir pemesanan di halaman ini, cukup nama dan nomor WhatsApp. Pesanan Anda tercatat, lalu WhatsApp admin terbuka dengan pesan yang sudah terisi otomatis. Tinggal tekan kirim.' },
+        { q: 'Apakah pembayarannya otomatis?', a: 'Tidak. Pembayaran dilakukan manual. Admin mengonfirmasi pesanan dan memberikan rincian pembayaran lewat WhatsApp. Setelah transfer, kirim bukti pembayaran lewat chat yang sama.' },
+        { q: 'Apa itu token aktivasi?', a: 'Setelah pembayaran dicek, admin mengirim token ke WhatsApp Anda. Token dipakai di halaman aktivasi untuk membuat akun dan workspace pernikahan Anda.' },
+        { q: 'Bisakah saya melihat tema sebelum memesan?', a: 'Bisa. Setiap tema di katalog punya halaman contoh yang dapat dibuka langsung. Warna tema juga bisa diubah setelah akun Anda aktif.' },
+        { q: 'Apakah ada batas jumlah tamu?', a: 'Tidak ada batas kuota pada master tamu dan generator pesan WhatsApp. Tautan undangan dikirim atas nama tiap tamu.' },
+        { q: 'Apakah ada biaya langganan bulanan?', a: 'Tidak ada. Paket dibayar sekali, tanpa langganan bulanan.' },
+        { q: 'Untuk apa data saya dipakai?', a: 'Data yang Anda isi di formulir hanya dipakai admin untuk memproses pesanan ini.' }
+      ];
+      $('faq-list').innerHTML = FAQ.map((f, i) => `
+        <div class="faq-item${i === 0 ? ' open' : ''}">
+          <h3><button class="faq-q" type="button" id="faq-q${i}" aria-expanded="${i === 0}" aria-controls="faq-a${i}">
+            <span>${esc(f.q)}</span><span class="ico" aria-hidden="true"></span>
+          </button></h3>
+          <div class="faq-a" id="faq-a${i}" role="region" aria-labelledby="faq-q${i}"><div><p>${esc(f.a)}</p></div></div>
+        </div>`).join('');
+      $('faq-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.faq-q');
+        if (!btn) return;
+        const item = btn.closest('.faq-item');
+        const willOpen = !item.classList.contains('open');
+        $('faq-list').querySelectorAll('.faq-item.open').forEach(el => {
+          el.classList.remove('open');
+          el.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) { item.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+      });
+
+      /* ---------- Tema undangan ---------- */
+      function coverHtml(t) {
+        const c = t.default_colors_json || { bg: '#f5f2ef', text: '#2b2128' };
+        if (typeof window.renderStaticCoverThumbnail === 'function') return window.renderStaticCoverThumbnail(t);
+        return `<div style="width:100%;height:100%;display:grid;place-items:center;background:${esc(c.bg)};color:${esc(c.text)};font-family:var(--font-display);font-size:1.3rem;padding:1rem;text-align:center">${esc(t.name)}</div>`;
+      }
+
+      function renderHero() {
+        const box = $('hero-covers');
+        const picks = templates.slice(0, 3);
+        if (!picks.length) { box.classList.add('is-empty'); return; }
+        box.classList.remove('is-empty');
+        [1, 2, 3].forEach((n, i) => {
+          const el = $('hero-cover-' + n);
+          if (!picks[i]) { el.classList.add('is-hidden'); return; }
+          el.innerHTML = `<div style="width:100%">${coverHtml(picks[i])}</div>`;
+          el.classList.add('is-ready');
+        });
+        if (typeof window.fitCoverThumbnails === 'function') window.fitCoverThumbnails(box);
+      }
+
+      function renderFilters() {
+        const cats = ['all', ...new Set(templates.map(t => (t.category || 'lainnya').toLowerCase()))];
+        $('catalog-filters').innerHTML = cats.length > 2 ? cats.map(cat => {
+          const label = cat === 'all' ? 'Semua' : cat.charAt(0).toUpperCase() + cat.slice(1);
+          return `<button type="button" class="cat-tab" data-cat="${esc(cat)}" aria-pressed="${cat === activeCategory}">${esc(label)}</button>`;
+        }).join('') : '';
+      }
+
+      function renderGrid() {
+        const grid = $('catalog-grid');
+        const list = activeCategory === 'all' ? templates : templates.filter(t => (t.category || 'lainnya').toLowerCase() === activeCategory);
+        if (!list.length) {
+          grid.innerHTML = `<p class="empty-note">${templates.length ? 'Belum ada tema pada kategori ini.' : 'Katalog tema sedang disiapkan.'}</p>`;
+          return;
+        }
+        grid.innerHTML = list.map((t, i) => {
+          const href = `/u?preview=true&admin_template_preview=true&tpl_id=${encodeURIComponent(t.id)}&tpl_slug=${encodeURIComponent(t.slug || '')}`;
+          const picked = pickedName && pickedName === t.name;
+          return `
+            <article class="tpl reveal${picked ? ' is-picked' : ''}" style="--d:${Math.min(i, 7) * 0.06}s">
+              <a class="tpl-link" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Preview tema ${esc(t.name)} (tab baru)">
+                <div class="tpl-frame">
+                  <div class="tpl-cover">${coverHtml(t)}</div>
+                  <span class="tpl-hover">Preview ${ICON_ARROW}</span>
+                </div>
+              </a>
+              <div class="tpl-info">
+                <h3 class="tpl-name">${esc(t.name)}</h3>
+                <p class="tpl-meta"><span>${esc(t.category || 'Tema')}</span>${t.is_premium ? '<span class="dot"></span><span>Premium</span>' : ''}</p>
+                <button class="tpl-pick" type="button" data-name="${esc(t.name)}">${picked ? 'Tema terpilih' : 'Pilih tema ini'}</button>
+              </div>
+            </article>`;
+        }).join('');
+        if (typeof window.fitCoverThumbnails === 'function') window.fitCoverThumbnails(grid);
+        observeReveals(grid);
+      }
+
+      $('catalog-filters').addEventListener('click', (e) => {
+        const b = e.target.closest('.cat-tab');
+        if (!b) return;
+        activeCategory = b.dataset.cat;
+        renderFilters();
+        renderGrid();
+      });
+
+      function setPicked(name, scroll) {
+        pickedName = name || '';
+        $('o-template').value = pickedName;
+        // bila nama tidak ada di daftar pilihan, kembalikan ke kosong
+        if ($('o-template').value !== pickedName) { $('o-template').value = ''; pickedName = ''; }
+        $('sum-template').textContent = pickedName || 'Belum dipilih';
+        renderGrid();
+        if (scroll && pickedName) {
+          $('pesan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      $('catalog-grid').addEventListener('click', (e) => {
+        const b = e.target.closest('.tpl-pick');
+        if (!b) return;
+        if (pickedName === b.dataset.name) return;
+        setPicked(b.dataset.name, true);
+      });
+      $('o-template').addEventListener('change', (e) => setPicked(e.target.value, false));
+
+      function fillTemplateSelect() {
+        const sel = $('o-template');
+        sel.innerHTML = '<option value="">Belum memilih, diskusikan dengan admin</option>' +
+          templates.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
+      }
+
+      async function loadTemplates() {
+        try {
+          const client = window.supabaseClient;
+          if (client) {
+            const { data, error } = await client
+              .from('templates')
+              .select('id, name, slug, category, is_active, is_premium, preview_url, default_colors_json, config_json')
+              .eq('is_active', true)
+              .order('id', { ascending: true });
+            if (!error && Array.isArray(data)) templates = data;
+            else if (error) console.warn('Gagal memuat tema:', error.message);
+          }
+        } catch (err) { console.warn('Gagal memuat tema:', err); }
+        renderHero();
+        renderFilters();
+        renderGrid();
+        fillTemplateSelect();
+      }
+
+      /* ---------- Harga & nomor admin (site_settings) ---------- */
+      async function loadSettings() {
+        const settings = await getSiteSettings();
+        adminWa = await getAdminWa();
+        if (window.InvitraAgent) window.InvitraAgent.refreshWa();
+
+        // Semua tombol "Hubungi Admin via WhatsApp"
+        document.querySelectorAll('.js-wa').forEach(a => {
+          if (!adminWa) return; // tetap menuju formulir bila nomor belum diatur
+          a.href = buildWaUrl(adminWa, a.dataset.waText || '');
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        });
+
+        const submit = $('order-submit');
+        const normal = Number(settings && settings.normal_price) || 0;
+        const discount = Number(settings && settings.discount_price) || 0;
+
+        if (!normal) {
+          priceInfo = null;
+          $('price-main').textContent = '—';
+          $('total-value').textContent = '—';
+          $('sum-total').textContent = '—';
+          showFormAlert('Harga belum dapat dimuat. Muat ulang halaman, atau hubungi admin lewat WhatsApp.');
+          submit.disabled = true;
+          return;
+        }
+
+        const hasDiscount = discount > 0 && discount < normal;
+        const total = hasDiscount ? discount : normal;
+        priceInfo = { normal, discount: hasDiscount ? discount : 0, total };
+
+        $('price-main').textContent = formatRupiah(total);
+        $('total-value').textContent = formatRupiah(total);
+        $('sum-total').textContent = formatRupiah(total);
+        $('price-was').classList.toggle('is-hidden', !hasDiscount);
+        $('price-off').classList.toggle('is-hidden', !hasDiscount);
+        if (hasDiscount) {
+          $('price-was').textContent = formatRupiah(normal);
+          $('price-off').textContent = `Hemat ${Math.round((1 - discount / normal) * 100)}%`;
+        }
+
+        if (!adminWa) {
+          showFormAlert('Nomor WhatsApp admin belum diatur. Pesanan tetap bisa dicatat, tetapi pesan WhatsApp belum dapat dibuka otomatis.');
+        }
+      }
+
+      /* ---------- Formulir pemesanan ---------- */
+      function showFormAlert(msg) {
+        const el = $('form-alert');
+        el.textContent = msg;
+        el.classList.remove('is-hidden');
+      }
+      function clearFormAlert() { $('form-alert').classList.add('is-hidden'); }
+
+      function setError(field, input, msg) {
+        $('e-' + field).textContent = msg || '';
+        if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      }
+
+      function validate() {
+        const name = $('o-name'), wa = $('o-wa'), email = $('o-email');
+        let ok = true, firstBad = null;
+        const bad = (field, el, msg) => { setError(field, el, msg); ok = false; if (!firstBad) firstBad = el; };
+
+        setError('name', name, ''); setError('wa', wa, ''); setError('email', email, '');
+
+        if (name.value.trim().length < 3) bad('name', name, 'Tulis nama lengkap Anda.');
+        const waNorm = normalizeWaNumber(wa.value);
+        if (!/^62\d{8,13}$/.test(waNorm)) bad('wa', wa, 'Nomor WhatsApp belum valid. Contoh: 0812 3456 7890.');
+        if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) bad('email', email, 'Format email belum benar.');
+
+        if (firstBad) firstBad.focus();
+        return ok;
+      }
+
+      $('order-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearFormAlert();
+        if (!priceInfo) return;
+        if (!validate()) return;
+
+        const submit = $('order-submit');
+        const label = submit.textContent;
+        submit.disabled = true;
+        submit.textContent = 'Mencatat pesanan…';
+
+        const order = {
+          order_code: generateOrderCode(),
+          customer_name: $('o-name').value.trim(),
+          customer_wa: normalizeWaNumber($('o-wa').value),
+          customer_email: $('o-email').value.trim().toLowerCase(),
+          package_name: PACKAGE_NAME,
+          template_name: $('o-template').value,
+          total_price: priceInfo.total,
+          notes: $('o-notes').value.trim()
+        };
+
+        const result = await saveOrder(order);
+        if (!result.saved) console.warn('Pesanan belum tersimpan di database:', result.error);
+
+        const waUrl = adminWa ? buildWaUrl(adminWa, buildOrderMessage(order)) : '';
+        showConfirmation(order, result.saved, waUrl);
+
+        submit.disabled = false;
+        submit.textContent = label;
+
+        if (waUrl) {
+          // Dicoba otomatis; bila diblokir peramban, tombol di panel konfirmasi tetap tersedia.
+          const w = window.open(waUrl, '_blank', 'noopener');
+          if (!w) console.info('Peramban memblokir jendela baru; gunakan tombol WhatsApp.');
+        }
+      });
+
+      function showConfirmation(order, saved, waUrl) {
+        $('order-form').classList.add('is-hidden');
+        const panel = $('order-confirm');
+        panel.classList.remove('is-hidden');
+
+        $('c-code').textContent = order.order_code;
+        $('c-package').textContent = order.package_name;
+        $('c-total').textContent = formatRupiah(order.total_price);
+        $('c-status').textContent = getOrderStatusLabel(DEFAULT_ORDER_STATUS);
+
+        const warn = $('confirm-alert');
+        const notes = [];
+        if (!saved) notes.push('Pesanan belum tercatat di sistem kami. Pesan WhatsApp tetap berlaku, jadi pastikan Anda mengirimnya ke admin.');
+        if (!waUrl) notes.push('Nomor WhatsApp admin belum diatur. Simpan kode pesanan di atas dan hubungi admin secara langsung.');
+        warn.textContent = notes.join(' ');
+        warn.classList.toggle('is-hidden', notes.length === 0);
+
+        const btn = $('c-wa');
+        if (waUrl) { btn.href = waUrl; btn.classList.remove('is-hidden'); }
+        else { btn.classList.add('is-hidden'); }
+
+        panel.focus({ preventScroll: true });
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      $('order-reset').addEventListener('click', () => {
+        $('order-form').reset();
+        setPicked('', false);
+        $('order-confirm').classList.add('is-hidden');
+        $('order-form').classList.remove('is-hidden');
+        $('o-name').focus();
+      });
+
+      ['o-name', 'o-wa', 'o-email'].forEach(id => $(id).addEventListener('input', () => {
+        const f = id.replace('o-', '');
+        setError(f, $(id), '');
+      }));
+
+      /* ---------- Asisten AI: data layanan & tautan WhatsApp admin ---------- */
+      if (window.InvitraAgent) {
+        window.InvitraAgent.configure({
+          getKnowledge: function () {
+            const k = [];
+            k.push(`Paket: ${PACKAGE_NAME}. Satu-satunya paket, dibayar sekali, tanpa langganan bulanan.`);
+            if (priceInfo) {
+              k.push(priceInfo.discount
+                ? `Harga: ${formatRupiah(priceInfo.total)} (harga normal ${formatRupiah(priceInfo.normal)}, hemat ${Math.round((1 - priceInfo.discount / priceInfo.normal) * 100)}%).`
+                : `Harga: ${formatRupiah(priceInfo.total)}.`);
+            } else {
+              k.push('Harga: belum dapat dimuat, arahkan pelanggan bertanya ke admin.');
+            }
+            k.push('Isi paket: ' + SERVICE_DETAILS.map(s => `${s.title} (${s.desc})`).join('; ') + '.');
+            if (templates.length) {
+              k.push('Tema undangan di katalog: ' + templates.slice(0, 12).map(t => t.name).join(', ') + '. Setiap tema punya halaman contoh di bagian Tema.');
+            }
+            k.push('Cara pesan: isi formulir "Pesan paket" (nama dan nomor WhatsApp), lalu WhatsApp admin terbuka dengan pesan terisi. Pembayaran manual dan dikonfirmasi admin lewat WhatsApp. Setelah pembayaran dicek, admin mengirim token aktivasi untuk membuat akun di halaman Aktivasi.');
+            k.push('FAQ: ' + FAQ.map(f => `${f.q} ${f.a}`).join(' '));
+            return k.join('\n');
+          },
+          getWaUrl: function (text) { return adminWa ? buildWaUrl(adminWa, text) : ''; }
+        });
+      }
+
+      loadTemplates();
+      loadSettings();
+    })();
+  </script>
+</body>
+</html>

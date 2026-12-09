@@ -183,10 +183,6 @@
             <p>Setelah pembayaran dicek, admin mengirim token untuk mengaktifkan akun Anda.</p>
           </li>
         </ol>
-        <div class="tracker reveal" aria-label="Status pesanan">
-          <span class="label">Status pesanan Anda</span>
-          <div class="tracker-items" id="status-line-items"></div>
-        </div>
       </div>
     </section>
 
@@ -284,7 +280,7 @@
                 <div class="form-grid two">
                   <div class="field">
                     <label for="o-name">Nama lengkap</label>
-                    <input class="input" id="o-name" name="name" type="text" autocomplete="name" required>
+                    <input class="input" id="o-name" name="name" type="text" autocomplete="name" placeholder="Revan Mahendra" required>
                     <div class="error-text" id="e-name" role="alert"></div>
                   </div>
                   <div class="field">
@@ -298,14 +294,6 @@
                   <label for="o-email">Email <span class="opt">(opsional)</span></label>
                   <input class="input" id="o-email" name="email" type="email" autocomplete="email">
                   <div class="error-text" id="e-email" role="alert"></div>
-                </div>
-
-                <p class="fieldset-title" style="margin-top:.75rem">Pilihan Anda</p>
-                <div class="field">
-                  <label for="o-template">Tema undangan <span class="opt">(opsional)</span></label>
-                  <select class="input" id="o-template" name="template">
-                    <option value="">Belum memilih, diskusikan dengan admin</option>
-                  </select>
                 </div>
 
                 <div class="field">
