@@ -22,23 +22,32 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"DM Sans"', 'sans-serif'],
-            serif: ['"Cormorant Garamond"', 'serif'],
-          },
           colors: {
+            /* Hubbuna: emas hangat (accent-1 #C9A464 -> link #8A6A30). Anak tangga lain diturunkan dari kedua warna itu. */
             amber: {
-              50: '#f8eef0', 100: '#f1dde1', 200: '#e4bfc7', 300: '#d39aa6', 400: '#c0788a',
-              500: '#9b4458', 600: '#7a2e3f', 700: '#63243a', 800: '#4b1b29', 900: '#381420', 950: '#240c14'
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E9D8B4', 300: '#DCC28E', 400: '#C9A464',
+              500: '#A8843F', 600: '#8A6A30', 700: '#6F5427', 800: '#54401D', 900: '#3A2C14', 950: '#1C1917'
             },
-            champagne: {
-              50: '#FAF8F5',
-              100: '#F5F0EA',
-              200: '#EADECF',
-              500: '#C5A880',
-              600: '#B08E60',
-              700: '#8E6F45',
+            /* Netral hangat Hubbuna: canvas, neutral-1, surface-alt, border, body #44403C, ink #1C1917 */
+            slate: {
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E4E3E3', 300: '#D6D3D1', 400: '#A8A29E',
+              500: '#78716C', 600: '#57534E', 700: '#44403C', 800: '#292524', 900: '#1C1917', 950: '#0C0A09'
+            },
+            stone: {
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E4E3E3', 300: '#D6D3D1', 400: '#A8A29E',
+              500: '#78716C', 600: '#57534E', 700: '#44403C', 800: '#292524', 900: '#1C1917', 950: '#0C0A09'
+            },
+            brand: {
+              50: '#F7F5F1', 100: '#EFEBE4', 500: '#C9A464', 600: '#8A6A30', gold: '#C9A464'
             }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Urbanist', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          /* Kedalaman lewat blok warna, bukan bayangan (elevationStrategy: color-blocking) */
+          boxShadow: {
+            sm: 'none', DEFAULT: 'none', md: 'none', lg: 'none', xl: 'none', '2xl': 'none'
           }
         }
       }

@@ -8,7 +8,7 @@
   <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
   <meta name="description" content="Aktifkan akun Invitra dengan token dari admin.">
-  <meta name="theme-color" content="#f5f2ef">
+  <meta name="theme-color" content="#ffffff">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -16,7 +16,37 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      theme: { extend: { fontFamily: { sans: ['"DM Sans"', 'system-ui', 'sans-serif'], serif: ['"Cormorant Garamond"', 'Georgia', 'serif'] } } }
+      theme: {
+        extend: {
+          colors: {
+            /* Hubbuna: emas hangat (accent-1 #C9A464 -> link #8A6A30). Anak tangga lain diturunkan dari kedua warna itu. */
+            amber: {
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E9D8B4', 300: '#DCC28E', 400: '#C9A464',
+              500: '#A8843F', 600: '#8A6A30', 700: '#6F5427', 800: '#54401D', 900: '#3A2C14', 950: '#1C1917'
+            },
+            /* Netral hangat Hubbuna: canvas, neutral-1, surface-alt, border, body #44403C, ink #1C1917 */
+            slate: {
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E4E3E3', 300: '#D6D3D1', 400: '#A8A29E',
+              500: '#78716C', 600: '#57534E', 700: '#44403C', 800: '#292524', 900: '#1C1917', 950: '#0C0A09'
+            },
+            stone: {
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E4E3E3', 300: '#D6D3D1', 400: '#A8A29E',
+              500: '#78716C', 600: '#57534E', 700: '#44403C', 800: '#292524', 900: '#1C1917', 950: '#0C0A09'
+            },
+            brand: {
+              50: '#F7F5F1', 100: '#EFEBE4', 500: '#C9A464', 600: '#8A6A30', gold: '#C9A464'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Urbanist', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          /* Kedalaman lewat blok warna, bukan bayangan (elevationStrategy: color-blocking) */
+          boxShadow: {
+            sm: 'none', DEFAULT: 'none', md: 'none', lg: 'none', xl: 'none', '2xl': 'none'
+          }
+        }
+      }
     }
   </script>
 
