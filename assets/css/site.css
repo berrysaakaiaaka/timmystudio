@@ -784,8 +784,8 @@ textarea.input { min-height: 6.5rem; resize: vertical; }
 .site h1 { font-size: clamp(1.875rem, 4.4vw, 3rem); font-weight: 700; line-height: 1.25; }
 .site h2 { font-size: clamp(1.875rem, 3.4vw, 2.25rem); font-weight: 700; line-height: 1.25; letter-spacing: 0; }
 .site h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.33; }
-/* frasa kedua judul: bobot lebih ringan, bukan warna/miring */
-.site h1 em, .site h2 em, .auth-arch-inner strong em { font-style: normal; font-weight: 500; color: var(--ink-soft); }
+/* judul: seluruh frasa (termasuk bagian kedua) bold, tanpa miring */
+.site h1 em, .site h2 em, .auth-arch-inner strong em { font-style: normal; font-weight: 700; color: var(--ink-soft); }
 .lede { font-size: 1rem; line-height: 1.63; color: var(--ink-soft); max-width: 36rem; }
 .small { font-size: .875rem; line-height: 1.63; }
 .label { font-size: .875rem; font-weight: 500; letter-spacing: 0; }
@@ -1052,7 +1052,7 @@ textarea.input { border-radius: 20px; }
 .auth-arch-inner .orn-rings { color: var(--gold); }
 .auth-arch-inner strong { color: #fff; font-weight: 700; font-size: 1.75rem; line-height: 1.25; }
 .auth-arch-inner strong em { color: var(--champagne); }
-.auth-art p { font-style: normal; font-weight: 500; font-size: 1.125rem; line-height: 1.5; color: var(--champagne); }
+.auth-art p { font-style: normal; font-weight: 700; font-size: 1.125rem; line-height: 1.5; color: var(--champagne); }
 .auth-card h1 { font-size: clamp(1.875rem, 4vw, 2.25rem); }
 .auth-sep { border-top-color: var(--line); }
 .auth-sep .label { text-transform: uppercase; letter-spacing: .6px; font-size: .75rem; color: var(--gold-deep); }
@@ -1067,4 +1067,35 @@ textarea.input { border-radius: 20px; }
 @media (max-width: 36rem) {
   .hero-facts li { grid-template-columns: 1fr; gap: .125rem; }
   .hero-facts strong { font-size: 1.125rem; }
+}
+
+/* ---------- Mobile: tampilan tidak terlalu besar, lebih lega ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 36rem) {
+  html { font-size: 93.75%; } /* 15px: semua ukuran rem mengecil sedikit */
+  :root { --gutter: 1.5rem; --section: 3.5rem; }
+
+  body.site { line-height: 1.7; }
+  .site h1 { font-size: 1.75rem; line-height: 1.3; }
+  .site h2 { font-size: 1.5rem; line-height: 1.3; }
+  .site h3 { font-size: 1.2rem; }
+  .auth-card h1 { font-size: 1.625rem; }
+  .lede { font-size: .95rem; }
+
+  .section-head { margin-bottom: 2rem; }
+  .hero { padding-block: 1.75rem 3rem; }
+  .hero-copy .lede { margin-top: 1.25rem; }
+  .perks { gap: 1.25rem; }
+  .perks li, .quote { padding: 1.5rem; }
+  .package { padding: 1.5rem; }
+  .package-name { font-size: 1.4rem; }
+  .price { font-size: 2rem; }
+  .form-card { padding: 1.5rem 1.25rem; }
+  .form-title { font-size: 1.4rem; }
+  .faq-q { font-size: 1.05rem; }
+  .steps h3, .service-list h3, .perks h3 { font-size: 1.1rem; }
+
+  /* input tetap 16px agar iOS tidak memperbesar layar saat fokus */
+  .input, .field input, .field select, .field textarea { font-size: 16px; }
+  .btn { font-size: .8rem; }
 }
