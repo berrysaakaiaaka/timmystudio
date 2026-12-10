@@ -9,6 +9,10 @@
       "source": "/u/:slug",
       "destination": "/u.html?slug=:slug"
     }
-  ]
+  ],
+  "functions": {
+    "api/asset-copier.js": {
+      "maxDuration": 60
+    }
+  }
 }
-

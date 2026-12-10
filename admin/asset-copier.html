@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asset Copier — Invitra | Portal Admin</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon.png">
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            /* Hubbuna: emas hangat (accent-1 #C9A464 -> link #8A6A30). Anak tangga lain diturunkan dari kedua warna itu. */
+            amber: {
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E9D8B4', 300: '#DCC28E', 400: '#C9A464',
+              500: '#A8843F', 600: '#8A6A30', 700: '#6F5427', 800: '#54401D', 900: '#3A2C14', 950: '#1C1917'
+            },
+            /* Netral hangat Hubbuna: canvas, neutral-1, surface-alt, border, body #44403C, ink #1C1917 */
+            slate: {
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E4E3E3', 300: '#D6D3D1', 400: '#A8A29E',
+              500: '#78716C', 600: '#57534E', 700: '#44403C', 800: '#292524', 900: '#1C1917', 950: '#0C0A09'
+            },
+            stone: {
+              50: '#F7F5F1', 100: '#EFEBE4', 200: '#E4E3E3', 300: '#D6D3D1', 400: '#A8A29E',
+              500: '#78716C', 600: '#57534E', 700: '#44403C', 800: '#292524', 900: '#1C1917', 950: '#0C0A09'
+            },
+            brand: {
+              50: '#F7F5F1', 100: '#EFEBE4', 500: '#C9A464', 600: '#8A6A30', gold: '#C9A464'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Urbanist', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          /* Kedalaman lewat blok warna, bukan bayangan (elevationStrategy: color-blocking) */
+          boxShadow: {
+            sm: 'none', DEFAULT: 'none', md: 'none', lg: 'none', xl: 'none', '2xl': 'none'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Global Config & Helpers -->
+  <script src="/assets/js/config.js"></script>
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+  <style>
+    .checkerboard-bg {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .ac-tab { padding: .7rem 1rem; font-size: .75rem; font-weight: 600; color: #78716C; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+    .ac-tab:hover { color: #1C1917; }
+    .ac-tab[aria-selected="true"] { color: #1C1917; border-bottom-color: #C9A464; font-weight: 700; }
+    .ac-tab:focus-visible, .ac-pager:focus-visible, .ac-option:focus-within { outline: 2px solid #C9A464; outline-offset: 2px; }
+    .ac-select { padding: .5rem .75rem; border-radius: .75rem; border: 1px solid #E4E3E3; font-size: .75rem; background: #fff; min-width: 0; }
+    .ac-select:focus { outline: none; box-shadow: 0 0 0 2px rgba(201,164,100,.4); }
+    .ac-pager { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .6rem; border: 1px solid #E4E3E3; background: #fff; }
+    .ac-pager:disabled { opacity: .35; }
+    .ac-check { width: 1rem; height: 1rem; accent-color: #1C1917; }
+    .ac-badge { font-size: 10px; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; background: #EFEBE4; color: #57534E; }
+    .ac-badge.ok { background: #ecfdf5; color: #047857; }
+    .ac-badge.err { background: #fff1f2; color: #be123c; }
+    .ac-option { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .8rem; border: 1px solid #E4E3E3; border-radius: .9rem; font-size: .75rem; line-height: 1.45; cursor: pointer; }
+    .ac-option:has(input:checked) { border-color: #1C1917; background: #F7F5F1; }
+    .ac-option input { margin-top: .15rem; accent-color: #1C1917; }
+    .ac-dialog { width: min(560px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); border-radius: 1.25rem; border: 1px solid #E4E3E3; padding: 0; color: #44403C; }
+    .ac-dialog::backdrop { background: rgba(28,25,23,.45); }
+    .ac-status { display: inline-block; font-size: 10px; font-weight: 700; padding: .15rem .5rem; border-radius: 999px; }
+    .st-success { background: #ecfdf5; color: #047857; } .st-failed { background: #fff1f2; color: #be123c; }
+    .st-skipped { background: #fffbeb; color: #b45309; } .st-pending, .st-processing { background: #EFEBE4; color: #57534E; }
+    tr.is-selected { background: #F7F5F1; }
+    @media (prefers-reduced-motion: reduce) { .transition-all { transition: none !important; } }
+  </style>
+</head>
+<body class="platform bg-stone-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+  <!-- Top Admin Navbar -->
+  <header class="bg-white border-b border-stone-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Left Brand & Nav -->
+        <div class="flex items-center space-x-6">
+          <a href="/" class="flex items-center space-x-2">
+            <img src="/assets/img/logo-horizontal.png" alt="Invitra" class="h-10 w-auto" width="88" height="40">
+          </a>
+
+          <!-- Admin Nav Menu -->
+          <nav class="hidden md:flex items-center space-x-1.5">
+            <a href="/admin/tokens.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="key" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Kelola Token</span>
+            </a>
+            <a href="/admin/orders.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Pesanan</span>
+            </a>
+            <a href="/admin/templates.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="palette" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Kelola Template</span>
+            </a>
+            <a href="/admin/users.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="users" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Manajemen Akun</span>
+            </a>
+            <a href="/admin/pricing.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="tag" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Pengaturan Harga</span>
+            </a>
+            <a href="/admin/media.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
+              <span>Manajemen Media</span>
+            </a>
+            <a href="/admin/asset-copier.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs" aria-current="page">
+              <i data-lucide="copy" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i>
+              <span>Asset Copier</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Right Profile & Logout -->
+        <div class="flex items-center space-x-4">
+          <div class="hidden sm:flex flex-col text-right">
+            <span class="text-xs font-bold text-slate-800" id="admin-name">Super Admin</span>
+            <span class="text-[11px] text-slate-400" id="admin-email">admin@platformnikah.id</span>
+          </div>
+          <button 
+            onclick="logout()" 
+            class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Mobile Scrollable Admin Nav -->
+      <div class="md:hidden flex items-center gap-1.5 overflow-x-auto pb-2.5 text-[11px]">
+        <a href="/admin/tokens.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Token</a>
+        <a href="/admin/templates.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Template</a>
+        <a href="/admin/users.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Akun</a>
+        <a href="/admin/pricing.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Harga</a>
+        <a href="/admin/media.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Media</a>
+        <a href="/admin/asset-copier.html" class="px-2.5 py-1 rounded-lg font-bold bg-slate-900 text-white whitespace-nowrap" aria-current="page">Asset Copier</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="max-w-2xl">
+        <h1 class="font-serif text-3xl font-bold text-slate-900">Asset Copier</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+          Salin file Storage dari Supabase lama ke Supabase baru. Proses ini hanya menyalin: file di Supabase lama tetap utuh, dan URL aset yang dipakai website tidak diubah.
+        </p>
+      </div>
+      <div id="session-info" class="hidden items-center gap-2 text-[11px] text-slate-500">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+        <span>Sesi aktif sampai <span id="session-exp" class="font-semibold text-slate-700"></span></span>
+        <button type="button" onclick="AC.lock()" class="ml-1 px-2.5 py-1 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-slate-600 font-semibold">Kunci</button>
+      </div>
+    </div>
+
+    <!-- Kunci: verifikasi server-side -->
+    <section id="unlock-panel" class="hidden bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-8 max-w-xl">
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0">
+          <i data-lucide="lock-keyhole" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 class="font-serif text-xl font-bold text-slate-900">Buka Asset Copier</h2>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            Menu ini memakai service role key, jadi server meminta kata sandi tersendiri (<span class="font-mono text-slate-700">ASSET_COPIER_ADMIN_PASSWORD</span>) sebelum membuka akses. Sesi berlaku 2 jam di tab ini.
+          </p>
+          <div id="auth-config-warning" class="hidden mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 leading-relaxed"></div>
+          <form id="unlock-form" class="mt-5 flex flex-col sm:flex-row gap-2" autocomplete="off">
+            <label for="unlock-password" class="sr-only">Kata sandi Asset Copier</label>
+            <input id="unlock-password" type="password" required autocomplete="current-password" placeholder="Kata sandi Asset Copier"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+            <button id="unlock-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold disabled:opacity-50">Buka</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <div id="app-panel" class="hidden space-y-6">
+
+      <!-- Tab -->
+      <div class="flex items-center gap-1 overflow-x-auto border-b border-stone-200" role="tablist">
+        <button type="button" role="tab" data-tab="connection" class="ac-tab">Koneksi</button>
+        <button type="button" role="tab" data-tab="explorer" class="ac-tab">Jelajahi aset</button>
+        <button type="button" role="tab" data-tab="progress" class="ac-tab">Progres <span id="tab-progress-dot" class="hidden ml-1 inline-block w-2 h-2 rounded-full bg-amber-500 align-middle"></span></button>
+        <button type="button" role="tab" data-tab="history" class="ac-tab">Riwayat</button>
+      </div>
+
+      <!-- ============ KONEKSI ============ -->
+      <section data-panel="connection" class="space-y-5">
+        <div id="config-problems" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 leading-relaxed"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <article class="bg-white rounded-2xl border border-stone-200/80 p-5" id="conn-source">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Supabase lama (sumber)</h3>
+              <span class="ac-badge" data-k="badge">Memeriksa…</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">Hanya dibaca. Upload, ubah, pindah, dan hapus diblokir di server.</p>
+            <dl class="mt-4 space-y-2 text-xs">
+              <div class="flex justify-between gap-3"><dt class="text-slate-500">Project</dt><dd class="font-mono text-slate-800 truncate" data-k="host">-</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-500">Service key</dt><dd class="font-mono text-slate-800" data-k="key">-</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-500">Bucket</dt><dd class="text-slate-800" data-k="buckets">-</dd></div>
+            </dl>
+            <p class="hidden mt-3 text-[11px] text-rose-700 leading-relaxed" data-k="error"></p>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-stone-200/80 p-5" id="conn-target">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Supabase baru (tujuan)</h3>
+              <span class="ac-badge" data-k="badge">Memeriksa…</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">File salinan ditulis ke sini. Bucket dibuat otomatis bila perlu.</p>
+            <dl class="mt-4 space-y-2 text-xs">
+              <div class="flex justify-between gap-3"><dt class="text-slate-500">Project</dt><dd class="font-mono text-slate-800 truncate" data-k="host">-</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-500">Service key</dt><dd class="font-mono text-slate-800" data-k="key">-</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-500">Bucket</dt><dd class="text-slate-800" data-k="buckets">-</dd></div>
+            </dl>
+            <p class="hidden mt-3 text-[11px] text-rose-700 leading-relaxed" data-k="error"></p>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-stone-200/80 p-5" id="conn-log">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Catatan riwayat</h3>
+              <span class="ac-badge" data-k="badge">Memeriksa…</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">Antrean dan riwayat salinan disimpan di Supabase tujuan, bukan di database utama.</p>
+            <dl class="mt-4 space-y-2 text-xs">
+              <div class="flex justify-between gap-3"><dt class="text-slate-500">Project</dt><dd class="font-mono text-slate-800 truncate" data-k="host">-</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-slate-500">Batch</dt><dd class="text-slate-800" data-k="limits">-</dd></div>
+            </dl>
+            <p class="hidden mt-3 text-[11px] text-rose-700 leading-relaxed" data-k="error"></p>
+          </article>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="AC.loadStatus()" class="px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-slate-700 text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Periksa ulang koneksi</span>
+          </button>
+        </div>
+
+        <details class="bg-white rounded-2xl border border-stone-200/80 p-5 text-xs text-slate-600">
+          <summary class="cursor-pointer font-bold text-slate-800">Cara mengatur kredensial</summary>
+          <div class="mt-3 space-y-3 leading-relaxed">
+            <p>Kredensial tidak diisi dari halaman ini. Simpan di Vercel &gt; Project &gt; Settings &gt; Environment Variables, lalu redeploy. Service role key ada di Supabase &gt; Project Settings &gt; API Keys.</p>
+            <div class="overflow-x-auto"><pre class="p-3 rounded-xl bg-stone-100 text-[11px] text-slate-800 leading-relaxed">ASSET_COPIER_SOURCE_URL=https://&lt;project-lama&gt;.supabase.co
+ASSET_COPIER_SOURCE_SERVICE_KEY=&lt;service role / secret key project lama&gt;
+ASSET_COPIER_TARGET_URL=https://&lt;project-baru&gt;.supabase.co
+ASSET_COPIER_TARGET_SERVICE_KEY=&lt;service role / secret key project baru&gt;
+ASSET_COPIER_ADMIN_PASSWORD=&lt;minimal 12 karakter&gt;
+ASSET_COPIER_SESSION_SECRET=&lt;minimal 32 karakter acak&gt;</pre></div>
+            <p>Lalu jalankan <span class="font-mono text-slate-800">supabase/asset-copier.sql</span> di SQL Editor Supabase <strong>baru</strong> untuk membuat tabel antrean dan riwayat.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============ EXPLORER ============ -->
+      <section data-panel="explorer" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-stone-200/80 space-y-3">
+          <div class="flex flex-col lg:flex-row gap-2">
+            <div class="relative flex-1">
+              <label for="ex-search" class="sr-only">Cari file</label>
+              <input id="ex-search" type="search" placeholder="Cari nama file atau folder…" class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            </div>
+            <div class="grid grid-cols-2 sm:flex gap-2">
+              <label class="sr-only" for="ex-bucket">Bucket</label>
+              <select id="ex-bucket" class="ac-select"><option value="">Semua bucket</option></select>
+              <label class="sr-only" for="ex-format">Format</label>
+              <select id="ex-format" class="ac-select">
+                <option value="">Semua format</option>
+                <option value="image">Gambar</option>
+                <option value="audio">Audio</option>
+                <option value="video">Video</option>
+                <option value="document">Dokumen</option>
+                <option value="other">Lainnya</option>
+              </select>
+              <label class="sr-only" for="ex-ext">Ekstensi</label>
+              <select id="ex-ext" class="ac-select"><option value="">Semua ekstensi</option></select>
+              <label class="sr-only" for="ex-sort">Urutkan</label>
+              <select id="ex-sort" class="ac-select">
+                <option value="path">Urut: folder &amp; nama</option>
+                <option value="newest">Urut: terbaru</option>
+                <option value="oldest">Urut: terlama</option>
+                <option value="largest">Urut: terbesar</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div id="scan-status" class="flex items-center gap-2">Belum dipindai.</div>
+            <button type="button" id="btn-rescan" class="px-3 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-slate-700 font-semibold flex items-center gap-1.5">
+              <i data-lucide="scan-search" class="w-3.5 h-3.5"></i><span>Pindai ulang</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar aksi -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-stone-100 rounded-2xl px-4 py-3">
+          <div class="text-xs text-slate-700">
+            <span id="sel-count" class="font-bold">0</span> file dipilih <span id="sel-size" class="text-slate-500"></span>
+            <button type="button" id="btn-select-filtered" class="ml-2 underline underline-offset-2 text-amber-700 hover:text-amber-800 font-semibold">Pilih semua hasil filter</button>
+            <button type="button" id="btn-select-none" class="ml-2 underline underline-offset-2 text-slate-500 hover:text-slate-700">Kosongkan</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-copy-selected" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-40" disabled>
+              <i data-lucide="copy" class="w-4 h-4"></i><span>Salin yang dipilih</span>
+            </button>
+            <button type="button" id="btn-copy-bucket" class="hidden px-4 py-2 rounded-xl border border-slate-900 bg-white hover:bg-stone-50 text-slate-900 text-xs font-bold">Salin seluruh bucket</button>
+            <button type="button" id="btn-copy-all" class="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-slate-800 text-xs font-bold">Salin semua aset</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs min-w-[760px]">
+              <thead class="bg-stone-50 text-slate-500 text-left">
+                <tr>
+                  <th class="p-3 w-10"><input type="checkbox" id="chk-page" aria-label="Pilih semua di halaman ini" class="ac-check"></th>
+                  <th class="p-3 w-16">Pratinjau</th>
+                  <th class="p-3">Nama file</th>
+                  <th class="p-3">Folder</th>
+                  <th class="p-3">Format</th>
+                  <th class="p-3 text-right">Ukuran</th>
+                  <th class="p-3">Diunggah</th>
+                  <th class="p-3 w-24"></th>
+                </tr>
+              </thead>
+              <tbody id="ex-rows" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+          <div id="ex-empty" class="hidden p-10 text-center text-xs text-slate-500"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+          <div id="ex-range">-</div>
+          <div class="flex items-center gap-2">
+            <label for="ex-pagesize" class="text-slate-500">Per halaman</label>
+            <select id="ex-pagesize" class="ac-select !py-1.5"><option>25</option><option selected>50</option><option>100</option></select>
+            <button type="button" id="ex-prev" class="ac-pager" aria-label="Halaman sebelumnya"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <span id="ex-page" class="min-w-[5rem] text-center">1 / 1</span>
+            <button type="button" id="ex-next" class="ac-pager" aria-label="Halaman berikutnya"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PROGRES ============ -->
+      <section data-panel="progress" class="hidden space-y-4">
+        <div id="progress-empty" class="bg-white rounded-2xl border border-stone-200/80 p-10 text-center text-xs text-slate-500">
+          Belum ada proses berjalan. Pilih file di tab Jelajahi aset, atau lanjutkan job dari tab Riwayat.
+        </div>
+
+        <div id="progress-card" class="hidden bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="font-serif text-xl font-bold text-slate-900 truncate" id="pg-label">-</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5" id="pg-target">-</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-pause" class="px-4 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-slate-700 text-xs font-bold">Jeda</button>
+              <button type="button" id="btn-resume" class="hidden px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Lanjutkan</button>
+              <button type="button" id="btn-retry" class="hidden px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Coba lagi yang gagal</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-500 mb-1.5">
+              <span id="pg-state">-</span>
+              <span id="pg-percent" class="font-bold text-slate-800">0%</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-stone-100 overflow-hidden flex" aria-hidden="true">
+              <div id="pg-bar-success" class="h-full bg-emerald-600 transition-all duration-300" style="width:0"></div>
+              <div id="pg-bar-skipped" class="h-full bg-amber-400 transition-all duration-300" style="width:0"></div>
+              <div id="pg-bar-failed" class="h-full bg-rose-500 transition-all duration-300" style="width:0"></div>
+            </div>
+          </div>
+
+          <dl class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-stone-50"><dt class="text-slate-500">Total</dt><dd class="text-lg font-bold text-slate-900" id="pg-total">0</dd></div>
+            <div class="p-3 rounded-xl bg-emerald-50"><dt class="text-emerald-700">Berhasil</dt><dd class="text-lg font-bold text-emerald-900" id="pg-success">0</dd></div>
+            <div class="p-3 rounded-xl bg-rose-50"><dt class="text-rose-700">Gagal</dt><dd class="text-lg font-bold text-rose-900" id="pg-failed">0</dd></div>
+            <div class="p-3 rounded-xl bg-amber-50"><dt class="text-amber-700">Dilewati</dt><dd class="text-lg font-bold text-amber-900" id="pg-skipped">0</dd></div>
+            <div class="p-3 rounded-xl bg-stone-50 col-span-2 sm:col-span-1"><dt class="text-slate-500">Menunggu</dt><dd class="text-lg font-bold text-slate-900" id="pg-pending">0</dd></div>
+          </dl>
+          <p class="text-[11px] text-slate-500" id="pg-bytes">-</p>
+
+          <div>
+            <h3 class="text-xs font-bold text-slate-800 mb-2">Aktivitas terbaru</h3>
+            <ol id="pg-log" class="max-h-72 overflow-y-auto rounded-xl border border-stone-100 divide-y divide-stone-100 text-[11px]"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RIWAYAT ============ -->
+      <section data-panel="history" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden">
+          <div class="px-4 py-3 border-b border-stone-100 flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-800">Job penyalinan</h3>
+            <button type="button" onclick="AC.loadJobs()" class="text-[11px] text-amber-700 font-semibold hover:underline">Segarkan</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs min-w-[720px]">
+              <thead class="bg-stone-50 text-slate-500 text-left">
+                <tr><th class="p-3">Job</th><th class="p-3">Dibuat</th><th class="p-3">Tujuan</th><th class="p-3">Hasil</th><th class="p-3 w-48"></th></tr>
+              </thead>
+              <tbody id="jobs-rows" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-stone-200/80 flex flex-col lg:flex-row gap-2">
+          <label class="sr-only" for="hi-search">Cari riwayat</label>
+          <input id="hi-search" type="search" placeholder="Cari path file…" class="flex-1 px-4 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+          <label class="sr-only" for="hi-job">Job</label>
+          <select id="hi-job" class="ac-select"><option value="">Semua job</option></select>
+          <label class="sr-only" for="hi-status">Status</label>
+          <select id="hi-status" class="ac-select">
+            <option value="">Semua status</option>
+            <option value="success">Berhasil</option>
+            <option value="failed">Gagal</option>
+            <option value="skipped">Dilewati</option>
+            <option value="pending">Menunggu</option>
+            <option value="processing">Diproses</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs min-w-[880px]">
+              <thead class="bg-stone-50 text-slate-500 text-left">
+                <tr><th class="p-3">Nama file</th><th class="p-3">Lokasi sumber</th><th class="p-3">Lokasi tujuan</th><th class="p-3">Waktu</th><th class="p-3">Status</th><th class="p-3">Detail</th></tr>
+              </thead>
+              <tbody id="hi-rows" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+          <div id="hi-empty" class="hidden p-10 text-center text-xs text-slate-500">Belum ada riwayat yang cocok.</div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-600">
+          <div id="hi-range">-</div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="hi-prev" class="ac-pager" aria-label="Halaman sebelumnya"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <span id="hi-page" class="min-w-[5rem] text-center">1 / 1</span>
+            <button type="button" id="hi-next" class="ac-pager" aria-label="Halaman berikutnya"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Dialog salin -->
+  <dialog id="copy-dialog" class="ac-dialog">
+    <form method="dialog" id="copy-form" class="p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-slate-900">Salin ke Supabase baru</h2>
+          <p class="text-xs text-slate-500 mt-1" id="cd-summary">-</p>
+        </div>
+        <button type="button" data-close class="p-1.5 rounded-lg hover:bg-stone-100 text-slate-500" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <fieldset class="space-y-2">
+        <legend class="text-xs font-bold text-slate-800 mb-1">Bucket tujuan</legend>
+        <label class="ac-option"><input type="radio" name="cd-mode" value="mirror" checked> <span><b>Sama dengan bucket sumber</b><br><span class="text-slate-500">Bucket yang belum ada dibuat otomatis dengan pengaturan publik/privat yang sama.</span></span></label>
+        <label class="ac-option"><input type="radio" name="cd-mode" value="fixed"> <span><b>Pilih bucket</b><br><span class="text-slate-500">Semua file masuk ke satu bucket di Supabase baru.</span></span></label>
+        <div id="cd-fixed" class="hidden pl-6 space-y-2">
+          <select id="cd-bucket" class="ac-select w-full"></select>
+          <div id="cd-new-wrap" class="hidden space-y-2">
+            <input id="cd-new-name" type="text" placeholder="nama-bucket-baru" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+            <label class="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" id="cd-new-public" class="ac-check"> Bucket publik</label>
+          </div>
+          <label class="flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" id="cd-prefix" class="ac-check mt-0.5"> <span>Awali path dengan nama bucket sumber (mencegah bentrok bila menyalin dari beberapa bucket)</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="space-y-2">
+        <legend class="text-xs font-bold text-slate-800 mb-1">Jika file sudah ada di tujuan</legend>
+        <label class="ac-option"><input type="radio" name="cd-dup" value="skip" checked> <span><b>Lewati</b><br><span class="text-slate-500">File tujuan tidak disentuh. File yang identik dicatat sebagai dilewati.</span></span></label>
+        <label class="ac-option"><input type="radio" name="cd-dup" value="overwrite"> <span><b>Timpa file yang berbeda</b><br><span class="text-slate-500">Hanya file di Supabase baru yang ditimpa. File identik tetap dilewati.</span></span></label>
+        <div id="cd-confirm-wrap" class="hidden pl-6">
+          <label for="cd-confirm" class="text-xs text-rose-700">Ketik <b>TIMPA</b> untuk mengonfirmasi</label>
+          <input id="cd-confirm" type="text" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl border border-rose-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400/40">
+        </div>
+      </fieldset>
+
+      <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" id="cd-verify" class="ac-check mt-0.5" checked> <span><b>Verifikasi checksum</b><br><span class="text-slate-500">Ukuran selalu dicek. Checksum dicek lewat MD5 (ETag); bila tidak tersedia, file tujuan diunduh ulang untuk SHA-256.</span></span></label>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close class="px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-slate-700 text-xs font-semibold">Batal</button>
+        <button type="submit" id="cd-start" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold disabled:opacity-50">Mulai salin</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog pratinjau -->
+  <dialog id="preview-dialog" class="ac-dialog">
+    <div class="p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold text-slate-900 break-all" id="pv-name">-</h2>
+          <p class="text-[11px] text-slate-500 break-all" id="pv-meta">-</p>
+        </div>
+        <button type="button" data-close class="p-1.5 rounded-lg hover:bg-stone-100 text-slate-500" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="pv-body" class="checkerboard-bg rounded-xl min-h-[160px] flex items-center justify-center overflow-hidden"></div>
+      <div class="flex justify-end">
+        <button type="button" id="pv-copy" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Salin file ini</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="py-6 border-t border-stone-200 bg-white text-center text-xs text-slate-400 mt-auto">
+    Invitra Admin Panel © 2026 (invitra.web.id). Asset Copier hanya menyalin; Supabase lama tidak diubah.
+  </footer>
+
+  <script src="/assets/js/asset-copier.js"></script>
+</body>
+</html>
