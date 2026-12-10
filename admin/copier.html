@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Copier - Invitra Admin</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/media-scan.js"></script>
+<style>.b{border:1px solid #d6d3d1;border-radius:.6rem;padding:.4rem .7rem;background:#fff}.b:disabled{opacity:.4}</style>
+</head>
+<body class="bg-stone-50 text-slate-800 text-sm">
+<main class="max-w-5xl mx-auto p-4 space-y-3">
+  <a href="/admin/media.html" class="underline">← Manajemen Media</a>
+  <h1 class="text-xl font-bold">Asset Copier</h1>
+  <div class="flex flex-wrap gap-2"><input id="code" type="password" class="b" placeholder="Kode akses copier"><button class="b" id="connect">Hubungkan</button><span id="dest" class="self-center">Belum terhubung</span></div>
+  <div class="flex flex-wrap gap-2">
+    <input id="q" class="b" placeholder="Cari nama / path">
+    <select id="type" class="b"><option value="">Semua jenis</option><option>image</option><option>audio</option><option>video</option><option>other</option></select>
+    <select id="st" class="b"><option value="">Semua status</option><option>belum</option><option>berhasil</option><option>dilewati</option><option>sudah ada</option><option>beda ukuran</option><option>gagal</option></select>
+    <label class="self-center"><input type="checkbox" id="ow"> Timpa</label>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button class="b run" id="sel">Copy terpilih</button><button class="b run" id="all">Copy semua</button><button class="b run" id="retry">Retry gagal</button><button class="b" id="stop">Stop</button><button class="b" id="page">Pilih halaman ini</button>
+  </div>
+  <progress id="bar" class="w-full" value="0" max="1"></progress>
+  <p id="sum">Memuat aset...</p>
+  <div id="list" class="space-y-2"></div>
+  <div class="flex gap-2 items-center"><button class="b" id="prev">‹</button><span id="pg"></span><button class="b" id="next">›</button></div>
+  <details><summary>Riwayat (tersimpan di browser ini)</summary><button class="b" id="csv">Unduh CSV</button><div id="hist" class="text-xs break-all"></div></details>
+</main>
+<script>
+const me = requireAuth('admin');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const KEY = 'invitra_copy_history';
+let items = [], picked = new Set(), page = 0, connected = '', running = false, stop = false;
+let hist = []; try { hist = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';
+const kind = f => /^image\//.test(f.mimetype) || /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name) ? 'image' : /^audio\//.test(f.mimetype) || /\.(mp3|wav|ogg|m4a|aac)$/i.test(f.name) ? 'audio' : /^video\//.test(f.mimetype) ? 'video' : 'other';
+
+async function call(body) {
+  const r = await fetch('/api/asset-copier', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-copier-passcode': $('code').value }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Server HTTP ' + r.status);
+  return j;
+}
+async function load() {
+  const c = window.supabaseClient;
+  const [admins, root] = await Promise.all([
+    c.from('users').select('id').eq('role', 'admin'),
+    c.storage.from('wedding-media').list('', { limit: 1000 })
+  ]);
+  if (root.error) throw root.error;
+  const files = await collectAdminMediaFiles(new Set((admins.data || []).map(u => String(u.id))), root);
+  items = files.map(f => ({ ...f, type: kind(f), url: c.storage.from('wedding-media').getPublicUrl(f.path).data.publicUrl, status: 'belum', error: '' }));
+  render();
+}
+const filtered = () => items.filter(f => f.path.toLowerCase().includes($('q').value.toLowerCase()) && (!$('type').value || f.type === $('type').value) && (!$('st').value || f.status === $('st').value));
+function summary() {
+  const n = s => items.filter(f => f.status === s).length;
+  $('sum').textContent = `${items.length} aset · ${picked.size} dipilih · berhasil ${n('berhasil')} · gagal ${n('gagal')} · dilewati ${n('dilewati')}`;
+}
+function render() {
+  const list = filtered(), pages = Math.max(1, Math.ceil(list.length / 20));
+  page = Math.min(page, pages - 1);
+  $('list').innerHTML = list.slice(page * 20, page * 20 + 20).map(f => `
+    <div class="b flex gap-3 items-center">
+      <input type="checkbox" data-p="${esc(f.path)}" ${picked.has(f.path) ? 'checked' : ''}>
+      ${f.type === 'image' ? `<img loading="lazy" src="${esc(f.url)}" class="w-16 h-16 object-cover rounded">` : ''}
+      <div class="min-w-0 flex-1 break-all"><b>${esc(f.name)}</b>
+        <div class="text-xs text-slate-500">wedding-media / ${esc(f.path)} · ${esc(f.mimetype || f.name.split('.').pop())} · ${kb(f.size)}</div>
+        ${f.type === 'audio' ? `<audio controls preload="none" src="${esc(f.url)}" class="w-full"></audio>` : ''}
+        <div class="text-xs font-semibold ${f.status === 'gagal' ? 'text-rose-600' : ''}">${f.status} ${esc(f.error)}</div>
+      </div>
+      <button class="b run" data-one="${esc(f.path)}" ${running || !connected ? 'disabled' : ''}>Copy</button>
+    </div>`).join('') || '<p>Tidak ada aset.</p>';
+  $('pg').textContent = `${page + 1} / ${pages}`;
+  document.querySelectorAll('.run:not([data-one])').forEach(b => b.disabled = running || !connected);
+  $('hist').innerHTML = hist.slice(0, 100).map(h => `<p>${esc(h.at)} · ${esc(h.dest)} · ${esc(h.path)} · ${h.status} ${esc(h.error)}</p>`).join('');
+  summary();
+}
+async function connect() {
+  try {
+    const folders = [...new Set(items.map(f => f.path.split('/').slice(0, -1).join('/')))];
+    const r = await call({ action: 'status', folders });
+    connected = r.host; $('dest').textContent = 'Tujuan: ' + r.host;
+    for (const f of items) { const s = r.sizes[f.path]; f.status = s === undefined ? 'belum' : s === f.size ? 'sudah ada' : 'beda ukuran'; f.error = ''; }
+    render();
+  } catch (e) { connected = ''; $('dest').textContent = e.message; render(); }
+}
+async function run(list) {
+  if (running || !connected || !list.length) return;
+  running = true; stop = false; let i = 0, done = 0;
+  const overwrite = $('ow').checked;
+  $('bar').max = list.length; $('bar').value = 0; render();
+  window.onbeforeunload = () => true;
+  const worker = async () => {
+    while (!stop && i < list.length) {
+      const f = list[i++];
+      try {
+        const r = await call({ action: 'copy', path: f.path, overwrite });
+        f.status = r.status === 'copied' ? 'berhasil' : 'dilewati'; f.error = '';
+      } catch (e) { f.status = 'gagal'; f.error = e.message; }
+      hist.unshift({ at: new Date().toLocaleString('id-ID'), dest: connected, path: f.path, status: f.status, error: f.error });
+      hist = hist.slice(0, 2000);
+      try { localStorage.setItem(KEY, JSON.stringify(hist)); } catch {}
+      $('bar').value = ++done; render();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  running = false; window.onbeforeunload = null; render();
+}
+$('connect').onclick = connect;
+$('sel').onclick = () => run(items.filter(f => picked.has(f.path)));
+$('all').onclick = () => run(items);
+$('retry').onclick = () => run(items.filter(f => f.status === 'gagal'));
+$('stop').onclick = () => stop = true;
+$('page').onclick = () => { filtered().slice(page * 20, page * 20 + 20).forEach(f => picked.add(f.path)); render(); };
+$('prev').onclick = () => { page = Math.max(0, page - 1); render(); };
+$('next').onclick = () => { page++; render(); };
+for (const id of ['q', 'type', 'st']) $(id).oninput = () => { page = 0; render(); };
+$('list').onclick = e => {
+  const { p, one } = e.target.dataset;
+  if (p) { e.target.checked ? picked.add(p) : picked.delete(p); summary(); }
+  if (one) run(items.filter(f => f.path === one));
+};
+$('csv').onclick = () => {
+  const csv = ['waktu,tujuan,path,status,alasan', ...hist.map(h => [h.at, h.dest, h.path, h.status, h.error].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv])); a.download = 'riwayat-copy.csv'; a.click();
+};
+if (me) load().catch(e => $('sum').textContent = 'Gagal memuat aset: ' + e.message);
+</script>
+</body>
+</html>

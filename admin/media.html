@@ -62,6 +62,7 @@
 
   <!-- Global Config & Helpers -->
   <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/media-scan.js"></script>
   <link rel="stylesheet" href="/assets/css/style.css">
 
   <style>
@@ -116,10 +117,7 @@
               <i data-lucide="folder-open" class="w-3.5 h-3.5 inline mr-1 text-amber-400"></i>
               <span>Manajemen Media</span>
             </a>
-            <a href="/admin/asset-copier.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
-              <i data-lucide="copy" class="w-3.5 h-3.5 inline mr-1 text-slate-400"></i>
-              <span>Asset Copier</span>
-            </a>
+            <a href="/admin/copier.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Asset Copier</a>
           </nav>
         </div>
 
@@ -147,7 +145,7 @@
         <a href="/admin/users.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Akun</a>
         <a href="/admin/pricing.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Harga</a>
         <a href="/admin/media.html" class="px-2.5 py-1 rounded-lg font-bold bg-slate-900 text-white whitespace-nowrap">Media</a>
-        <a href="/admin/asset-copier.html" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 bg-stone-100 whitespace-nowrap">Asset Copier</a>
+        <a href="/admin/copier.html" class="px-2.5 py-1 rounded-lg whitespace-nowrap">Copier</a>
       </div>
     </div>
   </header>
@@ -445,61 +443,7 @@
           }
         }
 
-        // Kumpulkan semua file Admin:
-        // - Semua folder root SELAIN 'users' (seperti 'templates', 'admin', dll.)
-        // - Ditambah file root level (jika ada)
-        // - Ditambah folder 'users/{adminId}' milik akun role admin (jika pernah ada upload admin di sana)
-        const collectedFiles = [];
-        const seenPaths = new Set();
-
-        const pushFiles = (filesList) => {
-          for (const f of filesList) {
-            if (!f?.path || seenPaths.has(f.path)) continue;
-            seenPaths.add(f.path);
-            collectedFiles.push(f);
-          }
-        };
-
-        const rootItems = Array.isArray(rootListRes.data) ? rootListRes.data : [];
-        const prefixesToScan = [];
-
-        for (const item of rootItems) {
-          if (!item || !item.name || item.name === '.emptyFolderPlaceholder') continue;
-          if (item.id === null) {
-            if (item.name === 'users') {
-              for (const aid of adminIds) {
-                prefixesToScan.push(`users/${aid}`);
-              }
-            } else {
-              prefixesToScan.push(item.name);
-            }
-          } else {
-            const size = Number(item.metadata?.size || item.size || 0);
-            pushFiles([{
-              path: item.name,
-              name: item.name,
-              size: Number.isFinite(size) ? size : 0,
-              mimetype: item.metadata?.mimetype || '',
-              created_at: item.created_at || null,
-              updated_at: item.updated_at || null
-            }]);
-          }
-        }
-
-        // Pastikan folder default admin juga dicek jika root list kosong karena batasan
-        if (!rootItems.length) {
-          prefixesToScan.push('templates', 'admin');
-          for (const aid of adminIds) prefixesToScan.push(`users/${aid}`);
-        }
-
-        await Promise.all(prefixesToScan.map(async (prefix) => {
-          try {
-            const res = await window.listStorageFolderRecursive(prefix);
-            if (Array.isArray(res.files)) pushFiles(res.files);
-          } catch (e) {
-            console.warn('Scan prefix notice:', prefix, e);
-          }
-        }));
+        const collectedFiles = await window.collectAdminMediaFiles(adminIds, rootListRes);
 
         adminMediaItems = collectedFiles.map(file => {
           const { data: pubData } = client.storage.from('wedding-media').getPublicUrl(file.path);
