@@ -23,6 +23,7 @@
   <div class="flex flex-wrap gap-2">
     <button class="b run" id="sel">Copy terpilih</button><button class="b run" id="all">Copy semua</button><button class="b run" id="retry">Retry gagal</button><button class="b" id="stop">Stop</button><button class="b" id="page">Pilih halaman ini</button>
   </div>
+  <div class="b space-y-2"><button class="b" id="tpl">Salin template undangan</button><p id="tplmsg"></p><textarea id="tplsql" class="b w-full text-xs font-mono" rows="8" readonly hidden></textarea></div>
   <progress id="bar" class="w-full" value="0" max="1"></progress>
   <p id="sum">Memuat aset...</p>
   <div id="list" class="space-y-2"></div>
@@ -112,6 +113,14 @@ async function run(list) {
   running = false; window.onbeforeunload = null; render();
 }
 $('connect').onclick = connect;
+$('tpl').onclick = async () => {
+  $('tpl').disabled = true; $('tplmsg').textContent = 'Memproses...'; $('tplsql').hidden = true;
+  try {
+    const r = await call({ action: 'templates', overwrite: $('ow').checked });
+    $('tplmsg').textContent = r.message; $('tplsql').value = r.sql; $('tplsql').hidden = !r.sql;
+  } catch (e) { $('tplmsg').textContent = e.message; }
+  $('tpl').disabled = false;
+};
 $('sel').onclick = () => run(items.filter(f => picked.has(f.path)));
 $('all').onclick = () => run(items);
 $('retry').onclick = () => run(items.filter(f => f.status === 'gagal'));
