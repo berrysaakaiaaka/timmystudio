@@ -28,12 +28,12 @@ function hostOf(u) { try { return new URL(u).host.toLowerCase(); } catch (e) { r
  * lalu pindahkan ke Vercel Environment Variables dan kosongkan lagi blok ini secepatnya.
  */
 const TEMP_CREDENTIALS = {
-  ASSET_COPIER_SOURCE_URL: '',          // https://<project-lama>.supabase.co
-  ASSET_COPIER_SOURCE_SERVICE_KEY: '',  // service role / secret key project lama
-  ASSET_COPIER_TARGET_URL: '',          // https://<project-baru>.supabase.co
-  ASSET_COPIER_TARGET_SERVICE_KEY: '',  // service role / secret key project baru
-  ASSET_COPIER_ADMIN_PASSWORD: '',      // minimal 12 karakter
-  ASSET_COPIER_SESSION_SECRET: ''       // minimal 32 karakter acak
+  ASSET_COPIER_SOURCE_URL: 'https://zjrqjneeyiymazyizlyw.supabase.co',          // https://<project-lama>.supabase.co
+  ASSET_COPIER_SOURCE_SERVICE_KEY: 'sb_publishable_95FRogiLuqPP_K0kTuKtew_NBH8l6ZM',  // service role / secret key project lama
+  ASSET_COPIER_TARGET_URL: 'https://kxaxnanyemagypsusfed.supabase.co',          // https://<project-baru>.supabase.co
+  ASSET_COPIER_TARGET_SERVICE_KEY: 'sb_publishable_4rXsBUg1deg85aeEDP18YA_E0g9n9C5',  // service role / secret key project baru
+  ASSET_COPIER_ADMIN_PASSWORD: 'admin@invitra.web.id',      // minimal 12 karakter
+  ASSET_COPIER_SESSION_SECRET: 'KxRzNpQvTjWmYhFbLcDsAeUgIoBvXnPkQrZt'       // minimal 32 karakter acak
 };
 
 function getConfig() {
