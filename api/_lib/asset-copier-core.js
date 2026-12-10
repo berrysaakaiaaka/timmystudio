@@ -28,12 +28,12 @@ function hostOf(u) { try { return new URL(u).host.toLowerCase(); } catch (e) { r
  * lalu pindahkan ke Vercel Environment Variables dan kosongkan lagi blok ini secepatnya.
  */
 const TEMP_CREDENTIALS = {
-  ASSET_COPIER_SOURCE_URL: 'https://zjrqjneeyiymazyizlyw.supabase.co',          // https://<project-lama>.supabase.co
-  ASSET_COPIER_SOURCE_SERVICE_KEY: 'sb_publishable_95FRogiLuqPP_K0kTuKtew_NBH8l6ZM',  // service role / secret key project lama
-  ASSET_COPIER_TARGET_URL: 'https://kxaxnanyemagypsusfed.supabase.co',          // https://<project-baru>.supabase.co
-  ASSET_COPIER_TARGET_SERVICE_KEY: 'sb_publishable_4rXsBUg1deg85aeEDP18YA_E0g9n9C5',  // service role / secret key project baru
-  ASSET_COPIER_ADMIN_PASSWORD: 'admin@invitra.web.id',      // minimal 12 karakter
-  ASSET_COPIER_SESSION_SECRET: 'KxRzNpQvTjWmYhFbLcDsAeUgIoBvXnPkQrZt'       // minimal 32 karakter acak
+  ASSET_COPIER_SOURCE_URL: '',          // https://<project-lama>.supabase.co
+  ASSET_COPIER_SOURCE_SERVICE_KEY: '',  // service role / secret key project lama
+  ASSET_COPIER_TARGET_URL: '',          // https://<project-baru>.supabase.co
+  ASSET_COPIER_TARGET_SERVICE_KEY: '',  // service role / secret key project baru
+  ASSET_COPIER_ADMIN_PASSWORD: '',      // minimal 12 karakter
+  ASSET_COPIER_SESSION_SECRET: ''       // minimal 32 karakter acak
 };
 
 function getConfig() {
@@ -65,6 +65,11 @@ function configProblems(cfg) {
   if (!cfg.target.url || !cfg.target.key) p.push('ASSET_COPIER_TARGET_URL / ASSET_COPIER_TARGET_SERVICE_KEY belum diisi.');
   if (cfg.source.url && !hostOf(cfg.source.url)) p.push('ASSET_COPIER_SOURCE_URL bukan URL yang valid.');
   if (cfg.target.url && !hostOf(cfg.target.url)) p.push('ASSET_COPIER_TARGET_URL bukan URL yang valid.');
+  for (const [label, conn] of [['SOURCE', cfg.source], ['TARGET', cfg.target]]) {
+    if (/^sb_publishable_/.test(conn.key) || isAnonJwt(conn.key)) {
+      p.push(`ASSET_COPIER_${label}_SERVICE_KEY berisi publishable/anon key. Gunakan Secret key (sb_secret_...) atau service_role dari Project Settings > API Keys.`);
+    }
+  }
   if (hostOf(cfg.source.url) && hostOf(cfg.source.url) === hostOf(cfg.target.url)) {
     p.push('Supabase sumber dan tujuan adalah project yang sama. Penyalinan diblokir agar file sumber tidak tertimpa.');
   }
@@ -72,6 +77,11 @@ function configProblems(cfg) {
     p.push('Log Asset Copier tidak boleh disimpan di Supabase sumber. Kosongkan ASSET_COPIER_LOG_URL atau arahkan ke project lain.');
   }
   return p;
+}
+
+function isAnonJwt(key) {
+  if (!/^eyJ/.test(key)) return false;
+  try { return JSON.parse(Buffer.from(key.split('.')[1], 'base64').toString('utf8')).role === 'anon'; } catch (e) { return false; }
 }
 
 function authProblems(cfg) {
