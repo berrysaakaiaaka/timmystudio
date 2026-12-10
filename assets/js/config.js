@@ -4,8 +4,8 @@
  */
 
 // 1. Kredensial Supabase & Domain Resmi
-const SUPABASE_URL = 'https://zjrqjneeyiymazyizlyw.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_95FRogiLuqPP_K0kTuKtew_NBH8l6ZM';
+const SUPABASE_URL = 'https://kxaxnanyemagypsusfed.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_4rXsBUg1deg85aeEDP18YA_E0g9n9C5';
 const PRIMARY_DOMAIN = 'https://invitra.web.id';
 
 // Nomor WhatsApp admin: sumber utama adalah tabel site_settings.admin_wa
