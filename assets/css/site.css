@@ -1131,3 +1131,46 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .promo-cta:hover { color: var(--gold); }
 .promo-cta .orn-arrow { width: 1rem; height: 1rem; }
 @media (max-width: 560px) { .promo-bar { font-size: .82rem; } .promo-cta { display: none; } }
+
+/* ---------- Hero: foto cover sebagai latar (gaya full-bleed gelap) ---------- */
+.hero {
+  --hero-dark: #17120e;
+  background: var(--hero-dark); color: #fff; isolation: isolate;
+  display: grid; align-content: end; min-height: min(86svh, 46rem);
+  padding-block: clamp(5rem, 14vw, 9rem) clamp(2.5rem, 6vw, 4.5rem);
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; opacity: 1; pointer-events: none;
+  background: url('/assets/img/hero-cover.jpg') center 38% / cover no-repeat var(--hero-dark);
+}
+.hero::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(23,18,14,.35) 0%, rgba(23,18,14,.62) 40%, rgba(23,18,14,.92) 100%);
+}
+.hero-grid { grid-template-columns: 1fr; }
+.hero-stage { display: none; } /* kartu tema tetap tampil penuh di bagian katalog */
+.hero-copy { max-width: 36rem; }
+.hero h1, .hero .hero-facts strong { color: #fff; }
+.hero h1 em { color: #E3C98F; }
+.hero .eyebrow { color: var(--champagne); }
+.hero .lede { color: rgba(255,255,255,.86); }
+.hero .small, .hero .hero-note { color: rgba(255,255,255,.7); }
+.hero .hero-facts { border-top-color: rgba(255,255,255,.22); }
+.hero .hero-facts span { color: rgba(255,255,255,.72); }
+.hero .btn-primary { background: #fff; color: var(--ink); }
+.hero .btn-primary:hover { background: var(--champagne); color: var(--ink); }
+.hero .btn-outline { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.hero .btn-outline:hover { background: rgba(255,255,255,.26); color: #fff; }
+@media (max-width: 36rem) {
+  .hero-actions .btn { width: 100%; justify-content: center; }
+}
+@media (min-width: 62rem) {
+  /* foto hanya di sisi kanan (menghindari pembesaran berlebih), memudar ke sisi teks */
+  .hero { align-content: center; min-height: min(80svh, 42rem); }
+  .hero::before { left: 36%; background-position: center 36%; }
+  .hero::after {
+    background:
+      linear-gradient(90deg, var(--hero-dark) 0%, var(--hero-dark) 38%, rgba(23,18,14,.7) 52%, rgba(23,18,14,.15) 100%),
+      linear-gradient(180deg, rgba(23,18,14,0) 60%, rgba(23,18,14,.55) 100%);
+  }
+}
