@@ -88,7 +88,7 @@
       <form id="login-form" class="auth-form" novalidate>
         <div class="field">
           <label for="email">Alamat email</label>
-          <input class="input" type="email" id="email" name="email" required autocomplete="email" placeholder="nama@email.com">
+          <input class="input" type="email" id="email" name="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nama@email.com">
         </div>
 
         <div class="field">
@@ -130,6 +130,20 @@
       togglePasswordBtn.innerHTML = isPassword ? EYE_OFF_SVG : EYE_SVG;
       togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
     });
+
+    // Sudah login di perangkat ini: langsung masuk, tanpa mengetik email dan kata sandi lagi
+    (function autoEnter() {
+      const saved = getCurrentUser();
+      if (saved) {
+        const card = document.querySelector('.auth-card');
+        if (card) card.style.visibility = 'hidden';
+        window.location.replace(getPostLoginUrl(saved));
+        return;
+      }
+      // Belum login (atau sudah keluar): isi email terakhir; kata sandi diisi oleh pengelola sandi peramban
+      const remembered = getRememberedEmail();
+      if (remembered) document.getElementById('email').value = remembered;
+    })();
 
     // Form Login Submit
     const loginForm = document.getElementById('login-form');
@@ -190,9 +204,10 @@
           }
 
           setCurrentUser(adminUser);
+          setRememberedEmail(email);
           showToast('Login berhasil sebagai Admin!', 'success');
           setTimeout(() => {
-            window.location.href = '/admin/tokens.html';
+            window.location.href = getPostLoginUrl(adminUser);
           }, 800);
           return;
         }
@@ -242,12 +257,9 @@
 
         showToast(`Selamat datang kembali, ${user.name}!`, 'success');
 
+        setRememberedEmail(email);
         setTimeout(() => {
-          if (user.role === 'admin') {
-            window.location.href = '/admin/tokens.html';
-          } else {
-            window.location.href = '/dashboard/index.html';
-          }
+          window.location.href = getPostLoginUrl(user);
         }, 800);
 
       } catch (err) {

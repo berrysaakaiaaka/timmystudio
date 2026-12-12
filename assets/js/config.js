@@ -4,8 +4,8 @@
  */
 
 // 1. Kredensial Supabase & Domain Resmi
-const SUPABASE_URL = 'https://kxaxnanyemagypsusfed.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_4rXsBUg1deg85aeEDP18YA_E0g9n9C5';
+const SUPABASE_URL = 'https://zjrqjneeyiymazyizlyw.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_95FRogiLuqPP_K0kTuKtew_NBH8l6ZM';
 const PRIMARY_DOMAIN = 'https://invitra.web.id';
 
 // Nomor WhatsApp admin: sumber utama adalah tabel site_settings.admin_wa
@@ -39,10 +39,28 @@ const STORAGE_KEYS = {
 };
 
 // 3. Helper Manajemen Session
+// Sesi login disimpan di perangkat dan berlaku 30 hari sejak login terakhir.
+// Kata sandi TIDAK pernah disimpan; hanya data profil dan email terakhir untuk mengisi otomatis form login.
+const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const LAST_EMAIL_KEY = 'platform_nikah_last_email';
+
 function getCurrentUser() {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.USER);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const user = JSON.parse(raw);
+    if (!user || typeof user !== 'object') return null;
+    if (user._savedAt) {
+      if (Date.now() - user._savedAt > SESSION_MAX_AGE_MS) {
+        clearCurrentUser();
+        return null;
+      }
+    } else {
+      // Sesi lama (sebelum ada masa berlaku): beri cap waktu agar tidak langsung keluar
+      user._savedAt = Date.now();
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+    }
+    return user;
   } catch (e) {
     console.error('Gagal membaca data user dari localStorage:', e);
     return null;
@@ -51,9 +69,35 @@ function getCurrentUser() {
 
 function setCurrentUser(userData) {
   try {
-    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify({ ...userData, _savedAt: Date.now() }));
   } catch (e) {
     console.error('Gagal menyimpan data user ke localStorage:', e);
+  }
+}
+
+function getRememberedEmail() {
+  try { return localStorage.getItem(LAST_EMAIL_KEY) || ''; } catch (e) { return ''; }
+}
+
+function setRememberedEmail(email) {
+  try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (e) {}
+}
+
+/**
+ * Tujuan setelah login / saat sudah login. Parameter ?redirect hanya dipakai jika
+ * berupa path internal dan sesuai peran (admin hanya boleh ke /admin/).
+ */
+function getPostLoginUrl(user) {
+  const home = user && user.role === 'admin' ? '/admin/tokens.html' : '/dashboard/index.html';
+  try {
+    const target = new URLSearchParams(window.location.search).get('redirect');
+    if (!target || target[0] !== '/' || target[1] === '/' || target[1] === '\\') return home;
+    if (target.startsWith('/login.html') || target.startsWith('/register.html')) return home;
+    const isAdminPath = target.startsWith('/admin');
+    if (isAdminPath !== (user && user.role === 'admin')) return home;
+    return target;
+  } catch (e) {
+    return home;
   }
 }
 
