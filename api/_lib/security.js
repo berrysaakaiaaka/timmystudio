@@ -49,17 +49,27 @@ function parseCookies(req) {
   });
   return out;
 }
-function cookieAttrs(maxAge) {
-  const secure = process.env.NODE_ENV === 'development' ? '' : '; Secure';
+/** Atribut Secure hanya bila koneksi memang HTTPS. Di http (localhost/IP LAN/vercel dev) peramban
+ *  menolak cookie Secure, sehingga login "berhasil" lalu sesi langsung hilang (logout otomatis). */
+function isHttps(req) {
+  if (!req) return process.env.NODE_ENV !== 'development';
+  const proto = String((req.headers && req.headers['x-forwarded-proto']) || '').split(',')[0].trim().toLowerCase();
+  if (proto) return proto === 'https';
+  if (req.socket && req.socket.encrypted) return true;
+  const host = String((req.headers && req.headers.host) || '');
+  return !/^(localhost|127\.0\.0\.1|\[::1\]|(10|192\.168)\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+}
+function cookieAttrs(maxAge, req) {
+  const secure = isHttps(req) ? '; Secure' : '';
   return `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 function setSessionCookie(res, user) {
   const now = Math.floor(Date.now() / 1000);
   const token = signSession({ uid: user.id, pv: pwVersion(user.password_hash), iat: now, exp: now + SESSION_TTL_S });
-  res.setHeader('Set-Cookie', `${COOKIE_NAME}=${token}; ${cookieAttrs(SESSION_TTL_S)}`);
+  res.setHeader('Set-Cookie', `${COOKIE_NAME}=${token}; ${cookieAttrs(SESSION_TTL_S, res.req)}`);
 }
 function clearSessionCookie(res) {
-  res.setHeader('Set-Cookie', `${COOKIE_NAME}=; ${cookieAttrs(0)}`);
+  res.setHeader('Set-Cookie', `${COOKIE_NAME}=; ${cookieAttrs(0, res.req)}`);
 }
 
 /* ---------- Supabase REST (server-side, service role) ---------- */

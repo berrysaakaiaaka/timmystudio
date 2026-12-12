@@ -175,6 +175,14 @@
         const out = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new Error(out.error || 'Login gagal. Coba lagi.');
 
+        // Pastikan cookie sesi benar-benar tersimpan di peramban sebelum masuk dashboard.
+        // Jika tidak, dashboard akan menganggap sesi tidak valid dan langsung mengeluarkan pengguna.
+        const chk = await fetch('/api/auth', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
+        if (chk && chk.status === 401) {
+          clearCurrentUser();
+          throw new Error('Sesi tidak tersimpan di peramban. Aktifkan cookie, atau buka lewat HTTPS / localhost.');
+        }
+
         const user = out.user;
         if (out.wedding) {
           localStorage.setItem(STORAGE_KEYS.WEDDING, JSON.stringify(out.wedding));
