@@ -109,7 +109,7 @@
           </div>
             <div class="field">
             <label for="password">Kata sandi</label>
-            <input class="input" type="password" id="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter">
+            <input class="input" type="password" id="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter, huruf dan angka">
           </div>
           </div>
         </div>
@@ -191,84 +191,25 @@
       btnText.textContent = 'Memvalidasi Token & Mempersiapkan Data...';
 
       try {
-        const client = window.supabaseClient;
-        if (!client) {
-          throw new Error('Koneksi Supabase belum siap');
-        }
-
-        // 1. Validasi Token di tabel activation_tokens
-        const { data: tokenRecord, error: tokenError } = await client
-          .from('activation_tokens')
-          .select('*')
-          .eq('token_code', tokenCode)
-          .maybeSingle();
-
-        if (tokenError) {
-          console.error('Error cek token:', tokenError);
-          checkRlsError(tokenError);
-          throw new Error('Gagal memeriksa token: ' + tokenError.message);
-        }
-
-        if (!tokenRecord) {
-          throw new Error(`Token "${tokenCode}" tidak terdaftar di sistem. Periksa kembali kode token Anda.`);
-        }
-
-        if (tokenRecord.status !== 'unused') {
-          throw new Error(`Token "${tokenCode}" sudah digunakan pada ${formatDateIndo(tokenRecord.used_at)}.`);
-        }
-
-        // 2. Cek apakah email sudah terdaftar di tabel users
-        const { data: existingUser, error: checkUserError } = await client
-          .from('users')
-          .select('id, email')
-          .eq('email', email)
-          .maybeSingle();
-
-        if (existingUser) {
-          throw new Error(`Email ${email} sudah terdaftar. Silakan login ke akun Anda.`);
-        }
-
-        // 3. Insert Pengguna Baru ke tabel users
-        const userPayload = {
-          name: fullName,
-          email: email,
-          password_hash: password, // Pada Alpha/Beta test disimpan langsung
-          role: 'user',
-          wedding_date: weddingDate
-        };
-
-        const { data: newUser, error: insertUserError } = await client
-          .from('users')
-          .insert([userPayload])
-          .select()
-          .single();
-
-        if (insertUserError || !newUser) {
-          console.error('Error insert users:', insertUserError);
-          checkRlsError(insertUserError);
-          throw new Error('Gagal mendaftarkan user: ' + (insertUserError?.message || 'Unknown error'));
-        }
-
-        // 4. Update status token aktivasi menjadi 'used'
-        const { error: updateTokenError } = await client
-          .from('activation_tokens')
-          .update({
-            status: 'used',
-            used_by_user_id: newUser.id,
-            used_at: new Date().toISOString()
+        // Token diklaim secara atomik & akun dibuat (bcrypt) di server.
+        const resp = await fetch('/api/auth', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'register',
+            token_code: tokenCode, full_name: fullName, email, password,
+            groom_name: groomName, bride_name: brideName, wedding_date: weddingDate
           })
-          .eq('id', tokenRecord.id);
+        });
+        const out = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(out.error || 'Pendaftaran gagal. Coba lagi.');
+        const newUser = out.user;
 
-        if (updateTokenError) {
-          console.warn('Peringatan update token:', updateTokenError);
-          checkRlsError(updateTokenError);
-        }
-
-        // 5. Jalankan seeder otomatis data pengantin (weddings, 16 checklists, 7 budgets)
+        // Seeder data pengantin (weddings, 16 checklist, 7 anggaran) tetap berjalan seperti semula.
         btnText.textContent = 'Menyusun 16 Checklist & 7 Pos Anggaran...';
         const seedResult = await window.seedNewBrideAccount(newUser.id, groomName, brideName, weddingDate);
 
-        // 6. Simpan Session Login ke LocalStorage
         setCurrentUser({
           id: newUser.id,
           name: newUser.name,
@@ -278,14 +219,11 @@
           whatsapp: whatsapp,
           groom_name: groomName,
           bride_name: brideName,
-          slug: seedResult.wedding?.slug || ''
+          slug: (seedResult && seedResult.wedding && seedResult.wedding.slug) || ''
         });
-
-        localStorage.setItem(STORAGE_KEYS.TOKEN, tokenCode);
 
         showToast('Aktivasi Berhasil! Selamat datang di Invitra 🎉', 'success', 3000);
 
-        // 7. Redirect ke Dashboard Pengantin
         setTimeout(() => {
           window.location.href = '/dashboard/index.html';
         }, 1200);

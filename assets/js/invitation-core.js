@@ -3132,7 +3132,8 @@ class InvitationEngine {
             wish_message: wish,
             rsvp_submitted_at: now
           })
-          .eq('id', existingGuest.id);
+          .eq('id', existingGuest.id)
+          .eq('wedding_id', this.wedding.id);
 
         if (updateError) checkRlsError(updateError);
       } else {

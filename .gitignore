@@ -6,3 +6,8 @@ node_modules/
 Link Github dsb.txt
 *.txt
 
+.env
+.env.*
+!.env.example
+*.bak
+.vercel/

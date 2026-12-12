@@ -165,99 +165,23 @@
       btnText.textContent = 'Memverifikasi Akun...';
 
       try {
-        const client = window.supabaseClient;
-        if (!client) throw new Error('Supabase Client tidak siap');
-
-        // Kasus Khusus: Login Admin
-        if (email === 'admin@platformnikah.id' && password === 'admin123') {
-          // Cek apakah admin sudah ada di tabel users, jika belum insert row admin
-          const { data: existingAdmin, error: adminQueryErr } = await client
-            .from('users')
-            .select('*')
-            .eq('email', email)
-            .maybeSingle();
-
-          let adminUser = existingAdmin;
-          if (!adminUser) {
-            const { data: createdAdmin, error: createAdminErr } = await client
-              .from('users')
-              .insert([{
-                name: 'Super Admin',
-                email: 'admin@platformnikah.id',
-                password_hash: 'admin123',
-                role: 'admin'
-              }])
-              .select()
-              .single();
-
-            if (!createAdminErr && createdAdmin) {
-              adminUser = createdAdmin;
-            } else {
-              // Jika RLS memblokir insert admin, buat session admin lokal untuk testing
-              adminUser = {
-                id: 'admin-platform-nikah-id',
-                name: 'Super Admin',
-                email: 'admin@platformnikah.id',
-                role: 'admin'
-              };
-            }
-          }
-
-          setCurrentUser(adminUser);
-          setRememberedEmail(email);
-          showToast('Login berhasil sebagai Admin!', 'success');
-          setTimeout(() => {
-            window.location.href = getPostLoginUrl(adminUser);
-          }, 800);
-          return;
-        }
-
-        // Login Pengantin / User Biasa
-        const { data: user, error: userError } = await client
-          .from('users')
-          .select('*')
-          .eq('email', email)
-          .maybeSingle();
-
-        if (userError) {
-          checkRlsError(userError);
-          throw new Error('Gagal memeriksa data pengguna: ' + userError.message);
-        }
-
-        if (!user) {
-          throw new Error('Akun dengan email ini belum terdaftar. Silakan aktivasi token terlebih dahulu.');
-        }
-
-        if (user.password_hash !== password) {
-          throw new Error('Kata sandi yang Anda masukkan salah.');
-        }
-
-        // Ambil data pernikahan yang terkait jika ada
-        const { data: wedding } = await client
-          .from('weddings')
-          .select('*')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
-        if (wedding) {
-          localStorage.setItem(STORAGE_KEYS.WEDDING, JSON.stringify(wedding));
-        }
-
-        // Set session
-        setCurrentUser({
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role || 'user',
-          wedding_date: user.wedding_date,
-          slug: wedding?.slug || '',
-          groom_name: wedding?.groom_nickname || '',
-          bride_name: wedding?.bride_nickname || ''
+        // Verifikasi dilakukan di server (bcrypt + rate limit + cookie sesi HttpOnly).
+        const resp = await fetch('/api/auth', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'login', email, password })
         });
+        const out = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(out.error || 'Login gagal. Coba lagi.');
 
-        showToast(`Selamat datang kembali, ${user.name}!`, 'success');
-
+        const user = out.user;
+        if (out.wedding) {
+          localStorage.setItem(STORAGE_KEYS.WEDDING, JSON.stringify(out.wedding));
+        }
+        setCurrentUser(user);
         setRememberedEmail(email);
+        showToast(user.role === 'admin' ? 'Login berhasil sebagai Admin!' : `Selamat datang kembali, ${user.name}!`, 'success');
         setTimeout(() => {
           window.location.href = getPostLoginUrl(user);
         }, 800);

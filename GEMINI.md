@@ -13,21 +13,13 @@
 - **Storage Bucket:** `wedding-media`
 - **SDK Import:** `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2`
 
-### Catatan Keamanan & RLS (Tahap Alpha/Beta Test):
-Untuk kelancaran fase testing Alpha & Beta, seluruh tabel dijalankan dengan akses anon/public (RLS disabled).
-Jika Supabase mengembalikan pesan error `42501 (new row violates row-level security policy)`, jalankan script ini di SQL Editor Supabase:
-```sql
-ALTER TABLE users DISABLE ROW LEVEL SECURITY;
-ALTER TABLE activation_tokens DISABLE ROW LEVEL SECURITY;
-ALTER TABLE templates DISABLE ROW LEVEL SECURITY;
-ALTER TABLE weddings DISABLE ROW LEVEL SECURITY;
-ALTER TABLE planner_budgets DISABLE ROW LEVEL SECURITY;
-ALTER TABLE planner_checklists DISABLE ROW LEVEL SECURITY;
-ALTER TABLE planner_items DISABLE ROW LEVEL SECURITY;
-ALTER TABLE guests DISABLE ROW LEVEL SECURITY;
-ALTER TABLE site_settings DISABLE ROW LEVEL SECURITY;
-ALTER TABLE orders DISABLE ROW LEVEL SECURITY;
-```
+### Catatan Keamanan & RLS (DIPERBARUI - Fase 2)
+**JANGAN menjalankan `DISABLE ROW LEVEL SECURITY` dan jangan menaruh service_role key di frontend.**
+Semua tabel kini RLS aktif tanpa policy untuk anon/authenticated (`supabase/security-phase2.sql`).
+Browser mengakses data lewat `/api/data` (kompatibel dengan `supabaseClient.from(...)` di `config.js`);
+server memeriksa sesi, peran, dan kepemilikan. Jika muncul error 42501/403, perbaiki aturan di `api/data.js`
+(bukan mematikan RLS). Login/registrasi/ganti password: `api/auth.js`. Token: `api/admin-tokens.js`. Pesanan: `api/orders.js`.
+Tes: `npm test`. Laporan: `SECURITY-REPORT.md`.
 
 ---
 

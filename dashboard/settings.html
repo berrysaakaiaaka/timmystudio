@@ -479,11 +479,19 @@
       try {
         const client = window.supabaseClient;
         if (client) {
-          const { data: dbUser } = await client
+          // Kolom dipilih eksplisit: password_hash tidak pernah diambil ke browser.
+          let { data: dbUser, error: dbUserErr } = await client
             .from('users')
-            .select('*')
+            .select('id, name, email, role, wedding_date, phone')
             .eq('id', currentUser.id)
             .maybeSingle();
+          if (dbUserErr) {
+            ({ data: dbUser } = await client
+              .from('users')
+              .select('id, name, email, role, wedding_date')
+              .eq('id', currentUser.id)
+              .maybeSingle());
+          }
 
           if (dbUser) {
             if (dbUser.name) document.getElementById('profile-name').value = dbUser.name;
@@ -590,14 +598,9 @@
       const newPass = document.getElementById('new-password').value;
       const confirmPass = document.getElementById('confirm-password').value;
 
-      // Validasi
-      if (currentUser.password_hash && currentPass !== currentUser.password_hash) {
-        showToast('Kata sandi saat ini tidak sesuai!', 'error');
-        return;
-      }
-
-      if (newPass.length < 6) {
-        showToast('Kata sandi baru minimal 6 karakter!', 'warning');
+      // Validasi (validasi final dilakukan di server)
+      if (newPass.length < 8 || !/[A-Za-z]/.test(newPass) || !/\d/.test(newPass)) {
+        showToast('Kata sandi baru minimal 8 karakter dan mengandung huruf serta angka!', 'warning');
         return;
       }
 
@@ -613,21 +616,14 @@
       saveText.textContent = 'Memperbarui...';
 
       try {
-        const client = window.supabaseClient;
-        if (!client) throw new Error('Supabase client tidak siap');
-
-        const { error } = await client
-          .from('users')
-          .update({ password_hash: newPass })
-          .eq('id', currentUser.id);
-
-        if (error) {
-          checkRlsError(error);
-          throw error;
-        }
-
-        currentUser.password_hash = newPass;
-        setCurrentUser(currentUser);
+        const resp = await fetch('/api/auth', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'change_password', current_password: currentPass, new_password: newPass })
+        });
+        const out = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(out.error || 'Gagal memperbarui kata sandi');
 
         document.getElementById('current-password').value = '';
         document.getElementById('new-password').value = '';

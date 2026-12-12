@@ -354,20 +354,12 @@
     async function loadTokens() {
       const tbody = document.getElementById('token-table-body');
       try {
-        const client = window.supabaseClient;
-        if (!client) throw new Error('Supabase Client tidak siap');
+        // Token dibaca lewat API admin (server memverifikasi sesi & peran admin).
+        const resp = await fetch('/api/admin-tokens', { credentials: 'same-origin', cache: 'no-store' });
+        const out = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(out.error || 'Akses ditolak');
 
-        const { data, error } = await client
-          .from('activation_tokens')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (error) {
-          checkRlsError(error);
-          throw error;
-        }
-
-        allTokens = data || [];
+        allTokens = out.tokens || [];
         updateStats();
         renderTokens();
       } catch (err) {
@@ -537,11 +529,11 @@
     // Helper Generator Kode Acak
     function generateUniqueCode(prefix = 'WED-2027-', length = 4) {
       // Menghindari karakter membingungkan (0/O, 1/I)
-      const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 karakter
+      const buf = new Uint8Array(length);
+      crypto.getRandomValues(buf);              // CSPRNG, bukan Math.random
       let result = '';
-      for (let i = 0; i < length; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      for (let i = 0; i < length; i++) result += chars.charAt(buf[i] % 32);
       return `${prefix}${result}`;
     }
 
@@ -558,13 +550,10 @@
       btnText.textContent = `Menginsert ${qty} token...`;
 
       try {
-        const client = window.supabaseClient;
-        if (!client) throw new Error('Supabase client tidak siap');
-
         // Buat set kode unik
         const codesSet = new Set();
         while (codesSet.size < qty) {
-          codesSet.add(generateUniqueCode(prefix, 4));
+          codesSet.add(generateUniqueCode(prefix, 10)); // ~50 bit entropi
         }
 
         const newRecords = Array.from(codesSet).map(code => ({
@@ -572,17 +561,16 @@
           status: 'unused'
         }));
 
-        const { data, error } = await client
-          .from('activation_tokens')
-          .insert(newRecords)
-          .select();
+        const resp = await fetch('/api/admin-tokens', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'create', codes: newRecords.map(r => r.token_code) })
+        });
+        const out = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(out.error || 'Gagal menyimpan token');
+        const data = { length: out.created };
 
-        if (error) {
-          checkRlsError(error);
-          throw error;
-        }
-
-        showToast(`Berhasil men-generate ${data ? data.length : qty} token baru!`, 'success');
+        showToast(`Berhasil men-generate ${data.length} token baru!`, 'success');
         modal.classList.add('hidden');
         await loadTokens();
 

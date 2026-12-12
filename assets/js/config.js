@@ -24,11 +24,93 @@ function getAppOrigin() {
 }
 
 // Inisialisasi client Supabase v2
+/**
+ * Akses tabel TIDAK lagi langsung ke Supabase. `supabaseClient.from(...)` kini mengirim query ke
+ * /api/data, yang memeriksa sesi, peran, dan kepemilikan data di server. API-nya tetap kompatibel
+ * (select/insert/update/delete/upsert, eq/neq/in/is/not/ilike/gte/lte, order, limit, single, maybeSingle).
+ * Storage masih memakai klien Supabase asli (diamankan terpisah).
+ */
+function createDataClient(rawClient) {
+  class QB {
+    constructor(table) { this.q = { table, op: 'select', columns: '*', filters: [], order: [], returning: null }; this._mode = null; }
+    select(cols, opts) {
+      const c = (cols == null || cols === '') ? '*' : String(cols);
+      if (this.q.op === 'select') this.q.columns = c; else this.q.returning = c;
+      if (opts && opts.count) this.q.count = 'exact';
+      if (opts && opts.head) this.q.head = true;
+      return this;
+    }
+    insert(rows) { this.q.op = 'insert'; this.q.payload = rows; return this; }
+    update(obj) { this.q.op = 'update'; this.q.payload = obj; return this; }
+    upsert(rows, opts) { this.q.op = 'upsert'; this.q.payload = rows; if (opts && opts.onConflict) this.q.onConflict = opts.onConflict; return this; }
+    delete() { this.q.op = 'delete'; return this; }
+    _f(c, o, v) { this.q.filters.push({ c, o, v }); return this; }
+    eq(c, v) { return this._f(c, 'eq', v); }
+    neq(c, v) { return this._f(c, 'neq', v); }
+    in(c, v) { return this._f(c, 'in', v); }
+    is(c, v) { return this._f(c, 'is', v); }
+    not(c, op, v) { if (op !== 'is') throw new Error('Operator not.' + op + ' tidak didukung'); return this._f(c, 'not_is', v); }
+    ilike(c, v) { return this._f(c, 'ilike', v); }
+    gt(c, v) { return this._f(c, 'gt', v); }
+    gte(c, v) { return this._f(c, 'gte', v); }
+    lt(c, v) { return this._f(c, 'lt', v); }
+    lte(c, v) { return this._f(c, 'lte', v); }
+    match(obj) { Object.keys(obj || {}).forEach(k => this.eq(k, obj[k])); return this; }
+    order(c, o) { this.q.order.push({ c, asc: !(o && o.ascending === false) }); return this; }
+    limit(n) { this.q.limit = n; return this; }
+    single() { this._mode = 'single'; return this; }
+    maybeSingle() { this._mode = 'maybe'; return this; }
+    async _run() {
+      let resp, out;
+      try {
+        resp = await fetch('/api/data', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.q)
+        });
+        out = await resp.json().catch(() => ({}));
+      } catch (e) {
+        return { data: null, error: { message: 'Koneksi ke server gagal', code: 'NETWORK' }, count: null };
+      }
+      if (!resp.ok) {
+        const err = out && out.error ? out.error : { message: 'Permintaan ditolak' };
+        if (typeof err === 'string') return { data: null, error: { message: err }, count: null };
+        if (resp.status === 401 && typeof clearCurrentUser === 'function' && getCurrentUser()) {
+          clearCurrentUser();
+          window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+        }
+        return { data: null, error: { message: err.message || 'Permintaan ditolak', code: err.code || String(resp.status) }, count: null };
+      }
+      let data = out.data || [];
+      const wantsRows = this.q.op === 'select' || this.q.returning;
+      if (this._mode) {
+        if (data.length > 1) return { data: null, error: { message: 'Lebih dari satu baris ditemukan', code: 'PGRST116' }, count: null };
+        if (data.length === 0) return this._mode === 'single'
+          ? { data: null, error: { message: 'Data tidak ditemukan', code: 'PGRST116' }, count: null }
+          : { data: null, error: null, count: out.count };
+        data = data[0];
+      } else if (!wantsRows) {
+        data = null;
+      }
+      return { data, error: null, count: out.count == null ? null : out.count };
+    }
+    then(res, rej) { return this._run().then(res, rej); }
+  }
+  return {
+    from: (table) => new QB(table),
+    storage: rawClient ? rawClient.storage : undefined,
+    auth: rawClient ? rawClient.auth : undefined
+  };
+}
+
+let supabaseRawClient = null;
 let supabaseClient = null;
 if (window.supabase && typeof window.supabase.createClient === 'function') {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-} else {
-  console.warn('Supabase JS SDK v2 belum dimuat. Pastikan script cdn supabase-js disertakan sebelum config.js');
+  supabaseRawClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+supabaseClient = createDataClient(supabaseRawClient);
+if (!supabaseRawClient) {
+  console.warn('Supabase JS SDK v2 belum dimuat; fitur Storage tidak tersedia.');
 }
 
 // 2. Kunci LocalStorage
@@ -108,6 +190,7 @@ function clearCurrentUser() {
 }
 
 function logout() {
+  try { fetch('/api/auth', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout' }), keepalive: true }); } catch (e) {}
   clearCurrentUser();
   showToast('Berhasil keluar dari akun', 'info');
   setTimeout(() => {
@@ -135,7 +218,32 @@ function requireAuth(requiredRole = null) {
     return null;
   }
 
+  verifyServerSession(requiredRole);
   return user;
+}
+
+/**
+ * Verifikasi sesi ke server (cookie HttpOnly). Peran di localStorage hanya untuk tampilan;
+ * bila server menolak (401/403), sesi lokal dihapus. Respons non-401 (mis. 404 saat dev statis) diabaikan.
+ */
+function verifyServerSession(requiredRole) {
+  if (window.__sessionChecked) return;
+  window.__sessionChecked = true;
+  fetch('/api/auth', { credentials: 'same-origin', cache: 'no-store' }).then(async (r) => {
+    if (r.status === 401) {
+      clearCurrentUser();
+      window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    if (!r.ok) return;
+    const out = await r.json().catch(() => null);
+    if (!out || !out.user) return;
+    if (requiredRole && out.user.role !== requiredRole) {
+      const local = getCurrentUser();
+      if (local) { local.role = out.user.role; setCurrentUser(local); }
+      window.location.href = out.user.role === 'admin' ? '/admin/tokens.html' : '/dashboard/index.html';
+    }
+  }).catch(() => {});
 }
 
 // 4. Sistem Notifikasi Toast Modern
@@ -176,7 +284,7 @@ function showToast(message, type = 'info', duration = 3500) {
   toast.className = `toast border ${borderColors[type] || borderColors.info}`;
   toast.innerHTML = `
     ${icons[type] || icons.info}
-    <div class="flex-1 text-sm font-medium leading-relaxed">${message}</div>
+    <div class="flex-1 text-sm font-medium leading-relaxed">${String(message == null ? '' : message).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div>
     <button class="ml-2 text-slate-400 hover:text-slate-600 focus:outline-none" onclick="this.parentElement.remove()">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
     </button>

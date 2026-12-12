@@ -284,15 +284,13 @@
       const note = document.getElementById('setup-note');
       note.classList.add('hidden');
       try {
-        const { data, error } = await window.supabaseClient
-          .from('orders').select('*').order('created_at', { ascending: false });
-        if (error) {
-          checkRlsError(error);
-          const missing = error.code === '42P01' || error.code === 'PGRST205' || /does not exist|schema cache/i.test(error.message || '');
-          if (missing) note.classList.remove('hidden');
-          throw error;
+        const resp = await fetch('/api/orders', { credentials: 'same-origin', cache: 'no-store' });
+        const out = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          if (out.code === '42P01' || out.code === 'PGRST205') note.classList.remove('hidden');
+          throw new Error(out.error || 'Akses ditolak');
         }
-        allOrders = data || [];
+        allOrders = out.orders || [];
         renderOrders();
       } catch (err) {
         console.error('Gagal memuat pesanan:', err);
@@ -301,18 +299,25 @@
     }
 
     async function patchOrder(id, patch) {
-      const { error } = await window.supabaseClient
-        .from('orders').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id);
-      if (error) { checkRlsError(error); showToast('Gagal menyimpan: ' + error.message, 'error'); return false; }
+      const resp = await fetch('/api/orders', {
+        method: 'PATCH', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, patch })
+      });
+      const out = await resp.json().catch(() => ({}));
+      if (!resp.ok) { showToast('Gagal menyimpan: ' + (out.error || 'ditolak server'), 'error'); return false; }
       const o = allOrders.find(x => String(x.id) === String(id));
       if (o) Object.assign(o, patch);
       return true;
     }
 
     async function assignToken(id) {
-      const client = window.supabaseClient;
-      const { data: unused, error } = await client.from('activation_tokens').select('token_code').eq('status', 'unused').order('created_at', { ascending: true });
-      if (error) { showToast('Gagal membaca token: ' + error.message, 'error'); return; }
+      let unused = [];
+      try {
+        const resp = await fetch('/api/admin-tokens?status=unused', { credentials: 'same-origin', cache: 'no-store' });
+        const out = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(out.error || 'Akses ditolak');
+        unused = (out.tokens || []).slice().reverse(); // terlama lebih dulu, sama seperti sebelumnya
+      } catch (e) { showToast('Gagal membaca token: ' + e.message, 'error'); return; }
       const taken = new Set(allOrders.map(o => o.token_code).filter(Boolean));
       const pick = (unused || []).find(t => !taken.has(t.token_code));
       if (!pick) { showToast('Tidak ada token tersedia. Buat token baru di halaman Kelola Token.', 'warning', 5000); return; }

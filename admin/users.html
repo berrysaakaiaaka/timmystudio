@@ -506,7 +506,7 @@
         if (!client) throw new Error('Supabase client tidak siap');
 
         const [usersRes, weddingsRes] = await Promise.all([
-          client.from('users').select('*').order('created_at', { ascending: false }),
+          client.from('users').select('id, name, email, role, wedding_date, catering_ratio_buffet, total_budget, manual_estimated_cost, created_at, expires_at').order('created_at', { ascending: false }),
           client.from('weddings').select('id, user_id, slug, akad_date, resepsi_date, is_published')
         ]);
 
@@ -665,7 +665,7 @@
           : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Admin</span>`;
 
         const isPassVisible = !!passwordVisibilityMap[u.id];
-        const rawPass = u.password_hash || '-';
+        const rawPass = 'Terenkripsi (bcrypt) - tidak dapat ditampilkan';
         const passDisplay = isPassVisible 
           ? escapeHtml(rawPass) 
           : '&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;';
@@ -773,7 +773,7 @@
       document.getElementById('form-user-email').value = user.email || '';
       document.getElementById('form-user-role').value = user.role || 'user';
       document.getElementById('form-user-wedding-date').value = user.wedding_date ? user.wedding_date.split('T')[0] : '';
-      document.getElementById('form-user-password').value = user.password_hash || '';
+      document.getElementById('form-user-password').value = '';
 
       document.getElementById('user-modal-title').textContent = 'Edit Akun Pengguna';
       document.getElementById('user-modal-subtitle').textContent = 'Perbarui data pengguna atau ubah kata sandi';
@@ -820,8 +820,13 @@
           name: name,
           email: email,
           role: role,
-          wedding_date: weddingDate,
-          password_hash: pass
+          wedding_date: weddingDate
+        };
+        const callAuth = async (body) => {
+          const r = await fetch('/api/auth', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          const o = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(o.error || 'Permintaan ditolak server');
+          return o;
         };
 
         if (userId) {
@@ -835,18 +840,13 @@
             checkRlsError(error);
             throw error;
           }
+          if (pass) await callAuth({ action: 'admin_set_password', user_id: userId, new_password: pass });
 
           showToast(`Akun "${name}" berhasil diperbarui! ✨`, 'success');
         } else {
           // Insert
-          const { error } = await client
-            .from('users')
-            .insert([payload]);
-
-          if (error) {
-            checkRlsError(error);
-            throw error;
-          }
+          if (!pass) throw new Error('Kata sandi wajib diisi untuk akun baru');
+          await callAuth({ action: 'admin_create_user', name, email, role, wedding_date: weddingDate, new_password: pass });
 
           showToast(`Akun baru "${name}" berhasil dibuat! 🎉`, 'success');
         }

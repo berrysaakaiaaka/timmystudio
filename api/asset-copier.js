@@ -1,14 +1,11 @@
 'use strict';
 // Menyalin aset publik Supabase lama -> Supabase baru. Sumber hanya DIBACA (GET publik).
 const crypto = require('crypto');
+const Sec = require('./_lib/security');
 
-// ===== ISI KONFIGURASI DI SINI (hanya di file ini, jangan di config.js) =====
-const CONFIG = {
-  DEST_SUPABASE_URL: 'https://kxaxnanyemagypsusfed.supabase.co',              // https://xxxx.supabase.co  (project BARU)
-  DEST_SUPABASE_SERVICE_ROLE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4YXhuYW55ZW1hZ3lwc3VzZmVkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NjM3ODgwNywiZXhwIjoyMTExOTU0ODA3fQ.Jlw1vV1dVjOjwNrmkaIFYpBS5WjP1Sp1cj76XTjfCCI', // sb_secret_... atau service_role project BARU
-  COPIER_PASSCODE: 'admin123'                 // buat sendiri, minimal 8 karakter
-};
-// ===========================================================================
+// Konfigurasi HANYA dari Environment Variables Vercel (jangan menulis secret di source code):
+//   DEST_SUPABASE_URL, DEST_SUPABASE_SERVICE_ROLE_KEY, COPIER_PASSCODE (min. 12 karakter), SESSION_SECRET
+const CONFIG = {};
 const cfg = k => (CONFIG[k] || process.env[k] || '').trim();
 const SOURCE = 'https://zjrqjneeyiymazyizlyw.supabase.co'; // sama dengan assets/js/config.js
 const BUCKET = 'wedding-media';
@@ -132,9 +129,16 @@ async function copyTemplates(d, overwrite) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Gunakan POST.' });
+  if (!Sec.sameOrigin(req)) return res.status(403).json({ error: 'Permintaan ditolak.' });
   const code = cfg('COPIER_PASSCODE');
-  if (code.length < 8) return res.status(500).json({ error: 'COPIER_PASSCODE (min. 8 karakter) belum diisi di api/asset-copier.js.' });
-  if (!crypto.timingSafeEqual(hash(code), hash(req.headers['x-copier-passcode']))) return res.status(401).json({ error: 'Kode akses salah.' });
+  if (code.length < 12) return res.status(500).json({ error: 'COPIER_PASSCODE (min. 12 karakter) belum dikonfigurasi di Environment Variables.' });
+  // Lapis 1: wajib sesi admin yang valid (peran diperiksa di database).
+  let me = null;
+  try { me = await Sec.getSessionUser(req); } catch (e) { return res.status(500).json({ error: 'Konfigurasi server belum lengkap.' }); }
+  if (!me || me.role !== 'admin') return res.status(403).json({ error: 'Akses ditolak.' });
+  // Lapis 2: kode akses khusus + rate limit.
+  if (Sec.rateLimit('copier:' + Sec.clientIp(req), 10, 15 * 60e3)) return res.status(429).json({ error: 'Terlalu banyak percobaan.' });
+  if (!crypto.timingSafeEqual(hash(code), hash(req.headers['x-copier-passcode'] || ''))) return res.status(401).json({ error: 'Kode akses salah.' });
   try {
     const { action, path, folders, overwrite } = req.body || {};
     const d = dest();
@@ -148,6 +152,7 @@ module.exports = async (req, res) => {
     if (action === 'copy' && safe(path)) return res.json(await copy(d, path, overwrite === true));
     return res.status(400).json({ error: 'Permintaan tidak valid.' });
   } catch (e) {
-    return res.status(502).json({ error: e.message });
+    console.error('asset-copier error:', e && e.message);
+    return res.status(502).json({ error: 'Operasi gagal. Periksa log server.' });
   }
 };

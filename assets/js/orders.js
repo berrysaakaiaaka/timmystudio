@@ -75,8 +75,6 @@
   /** Simpan pesanan ke tabel orders. Tidak melempar error; mengembalikan { saved, error }. */
   async function saveOrder(order) {
     try {
-      const client = global.supabaseClient;
-      if (!client) return { saved: false, error: new Error('Koneksi database belum siap') };
       const payload = {
         order_code: order.order_code,
         customer_name: order.customer_name,
@@ -85,15 +83,15 @@
         package_name: order.package_name,
         service_detail: SERVICE_DETAILS.map(s => s.title).join('; '),
         template_name: order.template_name || null,
-        total_price: Number(order.total_price) || 0,
-        notes: order.notes || null,
-        status: DEFAULT_ORDER_STATUS
+        notes: order.notes || null
       };
-      const { error } = await client.from('orders').insert([payload]);
-      if (error) {
-        if (typeof global.checkRlsError === 'function') global.checkRlsError(error);
-        return { saved: false, error };
-      }
+      // Harga & status ditentukan server; nilai dari browser tidak dipercaya.
+      const resp = await fetch('/api/orders', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      const out = await resp.json().catch(() => ({}));
+      if (!resp.ok) return { saved: false, error: new Error(out.error || 'Pesanan gagal disimpan') };
       return { saved: true, error: null };
     } catch (err) {
       return { saved: false, error: err };
