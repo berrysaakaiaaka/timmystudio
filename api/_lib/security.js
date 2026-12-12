@@ -65,7 +65,7 @@ function cookieAttrs(maxAge, req) {
 }
 function setSessionCookie(res, user) {
   const now = Math.floor(Date.now() / 1000);
-  const token = signSession({ uid: user.id, pv: pwVersion(user.password_hash), iat: now, exp: now + SESSION_TTL_S });
+  const token = signSession({ uid: String(user.id), pv: pwVersion(user.password_hash), iat: now, exp: now + SESSION_TTL_S });
   res.setHeader('Set-Cookie', `${COOKIE_NAME}=${token}; ${cookieAttrs(SESSION_TTL_S, res.req)}`);
 }
 function clearSessionCookie(res) {
@@ -92,10 +92,12 @@ const q = (v) => encodeURIComponent(String(v)); // untuk nilai filter PostgREST
 
 /** Pengguna dari cookie sesi. Peran SELALU dibaca ulang dari database, bukan dari token. */
 async function getSessionUser(req) {
-  const p = verifySession(parseCookies(req)[COOKIE_NAME]);
-  if (!p) return null;
+  const raw = parseCookies(req)[COOKIE_NAME];
+  const p = verifySession(raw);
+  if (!p) { if (raw) console.error('session: token tidak valid (SESSION_SECRET berubah/rusak?)'); return null; }
   const r = await sb('GET', `users?id=eq.${q(p.uid)}&select=id,name,email,role,wedding_date,password_hash&limit=1`);
   const u = r.ok && Array.isArray(r.data) ? r.data[0] : null;
+  if (!r.ok) console.error('session: gagal membaca users, status', r.status);
   if (!u || pwVersion(u.password_hash) !== p.pv) return null;
   return u;
 }
