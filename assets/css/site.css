@@ -1174,3 +1174,47 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       linear-gradient(180deg, rgba(23,18,14,0) 60%, rgba(23,18,14,.55) 100%);
   }
 }
+
+/* Layanan: mockup dashboard Invitra (menggantikan foto buket; area 4:5 tetap) */
+.arch-photo.has-mock {
+  container-type: inline-size;
+  background: linear-gradient(160deg, #F3ECE0 0%, #EADFCD 100%);
+  display: flex; align-items: stretch; justify-content: center; padding: 4.5%;
+}
+.dash {
+  --d-ivory: #FBF8F2; --d-white: #FFFDF9; --d-beige: #EFE6D8; --d-line: #E6DBC9;
+  --d-brown: #8A6F55; --d-ink: #4A3B2E; --d-mute: #9A8670;
+  width: 100%; font-family: var(--font-body); grid-template-rows: auto auto 1fr auto; font-size: clamp(10px, 3.25cqw, 13px); line-height: 1.3; color: var(--d-ink);
+  background: var(--d-ivory); border: 1px solid var(--d-line); border-radius: 14px; padding: 1em;
+  display: grid; gap: .7em; box-shadow: 0 1px 2px rgba(74,59,46,.04), 0 10px 24px -14px rgba(74,59,46,.18);
+}
+.dash * { margin: 0; }
+.dash-bar { display: flex; align-items: center; justify-content: space-between; gap: .5em; }
+.dash-brand { display: inline-flex; align-items: center; gap: .5em; font-family: var(--font-display); font-weight: 700; font-size: 1.1em; letter-spacing: .2px; }
+.dash-brand i { width: .8em; height: .8em; border-radius: 50%; background: var(--d-brown); box-shadow: 0 0 0 .22em var(--d-beige); }
+.dash-couple { font-size: .85em; color: var(--d-mute); background: var(--d-white); border: 1px solid var(--d-line); border-radius: 999px; padding: .25em .8em; white-space: nowrap; }
+.dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; }
+.dash-stats > div, .dash-card { background: var(--d-white); border: 1px solid var(--d-line); border-radius: 10px; box-shadow: 0 1px 2px rgba(74,59,46,.03); }
+.dash-stats > div { padding: .55em .7em; display: grid; gap: .1em; }
+.dash-stats small, .dash-card small { font-size: .82em; color: var(--d-mute); }
+.dash-stats strong { font-family: var(--font-display); font-size: 1.5em; font-weight: 700; line-height: 1.1; }
+.dash-card { padding: .7em .8em; min-width: 0; }
+.dash-head { display: flex; align-items: center; justify-content: space-between; gap: .5em; margin-bottom: .55em; font-weight: 600; font-size: .95em; }
+.dash-head em { font-style: normal; font-weight: 500; font-size: .85em; color: var(--d-brown); background: var(--d-beige); border-radius: 999px; padding: .1em .65em; }
+.dash-guests { list-style: none; padding: 0; display: grid; gap: .45em; }
+.dash-guests li { display: grid; grid-template-columns: 2em 1fr auto; align-items: center; gap: .6em; }
+.dash-guests b { width: 2em; height: 2em; border-radius: 50%; background: var(--d-beige); color: var(--d-brown); font-size: .8em; font-weight: 700; display: grid; place-items: center; }
+.dash-guests span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-guests u { text-decoration: none; font-size: .82em; font-weight: 600; border-radius: 999px; padding: .15em .7em; border: 1px solid transparent; }
+.dash-guests .ok { background: #EADFCB; color: #6B5238; }
+.dash-guests .wait { background: var(--d-white); color: var(--d-brown); border-color: var(--d-line); }
+.dash-guests .no { color: var(--d-mute); border-color: var(--d-line); }
+.dash-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7em; }
+.dash-amount { display: block; font-family: var(--font-display); font-size: 1.25em; font-weight: 700; line-height: 1.15; }
+.dash-meter { height: .45em; border-radius: 999px; background: var(--d-beige); margin: .55em 0; overflow: hidden; }
+.dash-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #B79B7B, var(--d-brown)); }
+.dash-card p { display: flex; justify-content: space-between; gap: .5em; font-size: .85em; color: var(--d-mute); }
+.dash-card p + p { margin-top: .25em; }
+.dash-card p span:last-child { color: var(--d-ink); font-weight: 600; white-space: nowrap; }
+.dash-card:has(.dash-guests) { display: flex; flex-direction: column; }
+.dash-guests { flex: 1; align-content: space-between; }
