@@ -182,7 +182,8 @@
       menunggu_konfirmasi: 'bg-amber-50 text-amber-800 border-amber-200',
       menunggu_pembayaran: 'bg-sky-50 text-sky-800 border-sky-200',
       diproses: 'bg-violet-50 text-violet-800 border-violet-200',
-      selesai: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      selesai: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      terdaftar: 'bg-teal-50 text-teal-800 border-teal-200'
     };
 
     function renderFilters() {
@@ -216,6 +217,8 @@
           const link = o.token_code ? `${getAppOrigin()}/register.html?token=${encodeURIComponent(o.token_code)}` : `${getAppOrigin()}/register.html`;
           return `${head}\n\nPesanan Anda selesai.${o.token_code ? `\nToken aktivasi: ${o.token_code}` : ''}\nAktifkan akun di: ${link}\n\nSelamat mempersiapkan hari bahagia Anda.`;
         }
+        case 'terdaftar':
+          return `${head}\n\nAkun Anda sudah aktif. Silakan masuk di ${getAppOrigin()}/login.html. Selamat mempersiapkan hari bahagia Anda.`;
         default:
           return `${head}\n\nPesanan Anda sudah kami terima dan sedang kami cek. Kami kabari kembali segera.`;
       }
@@ -261,8 +264,8 @@
           <div class="grid sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
             <div class="space-y-1.5">
               <label class="text-[11px] font-bold text-slate-700" for="st-${esc(o.id)}">Status pesanan</label>
-              <select id="st-${esc(o.id)}" data-action="status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500/40 focus:outline-none">
-                ${ORDER_STATUSES.map(s => `<option value="${s.value}" ${s.value === o.status ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+              <select id="st-${esc(o.id)}" data-action="status" ${o.status === 'terdaftar' ? 'disabled title="Terkunci: pelanggan sudah mengaktifkan token."' : ''} class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500/40 focus:outline-none">
+                ${(o.status === 'terdaftar' ? ORDER_STATUSES : ADMIN_SETTABLE_STATUSES).map(s => `<option value="${s.value}" ${s.value === o.status ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
               </select>
             </div>
             <div class="space-y-1.5">

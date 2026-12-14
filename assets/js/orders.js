@@ -11,8 +11,11 @@
     { value: 'menunggu_konfirmasi', label: 'Menunggu Konfirmasi' },
     { value: 'menunggu_pembayaran', label: 'Menunggu Pembayaran' },
     { value: 'diproses', label: 'Diproses' },
-    { value: 'selesai', label: 'Selesai' }
+    { value: 'selesai', label: 'Selesai' },
+    // Diisi OTOMATIS oleh server saat token aktivasi dipakai di halaman register; admin tidak bisa mengaturnya.
+    { value: 'terdaftar', label: 'Terdaftar' }
   ];
+  const ADMIN_SETTABLE_STATUSES = ORDER_STATUSES.filter(s => s.value !== 'terdaftar');
   const DEFAULT_ORDER_STATUS = ORDER_STATUSES[0].value;
 
   function getOrderStatusLabel(value) {
@@ -99,6 +102,7 @@
   }
 
   global.ORDER_STATUSES = ORDER_STATUSES;
+  global.ADMIN_SETTABLE_STATUSES = ADMIN_SETTABLE_STATUSES;
   global.DEFAULT_ORDER_STATUS = DEFAULT_ORDER_STATUS;
   global.getOrderStatusLabel = getOrderStatusLabel;
   global.PACKAGE_NAME = PACKAGE_NAME;

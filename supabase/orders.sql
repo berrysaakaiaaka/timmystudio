@@ -15,7 +15,7 @@ create table if not exists orders (
   total_price   numeric not null default 0,      -- harga saat dipesan (setelah diskon bila ada)
   notes         text,                            -- catatan dari pelanggan
   status        text not null default 'menunggu_konfirmasi'
-                check (status in ('menunggu_konfirmasi','menunggu_pembayaran','diproses','selesai')),
+                check (status in ('menunggu_konfirmasi','menunggu_pembayaran','diproses','selesai','terdaftar')),
   token_code    text,                            -- token aktivasi yang dikirim ke pelanggan
   admin_notes   text,                            -- catatan internal admin
   created_at    timestamptz not null default now(),

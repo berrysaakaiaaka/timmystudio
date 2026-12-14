@@ -108,6 +108,12 @@ async function register(req, res, b) {
   if (!user) { await rollback(); return S.send(res, ins.status === 409 ? 409 : 502, { error: ins.status === 409 ? 'Email sudah terdaftar. Silakan login.' : 'Gagal membuat akun. Coba lagi.' }); }
 
   await S.sb('PATCH', `activation_tokens?id=eq.${S.q(tok.id)}`, { used_by_user_id: user.id }, 'return=minimal');
+
+  // 4) Hanya setelah token berhasil diaktivasi: pesanan pemilik token ini berubah menjadi 'terdaftar'.
+  //    Memesan saja TIDAK mendaftarkan email; status ini satu-satunya penanda aktivasi.
+  const mark = await S.sb('PATCH', `orders?token_code=eq.${S.q(token)}&status=neq.terdaftar`,
+    { status: 'terdaftar', updated_at: new Date().toISOString() }, 'return=minimal');
+  if (!mark.ok) console.error('order mark terdaftar gagal (non-fatal):', mark.status);
   S.setSessionCookie(res, user);
   const prof = await publicProfile(user);
   prof.user.groom_name = groom; prof.user.bride_name = bride;

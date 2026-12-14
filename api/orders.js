@@ -7,6 +7,7 @@
  *  PATCH (admin)   : ubah status / token_code / admin_notes saja (whitelist, anti mass-assignment).
  */
 const S = require('./_lib/security');
+// 'terdaftar' TIDAK bisa diatur admin: hanya diisi server saat token aktivasi berhasil dipakai (api/auth.js).
 const STATUSES = ['menunggu_konfirmasi', 'menunggu_pembayaran', 'diproses', 'selesai'];
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -74,9 +75,13 @@ module.exports = async (req, res) => {
       if ('admin_notes' in p) patch.admin_notes = clean(p.admin_notes, 2000) || null;
       if (!Object.keys(patch).length) return S.send(res, 400, { error: 'Tidak ada perubahan.' });
       patch.updated_at = new Date().toISOString();
-      const r = await S.sb('PATCH', `orders?id=eq.${S.q(b.id)}`, patch, 'return=minimal');
+      // Pesanan yang sudah 'terdaftar' terkunci statusnya (filter atomik di database).
+      const lock = 'status' in patch ? '&status=neq.terdaftar' : '';
+      const r = await S.sb('PATCH', `orders?id=eq.${S.q(b.id)}${lock}`, patch, 'return=representation');
       console.log(JSON.stringify({ evt: 'order_update', admin: me.id, order: b.id, fields: Object.keys(patch), at: patch.updated_at }));
-      return r.ok ? S.send(res, 200, { ok: true }) : S.send(res, 502, { error: 'Gagal menyimpan.' });
+      if (!r.ok) return S.send(res, 502, { error: 'Gagal menyimpan.' });
+      if (lock && Array.isArray(r.data) && !r.data.length) return S.send(res, 409, { error: 'Status terkunci: pelanggan sudah mengaktifkan token (Terdaftar).' });
+      return S.send(res, 200, { ok: true });
     }
     res.setHeader('Allow', 'GET, POST, PATCH');
     return S.send(res, 405, { error: 'Method not allowed' });

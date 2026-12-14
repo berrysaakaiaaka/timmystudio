@@ -1175,55 +1175,30 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
 }
 
-/* Layanan: moodboard wedding editorial (menggantikan foto lama; area 4:5 tetap) */
-.arch-photo.has-mood { container-type: inline-size; background: #EEE3D1; }
-.mood { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
-.mood > * { position: absolute; margin: 0; }
-.mood-paper {
-  inset: 0; background:
-    radial-gradient(120% 80% at 15% 10%, rgba(255,251,243,.85) 0%, rgba(255,251,243,0) 60%),
-    linear-gradient(165deg, #F3EADB 0%, #E9DCC5 100%);
-}
-.mood-paper::after { content: ''; position: absolute; inset: 0; background: url(/assets/img/paper.svg); background-size: 160px; opacity: .55; mix-blend-mode: multiply; }
-.mood-satin {
-  right: 6%; top: 5%; width: 50%; height: 56%; transform: rotate(2.6deg); padding: 1.6cqw 1.6cqw 5.5cqw;
-  background: #FBF7EE; border-radius: 1px;
-  box-shadow: 0 1px 1px rgba(60,40,25,.12), 0 8px 16px -6px rgba(60,40,25,.28), 0 22px 30px -18px rgba(60,40,25,.28);
-}
-.mood-satin img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.12) saturate(.92); }
-.mood-card {
-  left: 8%; top: 8%; width: 45%; aspect-ratio: 5 / 7; transform: rotate(-4.5deg);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.6cqw;
-  background: linear-gradient(160deg, #FFFCF6 0%, #F6EFE1 100%); border-radius: 1px; color: #6B5238;
-  font-family: Georgia, 'Times New Roman', serif;
-  box-shadow: 0 1px 1px rgba(60,40,25,.14), 0 10px 18px -8px rgba(60,40,25,.32), 0 26px 34px -20px rgba(60,40,25,.3);
-}
-.mood-card::before { content: ''; position: absolute; inset: 2.6cqw; border: 1px solid rgba(138,106,48,.35); }
-.mood-card::after { content: ''; position: absolute; inset: 0; background: url(/assets/img/paper.svg); background-size: 140px; opacity: .45; mix-blend-mode: multiply; pointer-events: none; }
-.mood-card-k { font-size: 1.9cqw; letter-spacing: .18em; text-transform: uppercase; color: #8A7660; max-width: 70%; line-height: 1.5; }
-.mood-card-n { font-size: 6.4cqw; font-style: italic; line-height: 1.1; color: #4F3A2A; }
-.mood-card-n i { font-size: .7em; color: #B4766F; padding: 0 .1em; }
-.mood-card-rule { width: 8cqw; height: 1px; background: #B79B7B; }
-.mood-card-d { font-size: 2.4cqw; letter-spacing: .14em; text-transform: uppercase; color: #6B5238; }
-.mood-card-p { font-size: 2cqw; letter-spacing: .2em; text-transform: uppercase; color: #9A8670; }
-.mood-env {
-  left: 5%; top: 53%; width: 60%; aspect-ratio: 10 / 7; transform: rotate(3.5deg);
-  filter: drop-shadow(0 1px 1px rgba(60,40,25,.2)) drop-shadow(0 10px 12px rgba(60,40,25,.22)) drop-shadow(0 22px 22px rgba(60,40,25,.16));
-}
-.mood-env-svg { width: 100%; height: 100%; display: block; }
-.mood-chips { right: 5%; bottom: 4.5%; width: 30%; height: 28%; }
-.mood-chips i {
-  position: absolute; left: 36%; bottom: 0; width: 28%; height: 100%; transform-origin: 50% 100%;
-  border-radius: 1px; box-shadow: 0 1px 1px rgba(60,40,25,.15), 0 6px 10px -4px rgba(60,40,25,.3);
-  border-bottom: 5cqw solid #FCF9F2;
-}
-.mood-chips i:nth-child(1) { background: #7A5A44; transform: rotate(-30deg); }
-.mood-chips i:nth-child(2) { background: #C99A93; transform: rotate(-10deg); }
-.mood-chips i:nth-child(3) { background: #DCC7A8; transform: rotate(10deg); }
-.mood-chips i:nth-child(4) { background: #F4EDE0; transform: rotate(30deg); }
-.mood-flowers { right: 1%; top: -1%; width: 44%; aspect-ratio: 1; filter: drop-shadow(0 8px 8px rgba(60,40,25,.2)); }
-.mood-flowers-svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.mood-petal { width: 4.2cqw; height: 5.6cqw; border-radius: 80% 20% 80% 20%; background: radial-gradient(circle at 30% 30%, #EBCBC4, #C9958D); box-shadow: 0 3px 4px rgba(60,40,25,.22); }
-.mood-petal.p1 { left: 58%; top: 74%; transform: rotate(35deg); }
-.mood-petal.p2 { left: 48%; top: 86%; transform: rotate(-60deg) scale(.8); background: radial-gradient(circle at 30% 30%, #FFFEFB, #E8DCC7); }
-.mood-light { inset: 0; pointer-events: none; background: linear-gradient(125deg, rgba(255,246,228,.32) 0%, rgba(255,246,228,0) 42%, rgba(96,66,42,.10) 100%); mix-blend-mode: soft-light; }
+/* Layanan: banner promo (menggantikan moodboard) */
+.arch-photo.has-banner { container-type: inline-size; aspect-ratio: 11 / 5; background: #FBF8F2; border: 1px solid var(--gold-line); }
+.bn { position: absolute; inset: 0; overflow: hidden; color: var(--ink); }
+.bn-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bn-copy { position: absolute; left: 6cqw; top: 7cqw; width: 50cqw; display: flex; flex-direction: column; align-items: flex-start; z-index: 2; }
+.bn-eyebrow { font-family: var(--font-body); font-size: 2.1cqw; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-deep); }
+.bn-title { display: block; margin-top: 1.4cqw; font-family: var(--font-display); font-size: 6.7cqw; font-weight: 800; line-height: 1.04; letter-spacing: -.01em; }
+.bn-title em { font-style: normal; color: var(--gold-deep); }
+.bn-sub { margin: 2cqw 0 0; max-width: 38cqw; font-family: var(--font-body); font-size: 2.7cqw; line-height: 1.4; color: var(--ink-soft); }
+.bn-url { margin-top: 2.2cqw; display: inline-flex; align-items: center; gap: 1.2cqw; font-family: var(--font-body); font-size: 2.3cqw; font-weight: 600; color: var(--ink-soft); }
+.bn-url i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; border: 1.5px solid var(--gold-deep); }
+.bn-phone { position: absolute; background: #1C1917; border-radius: 4.4cqw; padding: .9cqw; box-shadow: 0 1.2cqw 2.4cqw -.6cqw rgba(28,25,23,.35), 0 .3cqw .6cqw rgba(28,25,23,.25); }
+.bn-phone-a { width: 20cqw; height: 42cqw; right: 22cqw; top: 8cqw; transform: rotate(-4deg); z-index: 3; }
+.bn-phone-b { width: 19cqw; height: 39cqw; right: 3cqw; top: 3cqw; transform: rotate(8deg); z-index: 2; }
+.bn-screen { position: relative; width: 100%; height: 100%; border-radius: 3.6cqw; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 6.4cqw; }
+.bn-notch { position: absolute; top: 1.4cqw; left: 50%; width: 5.4cqw; height: 1.5cqw; margin-left: -2.7cqw; border-radius: 999px; background: #1C1917; }
+.bn-light { background: linear-gradient(180deg, #FFFDF8 0%, #F3EADA 100%); color: #4F3A2A; font-family: Georgia, 'Times New Roman', serif; gap: 1.2cqw; }
+.bn-light small { font-size: 1.7cqw; letter-spacing: .2em; text-transform: uppercase; color: #8A7660; }
+.bn-light b { font-size: 3.8cqw; font-style: italic; font-weight: 400; line-height: 1.1; }
+.bn-light b i { color: #B4766F; font-size: .75em; }
+.bn-sprig { width: 4cqw; height: 7cqw; color: var(--gold); margin: .6cqw 0; }
+.bn-date { font-size: 1.9cqw; letter-spacing: .1em; text-transform: uppercase; }
+.bn-open { white-space: nowrap; margin-top: auto; margin-bottom: 3cqw; font-family: var(--font-body); font-size: 1.7cqw; font-weight: 600; background: #1C1917; color: #fff; border-radius: 999px; padding: 1cqw 2.4cqw; }
+.bn-dark { background: linear-gradient(180deg, #4A3A2E 0%, #2B211A 100%); color: #F3E9D6; font-family: Georgia, 'Times New Roman', serif; gap: 2cqw; padding-top: 8cqw; }
+.bn-std { font-size: 3.8cqw; font-style: italic; color: #E4CFA3; }
+.bn-ddd { font-size: 2.1cqw; letter-spacing: .14em; }
+.bn-cal { white-space: nowrap; margin-top: auto; margin-bottom: 3cqw; font-family: var(--font-body); font-size: 1.5cqw; font-weight: 600; background: #E9D8B4; color: #1C1917; border-radius: 999px; padding: 1cqw 1.6cqw; }
