@@ -1,7 +1,7 @@
 'use strict';
 /**
  * api/orders.js — pesanan manual (WhatsApp).
- *  POST  (publik)  : buat pesanan. Email yang sudah terdaftar sebagai akun ditolak (409, code email_registered). Validasi ketat, harga dihitung ulang di server dari site_settings,
+ *  POST  (publik)  : buat pesanan. Email atau nomor WhatsApp yang sudah terdaftar sebagai akun ditolak (409, code email_registered / wa_registered). Validasi ketat, harga dihitung ulang di server dari site_settings,
  *                    status selalu 'menunggu_konfirmasi' (tidak bisa diatur dari request).
  *  GET   (admin)   : daftar pesanan.
  *  PATCH (admin)   : ubah status / token_code / admin_notes saja (whitelist, anti mass-assignment).
@@ -32,7 +32,7 @@ async function createOrder(req, res) {
   const email = clean(b.customer_email, 254).toLowerCase();
   if (!/^MB-\d{6}-[A-Z0-9]{4}$/.test(code)) return S.send(res, 400, { error: 'Kode pesanan tidak valid.' });
   if (!name) return S.send(res, 400, { error: 'Nama wajib diisi.' });
-  if (!/^62\d{8,13}$/.test(wa)) return S.send(res, 400, { error: 'Nomor WhatsApp tidak valid.' });
+  if (!/^628\d{8,11}$/.test(wa)) return S.send(res, 400, { error: 'Nomor WhatsApp tidak valid. Gunakan nomor seluler Indonesia.' });
   if (email && !/^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/.test(email)) return S.send(res, 400, { error: 'Email tidak valid.' });
 
   // Email yang sudah punya akun tidak perlu memesan lagi: arahkan ke login.
@@ -42,6 +42,17 @@ async function createOrder(req, res) {
     if (!ex.ok) return S.send(res, 502, { error: 'Pengecekan email gagal. Coba lagi.' });
     if (Array.isArray(ex.data) && ex.data.length) return S.send(res, 409, { error: 'Email ini sudah terdaftar. Silakan masuk dengan akun Anda.', code: 'email_registered' });
   }
+
+  // Nomor WhatsApp yang sudah dipakai akun: dari pesanan berstatus 'terdaftar' (aktivasi token selesai)
+  // atau dari kolom users.phone (format bisa 62..., 0..., atau +62...).
+  const [byOrder, byUser] = await Promise.all([
+    S.sb('GET', `orders?customer_wa=eq.${S.q(wa)}&status=eq.terdaftar&select=id&limit=1`),
+    S.sb('GET', `users?or=(${[wa, '0' + wa.slice(2), '+' + wa].map((v) => 'phone.eq.' + S.q(v)).join(',')})&select=id&limit=1`)
+  ]);
+  if (!byOrder.ok) return S.send(res, 502, { error: 'Pengecekan nomor gagal. Coba lagi.' });
+  // Pengecekan users.phone bersifat tambahan: bila kolom belum ada di database, lewati tanpa menghentikan pesanan.
+  const waTaken = (Array.isArray(byOrder.data) && byOrder.data.length) || (byUser.ok && Array.isArray(byUser.data) && byUser.data.length);
+  if (waTaken) return S.send(res, 409, { error: 'Nomor WhatsApp ini sudah terdaftar. Silakan masuk dengan akun Anda.', code: 'wa_registered' });
 
   const price = await currentPrice();
   if (price === null) return S.send(res, 502, { error: 'Harga belum tersedia. Coba lagi.' });

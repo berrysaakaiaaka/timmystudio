@@ -813,7 +813,7 @@
 
         if (name.value.trim().length < 3) bad('name', name, 'Tulis nama lengkap Anda.');
         const waNorm = normalizeWaNumber(wa.value);
-        if (!/^62\d{8,13}$/.test(waNorm)) bad('wa', wa, 'Nomor WhatsApp belum valid. Contoh: 0812 3456 7890.');
+        if (!/^628\d{8,11}$/.test(waNorm)) bad('wa', wa, 'Nomor WhatsApp belum valid. Gunakan nomor seluler Indonesia, contoh: 0812 3456 7890.');
         if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) bad('email', email, 'Format email belum benar.');
 
         if (firstBad) firstBad.focus();
@@ -842,10 +842,12 @@
         };
 
         const result = await saveOrder(order);
-        if (!result.saved && result.code === 'email_registered') {
-          // Email sudah punya akun: hentikan pemesanan dan tampilkan pesan di kolom email.
-          setError('email', $('o-email'), result.error.message);
-          $('o-email').focus();
+        if (!result.saved && (result.code === 'email_registered' || result.code === 'wa_registered')) {
+          // Email/nomor sudah punya akun: hentikan pemesanan dan tampilkan pesan di kolom yang bermasalah.
+          const f = result.code === 'wa_registered' ? 'wa' : 'email';
+          const el = f === 'wa' ? $('o-wa') : $('o-email');
+          setError(f, el, result.error.message);
+          el.focus();
           submit.disabled = false;
           submit.textContent = label;
           return;

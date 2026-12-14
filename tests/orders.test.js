@@ -5,10 +5,12 @@ process.env.SESSION_SECRET = 'x'.repeat(48);
 const S = require('../api/_lib/security');
 const handler = require('../api/orders');
 
-let calls, usersRows;
+let calls, usersRows, orderRows = [], phoneRows = [];
 S.sb = async (method, path, body) => {
   calls.push({ method, path, body });
   if (path.startsWith('users?email=')) return { ok: true, status: 200, data: usersRows };
+  if (path.startsWith('users?or=')) return { ok: true, status: 200, data: phoneRows };
+  if (path.startsWith('orders?customer_wa=')) return { ok: true, status: 200, data: orderRows };
   if (path.startsWith('site_settings')) return { ok: true, status: 200, data: [{ normal_price: 100000, discount_price: 0 }] };
   return { ok: true, status: 201, data: [] };
 };
@@ -39,5 +41,29 @@ test('email belum terdaftar atau kosong: pesanan tersimpan dengan status menungg
   assert.equal(ins.body.status, 'menunggu_konfirmasi');
   r = await post({ ...base, order_code: 'MB-261214-ABCE' });
   assert.equal(r.status, 201);
-  assert.ok(!calls.some((c) => c.path.startsWith('users?')), 'tanpa email tidak ada pengecekan');
+  assert.ok(!calls.some((c) => c.path.startsWith('users?email=')), 'tanpa email tidak ada pengecekan email');
+});
+
+test('nomor WhatsApp yang sudah terdaftar (pesanan terdaftar atau users.phone) ditolak', async () => {
+  usersRows = []; phoneRows = []; orderRows = [{ id: 'o1' }];
+  let r = await post({ ...base, order_code: 'MB-261214-WAA1', customer_email: 'x@example.com' });
+  assert.equal(r.status, 409); assert.equal(r.json.code, 'wa_registered');
+  assert.ok(calls.some((c) => c.path.includes('status=eq.terdaftar')));
+  assert.ok(!calls.some((c) => c.method === 'POST'));
+  orderRows = []; phoneRows = [{ id: 'u1' }];
+  r = await post({ ...base, order_code: 'MB-261214-WAA2' });
+  assert.equal(r.status, 409); assert.equal(r.json.code, 'wa_registered');
+  const qu = calls.find((c) => c.path.startsWith('users?or='));
+  assert.ok(qu.path.includes('phone.eq.6281234567890') && qu.path.includes('phone.eq.081234567890') && qu.path.includes('phone.eq.%2B6281234567890'));
+  phoneRows = [];
+});
+
+test('format nomor harus seluler Indonesia (628...)', async () => {
+  usersRows = []; phoneRows = []; orderRows = [];
+  for (const wa of ['62211234567', '6281234', '1234567890', '62812345678901234']) {
+    const r = await post({ ...base, order_code: 'MB-261214-FMT1', customer_wa: wa });
+    assert.equal(r.status, 400, wa);
+  }
+  const ok = await post({ ...base, order_code: 'MB-261214-FMT2', customer_wa: '628123456789' });
+  assert.equal(ok.status, 201);
 });
