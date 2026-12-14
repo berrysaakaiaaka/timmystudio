@@ -1,7 +1,7 @@
 'use strict';
 /**
  * api/orders.js — pesanan manual (WhatsApp).
- *  POST  (publik)  : buat pesanan. Validasi ketat, harga dihitung ulang di server dari site_settings,
+ *  POST  (publik)  : buat pesanan. Email yang sudah terdaftar sebagai akun ditolak (409, code email_registered). Validasi ketat, harga dihitung ulang di server dari site_settings,
  *                    status selalu 'menunggu_konfirmasi' (tidak bisa diatur dari request).
  *  GET   (admin)   : daftar pesanan.
  *  PATCH (admin)   : ubah status / token_code / admin_notes saja (whitelist, anti mass-assignment).
@@ -34,6 +34,14 @@ async function createOrder(req, res) {
   if (!name) return S.send(res, 400, { error: 'Nama wajib diisi.' });
   if (!/^62\d{8,13}$/.test(wa)) return S.send(res, 400, { error: 'Nomor WhatsApp tidak valid.' });
   if (email && !/^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/.test(email)) return S.send(res, 400, { error: 'Email tidak valid.' });
+
+  // Email yang sudah punya akun tidak perlu memesan lagi: arahkan ke login.
+  // (Status 'terdaftar' pada pesanan tetap hanya diisi saat token diaktivasi, bukan di sini.)
+  if (email) {
+    const ex = await S.sb('GET', `users?email=eq.${S.q(email)}&select=id&limit=1`);
+    if (!ex.ok) return S.send(res, 502, { error: 'Pengecekan email gagal. Coba lagi.' });
+    if (Array.isArray(ex.data) && ex.data.length) return S.send(res, 409, { error: 'Email ini sudah terdaftar. Silakan masuk dengan akun Anda.', code: 'email_registered' });
+  }
 
   const price = await currentPrice();
   if (price === null) return S.send(res, 502, { error: 'Harga belum tersedia. Coba lagi.' });

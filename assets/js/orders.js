@@ -94,7 +94,7 @@
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       const out = await resp.json().catch(() => ({}));
-      if (!resp.ok) return { saved: false, error: new Error(out.error || 'Pesanan gagal disimpan') };
+      if (!resp.ok) return { saved: false, code: out.code || null, error: new Error(out.error || 'Pesanan gagal disimpan') };
       return { saved: true, error: null };
     } catch (err) {
       return { saved: false, error: err };

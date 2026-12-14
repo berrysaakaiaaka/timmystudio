@@ -842,6 +842,14 @@
         };
 
         const result = await saveOrder(order);
+        if (!result.saved && result.code === 'email_registered') {
+          // Email sudah punya akun: hentikan pemesanan dan tampilkan pesan di kolom email.
+          setError('email', $('o-email'), result.error.message);
+          $('o-email').focus();
+          submit.disabled = false;
+          submit.textContent = label;
+          return;
+        }
         if (!result.saved) console.warn('Pesanan belum tersimpan di database:', result.error);
 
         const waUrl = adminWa ? buildWaUrl(adminWa, buildOrderMessage(order)) : '';

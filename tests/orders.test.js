@@ -1,0 +1,43 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+process.env.SESSION_SECRET = 'x'.repeat(48);
+const S = require('../api/_lib/security');
+const handler = require('../api/orders');
+
+let calls, usersRows;
+S.sb = async (method, path, body) => {
+  calls.push({ method, path, body });
+  if (path.startsWith('users?email=')) return { ok: true, status: 200, data: usersRows };
+  if (path.startsWith('site_settings')) return { ok: true, status: 200, data: [{ normal_price: 100000, discount_price: 0 }] };
+  return { ok: true, status: 201, data: [] };
+};
+async function post(body) {
+  calls = [];
+  const req = { method: 'POST', headers: { host: 'invitra.web.id', origin: 'https://invitra.web.id', 'x-forwarded-for': '7.7.7.' + Math.floor(Math.random() * 250) }, body };
+  const out = { status: 0, json: null };
+  const res = { setHeader() {}, status(c) { out.status = c; return this; }, json(j) { out.json = j; return this; } };
+  await handler(req, res);
+  return out;
+}
+const base = { order_code: 'MB-261214-ABCD', customer_name: 'Rani', customer_wa: '6281234567890', package_name: 'Paket Lengkap Pengantin' };
+
+test('pesanan dengan email yang sudah terdaftar ditolak dan tidak disimpan', async () => {
+  usersRows = [{ id: 'u1' }];
+  const r = await post({ ...base, customer_email: 'Rani@Example.com' });
+  assert.equal(r.status, 409);
+  assert.equal(r.json.code, 'email_registered');
+  assert.ok(calls.some((c) => c.path.startsWith('users?email=eq.rani')), 'email dicek dalam huruf kecil');
+  assert.ok(!calls.some((c) => c.method === 'POST'), 'tidak ada pesanan yang ditulis');
+});
+
+test('email belum terdaftar atau kosong: pesanan tersimpan dengan status menunggu_konfirmasi', async () => {
+  usersRows = [];
+  let r = await post({ ...base, customer_email: 'baru@example.com' });
+  assert.equal(r.status, 201);
+  const ins = calls.find((c) => c.method === 'POST');
+  assert.equal(ins.body.status, 'menunggu_konfirmasi');
+  r = await post({ ...base, order_code: 'MB-261214-ABCE' });
+  assert.equal(r.status, 201);
+  assert.ok(!calls.some((c) => c.path.startsWith('users?')), 'tanpa email tidak ada pengecekan');
+});
