@@ -1,0 +1,12 @@
+# Dokumen internal & alat pengembangan: tidak perlu dipublikasikan sebagai file statis.
+GEMINI.md
+GEMINI.md.bak
+SECURITY-REPORT.md
+REVISI-UIUX-HUBBUNA.md
+supabase/
+tests/
+scripts/
+.agent/
+tes.js
+tes.js.bak
+*.bak

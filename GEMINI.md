@@ -237,3 +237,13 @@ Tujuannya agar deploy otomatis di Vercel langsung sinkron dan website live selal
 - Tinggi layar memakai `vh` sebagai cadangan sebelum `dvh` (u.html, style.css, site.css). Kelas Tailwind arbitrer `*-[..dvh]` punya cadangan di blok `@supports not (height: 100dvh)`.
 - Kolom isian dipaksa 16px di layar < 768px agar iOS Safari tidak zoom saat fokus.
 - Batas dukungan: browser sejak sekitar 2020 (Chrome/Edge 80+, Safari 14.1+, Samsung Internet 13+); kode memakai `?.` dan `??`.
+
+---
+
+## SEO (halaman publik)
+- Halaman terindeks (ada di `sitemap.xml`): `/`, `/jasa-undangan-digital`, `/wedding-planner`, `/fitur-undangan-digital`, `/tema-undangan-digital`. Setiap halaman punya title, description, canonical (tanpa `.html`, tanpa slash akhir), OG/Twitter, dan JSON-LD.
+- `/u`, `/login`, `/register` = `noindex, follow` (meta + header `X-Robots-Tag` di `vercel.json`). JANGAN di-Disallow di `robots.txt` agar noindex terbaca; `/api` juga jangan di-Disallow (rendering katalog).
+- FAQ & daftar layanan di beranda ditulis statis di HTML. Jika mengubah FAQ, ubah HTML dan JSON-LD `FAQPage` bersamaan; jika mengubah `SERVICE_DETAILS` (orders.js), ubah `#service-list`/`#package-list` di index.html. `npm test` (tests/seo.test.js) memeriksa kesinkronannya.
+- Harga TIDAK ditulis statis; `Service.offers` di JSON-LD beranda diisi JS dari `site_settings` (`updateOfferSchema`). Jangan menambah Review/AggregateRating tanpa ulasan nyata.
+- Font dimuat lewat `<link>` di `<head>` (bukan `@import` di site.css). Halaman baru memakai `assets/js/site-pages.js`; katalog di halaman tema memakai `assets/js/theme-catalog.js`.
+- Ubah tanggal `lastmod` di `sitemap.xml` saat konten halaman berubah.

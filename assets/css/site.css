@@ -6,7 +6,7 @@
  * Catatan   : file ini hanya dipakai index.html, login.html, register.html.
  *             Template undangan (u.html, invitation-core.js, cover-thumbnail.js) tidak bergantung padanya.
  */
-@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+/* Font (Urbanist, Plus Jakarta Sans) dimuat lewat <link> di <head> setiap halaman, bukan @import, agar tidak ada rantai render-blocking. */
 
 :root {
   /* Token Hubbuna (www_hubbuna_id-DESIGN.md). Nama variabel lama dipertahankan agar markup tidak berubah. */
@@ -1229,3 +1229,42 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .bn-dots button { width: 2cqw; height: 2cqw; min-width: 7px; min-height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(138,106,48,.35); cursor: pointer; transition: width .25s ease, background .25s ease; }
 .bn-dots button[aria-current="true"] { width: 4.6cqw; min-width: 16px; background: var(--gold-deep); }
 .bn--dark .bn-dots button { background: rgba(228,207,163,.35); } .bn--dark .bn-dots button[aria-current="true"] { background: #E4CFA3; }
+
+/* ---------- Halaman publik tambahan (SEO) & bagian "Tentang" beranda ---------- */
+.hero.hero--page { min-height: 0; align-content: end; padding-block: clamp(3.5rem, 9vw, 6rem) clamp(2.5rem, 6vw, 4rem); }
+.hero--page .hero-copy { max-width: 42rem; }
+.hero--page h1 { text-wrap: balance; }
+@media (min-width: 62rem) { .hero.hero--page { min-height: 0; align-content: end; } }
+
+.crumbs { margin: 0 0 1.25rem; }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem .5rem; font-size: .8125rem; color: rgba(255, 255, 255, .72); }
+.crumbs li + li::before { content: '/'; margin-right: .5rem; opacity: .55; }
+.crumbs a { color: var(--champagne); text-decoration: none; }
+.crumbs a:hover { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
+.crumbs [aria-current="page"] { color: #fff; }
+
+.copy-grid { display: grid; gap: 2rem; }
+@media (min-width: 62rem) {
+  .copy-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: 4rem; align-items: start; }
+  .copy-grid > :first-child { position: sticky; top: 7rem; }
+}
+.copy-grid h2 { margin-top: .25rem; }
+.copy-grid .lede { margin-top: 1.25rem; }
+
+.prose { max-width: 42rem; }
+.prose > * + * { margin-top: 1rem; }
+.prose p, .prose li { color: var(--ink-soft); font-size: 1rem; line-height: 1.75; margin-block: 0; }
+.prose ul, .prose ol { padding-left: 1.25rem; display: grid; gap: .65rem; }
+.prose strong { color: var(--ink); font-weight: 600; }
+
+.about-more { margin: 2rem auto 0; text-align: center; max-width: 40rem; font-size: .9375rem; color: var(--ink-soft); }
+.perks li > .text-link { margin-top: .35rem; font-size: .9375rem; }
+
+.band .btn-primary { background: #fff; color: var(--ink); }
+.band .btn-primary:hover { background: var(--champagne); color: var(--ink); }
+.band .btn-wa { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+.band .btn-wa:hover { background: rgba(255, 255, 255, .26); color: #fff; }
+.cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 2rem; }
+@media (max-width: 36rem) { .cta-actions .btn { width: 100%; } }
+.cta-band .section-head h2 { color: #fff; }
+.lede-links { margin-top: 1rem; }
