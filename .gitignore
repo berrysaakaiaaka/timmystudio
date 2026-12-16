@@ -5,6 +5,7 @@ node_modules/
 .env.local
 Link Github dsb.txt
 *.txt
+!robots.txt
 
 .env
 .env.*
