@@ -22,12 +22,12 @@ async function currentPrice() {
 
 async function createOrder(req, res) {
   if (!S.sameOrigin(req)) return S.send(res, 403, { error: 'Permintaan ditolak.' });
-  if (S.rateLimit('order:' + S.clientIp(req), 5, 60 * 60e3)) return S.send(res, 429, { error: 'Terlalu banyak pesanan. Coba lagi nanti.' });
+  if (await S.rateLimitP('order:' + S.clientIp(req), 5, 60 * 60e3)) return S.send(res, 429, { error: 'Terlalu banyak pesanan. Coba lagi nanti.' });
   const b = await S.readJson(req);
   if (!b) return S.send(res, 400, { error: 'Permintaan tidak valid.' });
 
   const code = clean(b.order_code, 24).toUpperCase();
-  const name = clean(b.customer_name, 100);
+  const name = S.noTags(clean(b.customer_name, 100));
   const wa = String(b.customer_wa || '').replace(/\D/g, '');
   const email = clean(b.customer_email, 254).toLowerCase();
   if (!/^MB-\d{6}-[A-Z0-9]{4}$/.test(code)) return S.send(res, 400, { error: 'Kode pesanan tidak valid.' });
@@ -60,10 +60,10 @@ async function createOrder(req, res) {
   const row = {
     order_code: code, customer_name: name, customer_wa: wa, customer_email: email || null,
     package_name: clean(b.package_name, 100) || 'Paket Lengkap Pengantin',
-    service_detail: clean(b.service_detail, 1000) || null,
+    service_detail: S.noTags(clean(b.service_detail, 1000)) || null,
     template_name: clean(b.template_name, 100) || null,
     total_price: price,                       // otoritatif dari server, abaikan nilai klien
-    notes: clean(b.notes, 1000) || null,
+    notes: S.noTags(clean(b.notes, 1000)) || null,
     status: 'menunggu_konfirmasi'
   };
   const r = await S.sb('POST', 'orders', row, 'return=minimal');

@@ -54,7 +54,8 @@ async function login(req, res, b) {
   const ip = S.clientIp(req);
   const kEmail = `login:e:${email}`, kIp = `login:ip:${ip}`;
   if (!EMAIL_RE.test(email) || !password || password.length > 200) return S.send(res, 400, { error: 'Email dan kata sandi wajib diisi.' });
-  if (S.rateLimitPeek(kEmail, 5, 15 * 60e3) || S.rateLimitPeek(kIp, 30, 15 * 60e3)) {
+  const [lockedE, lockedI] = await Promise.all([S.rateLimitPeekP(kEmail, 5, 15 * 60e3), S.rateLimitPeekP(kIp, 30, 15 * 60e3)]);
+  if (lockedE || lockedI) {
     return S.send(res, 429, { error: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' });
   }
   const r = await S.sb('GET', `users?email=eq.${S.q(email)}&select=id,name,email,role,wedding_date,password_hash&limit=1`);
@@ -62,10 +63,10 @@ async function login(req, res, b) {
   const user = Array.isArray(r.data) ? r.data[0] : null;
   const v = await verifyPassword(user, password);
   if (!v.ok) {
-    S.rateLimit(kEmail, 5, 15 * 60e3); S.rateLimit(kIp, 30, 15 * 60e3);
+    await Promise.all([S.rateLimitP(kEmail, 5, 15 * 60e3), S.rateLimitP(kIp, 30, 15 * 60e3)]);
     return S.send(res, 401, { error: 'Email atau kata sandi salah.' });
   }
-  S.rateLimitReset(kEmail);
+  await S.rateLimitResetP(kEmail);
   if (v.upgrade) {
     const h = await bcrypt.hash(password, COST);
     const u = await S.sb('PATCH', `users?id=eq.${S.q(user.id)}`, { password_hash: h }, 'return=minimal');
@@ -77,11 +78,11 @@ async function login(req, res, b) {
 
 async function register(req, res, b) {
   const ip = S.clientIp(req);
-  if (S.rateLimit(`reg:ip:${ip}`, 10, 15 * 60e3)) return S.send(res, 429, { error: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' });
+  if (await S.rateLimitP(`reg:ip:${ip}`, 10, 15 * 60e3)) return S.send(res, 429, { error: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' });
 
   const token = clean(b.token_code, 64).toUpperCase();
-  const name = clean(b.full_name, 100), email = clean(b.email, 254).toLowerCase();
-  const groom = clean(b.groom_name, 60), bride = clean(b.bride_name, 60);
+  const name = S.noTags(clean(b.full_name, 100)), email = clean(b.email, 254).toLowerCase();
+  const groom = S.noTags(clean(b.groom_name, 60)), bride = S.noTags(clean(b.bride_name, 60));
   const date = clean(b.wedding_date, 10);
   if (!token || !name || !groom || !bride) return S.send(res, 400, { error: 'Lengkapi seluruh field wajib.' });
   if (!EMAIL_RE.test(email)) return S.send(res, 400, { error: 'Format email tidak valid.' });
@@ -123,7 +124,7 @@ async function register(req, res, b) {
 async function changePassword(req, res, b) {
   const me = await S.getSessionUser(req);
   if (!me) return S.send(res, 401, { error: 'Sesi berakhir. Silakan login ulang.' });
-  if (S.rateLimit(`chpw:${me.id}`, 5, 15 * 60e3)) return S.send(res, 429, { error: 'Terlalu banyak percobaan.' });
+  if (await S.rateLimitP(`chpw:${me.id}`, 5, 15 * 60e3)) return S.send(res, 429, { error: 'Terlalu banyak percobaan.' });
   const v = await verifyPassword(me, typeof b.current_password === 'string' ? b.current_password : '');
   if (!v.ok) return S.send(res, 403, { error: 'Kata sandi saat ini tidak sesuai.' });
   const pp = passwordProblem(b.new_password); if (pp) return S.send(res, 400, { error: pp });
@@ -150,7 +151,7 @@ async function adminSetPassword(req, res, b) {
 async function adminCreateUser(req, res, b) {
   const me = await S.getSessionUser(req);
   if (!me || me.role !== 'admin') return S.send(res, 403, { error: 'Akses ditolak.' });
-  const name = clean(b.name, 100), email = clean(b.email, 254).toLowerCase();
+  const name = S.noTags(clean(b.name, 100)), email = clean(b.email, 254).toLowerCase();
   const role = b.role === 'admin' ? 'admin' : 'user';
   const date = b.wedding_date ? clean(b.wedding_date, 10) : null;
   if (!name || !EMAIL_RE.test(email)) return S.send(res, 400, { error: 'Nama atau email tidak valid.' });

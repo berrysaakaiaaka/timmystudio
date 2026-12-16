@@ -1337,7 +1337,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
             <td class="py-3 px-4 max-w-[180px]">
               <div class="flex items-center gap-1.5">
                 <span class="truncate text-[11px] text-slate-500 font-mono" title="${uniqueUrl}">...${uniqueUrl.slice(-25)}</span>
-                <button onclick="copyGuestLink('${escapeHtml(g.name)}', event)" class="p-1 rounded hover:bg-stone-100 text-slate-400 hover:text-amber-700 transition-colors cursor-pointer" title="Salin Link">
+                <button data-guest-name="${escapeHtml(g.name)}" onclick="copyGuestLink(this.dataset.guestName, event)" class="p-1 rounded hover:bg-stone-100 text-slate-400 hover:text-amber-700 transition-colors cursor-pointer" title="Salin Link">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1352,7 +1352,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
               <div class="flex items-center justify-center gap-1">
                 <!-- 1. Salin Link -->
                 <button 
-                  onclick="copyGuestLink('${escapeHtml(g.name)}', event)" 
+                  data-guest-name="${escapeHtml(g.name)}" onclick="copyGuestLink(this.dataset.guestName, event)" 
                   class="p-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-slate-600 hover:text-slate-900 shadow-2xs transition-all cursor-pointer"
                   title="Salin Link Unik"
                 >
@@ -1436,7 +1436,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
 
               <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-stone-100">
                 <div class="flex items-center gap-1.5">
-                  <button onclick="copyGuestLink('${escapeHtml(g.name)}', event)" class="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+                  <button data-guest-name="${escapeHtml(g.name)}" onclick="copyGuestLink(this.dataset.guestName, event)" class="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer">
                     <i data-lucide="link" class="w-3 h-3"></i>
                     <span>Link</span>
                   </button>

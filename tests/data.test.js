@@ -8,6 +8,7 @@ const handler = require('../api/data');
 let calls, session, wedding;
 S.getSessionUser = async () => session;
 S.sb = async (method, path, body) => {
+  if (path.startsWith('rpc/')) return { ok: false, status: 404, data: null };
   calls.push({ method, path, body });
   if (path.startsWith('weddings?id=eq.')) return { ok: true, status: 200, data: wedding ? [wedding] : [] };
   if (path.startsWith('weddings?user_id=eq.')) return { ok: true, status: 200, data: wedding && wedding.is_published ? [{ id: 'w1' }] : [] };

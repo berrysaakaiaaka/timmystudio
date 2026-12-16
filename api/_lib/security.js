@@ -83,7 +83,7 @@ async function sb(method, path, body, prefer) {
   const { url, key } = sbConf();
   const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   if (prefer) headers.Prefer = prefer;
-  const r = await fetch(`${url}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const r = await fetch(`${url}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15000) });
   const text = await r.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { /* abaikan */ }
   return { ok: r.ok, status: r.status, data, headers: r.headers };
@@ -119,8 +119,45 @@ function rateLimitPeek(key, limit, windowMs) {
 }
 function rateLimitReset(key) { buckets.delete(key); }
 
+/* ---------- Rate limit PERSISTEN (lintas instance, via Postgres: supabase/security-phase3.sql) ----------
+ * Fungsi rl_hit / rl_peek / rl_reset dijalankan dengan service_role. Bila belum dipasang atau DB gagal,
+ * otomatis jatuh ke pembatas memori di atas (best-effort) dan satu peringatan dicatat di log. */
+let rlWarned = false;
+const rlKey = (k) => crypto.createHash('sha256').update(String(k)).digest('hex').slice(0, 40); // tanpa email/IP mentah di DB
+async function rlCall(fn, args) {
+  try {
+    const r = await module.exports.sb('POST', `rpc/${fn}`, args);
+    if (r && r.ok && typeof r.data === 'boolean') return r.data;
+    if (!rlWarned) { rlWarned = true; console.error(`rate-limit: RPC ${fn} belum tersedia (jalankan supabase/security-phase3.sql); memakai pembatas memori.`); }
+  } catch (e) {
+    if (!rlWarned) { rlWarned = true; console.error('rate-limit: DB tidak terjangkau; memakai pembatas memori.'); }
+  }
+  return null;
+}
+/** true = DIBLOKIR. Menghitung satu percobaan. */
+async function rateLimitP(key, limit, windowMs) {
+  const v = await rlCall('rl_hit', { p_key: rlKey(key), p_limit: limit, p_window_s: Math.ceil(windowMs / 1000) });
+  return v === null ? rateLimit(key, limit, windowMs) : v;
+}
+/** true = sudah di batas (tanpa menambah hitungan). */
+async function rateLimitPeekP(key, limit, windowMs) {
+  const v = await rlCall('rl_peek', { p_key: rlKey(key), p_limit: limit, p_window_s: Math.ceil(windowMs / 1000) });
+  return v === null ? rateLimitPeek(key, limit, windowMs) : v;
+}
+async function rateLimitResetP(key) {
+  await rlCall('rl_reset', { p_key: rlKey(key) });
+  rateLimitReset(key);
+}
+
+/** Netralkan tanda kurung sudut pada teks yang diisi pihak luar (nama tamu/pengguna, ucapan) sebagai
+ *  lapis kedua di atas escaping di klien. "<3" menjadi "＜3" (tetap terbaca). */
+const noTags = (v) => String(v == null ? '' : v).replace(/</g, '\uFF1C').replace(/>/g, '\uFF1E');
+
 const clientIp = (req) => {
-  const xf = req.headers['x-forwarded-for'];
+  const h = req.headers || {};
+  const vf = h['x-vercel-forwarded-for']; // diisi Vercel; tidak bisa dipalsukan klien
+  if (typeof vf === 'string' && vf.trim()) return vf.split(',')[0].trim();
+  const xf = h['x-forwarded-for'];
   return (typeof xf === 'string' ? xf.split(',')[0].trim() : '') || (req.socket && req.socket.remoteAddress) || 'unknown';
 };
 
@@ -162,5 +199,6 @@ const safeEqual = (a, b) => {
 
 module.exports = {
   env, sb, q, getSessionUser, setSessionCookie, clearSessionCookie, rateLimit, rateLimitPeek, rateLimitReset,
+  rateLimitP, rateLimitPeekP, rateLimitResetP, noTags,
   clientIp, sameOrigin, send, readJson, safeEqual, pwVersion
 };

@@ -12,3 +12,6 @@ Link Github dsb.txt
 !.env.example
 *.bak
 .vercel/
+
+# skrip uji lokal yang pernah memuat kunci API
+tes.js

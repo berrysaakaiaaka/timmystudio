@@ -643,7 +643,7 @@
             <div class="flex-1">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <label for="task-${item.id}" class="text-sm font-bold cursor-pointer transition-all ${isDone ? 'line-through text-slate-400' : 'text-slate-900'}">
-                  ${item.task_title}
+                  ${escapeHtml(item.task_title)}
                 </label>
 
                 <!-- Badges -->
@@ -680,7 +680,7 @@
                 <i data-lucide="edit-3" class="w-4 h-4"></i>
               </button>
               <button 
-                onclick="deleteTaskItem('${item.id}', '${item.task_title}')"
+                data-id="${escapeHtml(item.id)}" data-label="${escapeHtml(item.task_title)}" onclick="deleteTaskItem(this.dataset.id, this.dataset.label)"
                 class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                 title="Hapus Tugas"
               >

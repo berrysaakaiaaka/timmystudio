@@ -3,6 +3,17 @@
  * Invitra - All-in-One Wedding Planner & Digital Invitation Platform (invitra.web.id)
  */
 
+/** Hanya izinkan URL media yang aman (http/https, path relatif satu-origin, atau data:image).
+ *  Mencegah javascript:/skema lain & karakter pemutus atribut pada URL buatan pengguna. */
+function _invSafeUrl(u) {
+  const v = String(u == null ? '' : u).trim();
+  if (!v || /[\u0000-\u001f\u007f<>"'`\\]/.test(v)) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^\/(?!\/)/.test(v)) return v;
+  if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)) return v;
+  return '';
+}
+
 // ============================================================================
 // 1. MESIN PARTIKEL JATUH BERGERAK HALUS (PARTICLE ENGINE)
 // ============================================================================
@@ -2867,8 +2878,8 @@ class InvitationEngine {
         <span class="story-timeline-dot absolute -left-[22px] sm:-left-[24px] top-5 w-3.5 h-3.5 rounded-full border-2 border-white bg-stone-300 shadow-sm transition-all duration-300 z-10"></span>
         <div class="wedding-card theme-card backdrop-blur-md p-4 rounded-[10px] border border-stone-200/80 shadow-2xs space-y-2 relative" style="background-color: var(--bg-card); color: var(--text-main);" data-animate="fade-up">
           ${s.photo_url ? `
-            <div class="rounded-xl overflow-hidden aspect-[16/10] bg-stone-100 cursor-pointer border border-stone-200/50" onclick="window.invitationEngine.openLightbox('${s.photo_url}')">
-              <img src="${s.photo_url}" alt="${escapeHtml(s.title || 'Momen')}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+            <div class="rounded-xl overflow-hidden aspect-[16/10] bg-stone-100 cursor-pointer border border-stone-200/50" data-url="${escapeHtml(_invSafeUrl(s.photo_url))}" onclick="window.invitationEngine.openLightbox(this.dataset.url)">
+              <img src="${escapeHtml(_invSafeUrl(s.photo_url))}" alt="${escapeHtml(s.title || 'Momen')}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
             </div>
           ` : ''}
           <div>
@@ -2942,10 +2953,10 @@ class InvitationEngine {
     section.classList.remove('hidden');
     container.innerHTML = photos.map((url, idx) => `
       <div 
-        onclick="window.invitationEngine.openLightbox('${url}')" 
+        data-url="${escapeHtml(_invSafeUrl(url))}" onclick="window.invitationEngine.openLightbox(this.dataset.url)" 
         class="rounded-[10px] overflow-hidden aspect-square border border-stone-200/80 shadow-2xs group relative bg-stone-100 cursor-pointer"
       >
-        <img src="${url}" alt="Foto Prewedding ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+        <img src="${escapeHtml(_invSafeUrl(url))}" alt="Foto Prewedding ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
         <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
           <i data-lucide="maximize-2" class="w-5 h-5 text-white drop-shadow"></i>
         </div>
@@ -2973,7 +2984,7 @@ class InvitationEngine {
     const img = document.getElementById('lightbox-img');
     if (!modal || !img) return;
 
-    img.src = url;
+    img.src = _invSafeUrl(url);
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     if (window.lucide) window.lucide.createIcons();
@@ -3019,7 +3030,7 @@ class InvitationEngine {
           </div>
           <button 
             type="button" 
-            onclick="window.invitationEngine.copyAccountNumber('${escapeHtml(env.number)}', this)" 
+            data-num="${escapeHtml(env.number || '')}" onclick="window.invitationEngine.copyAccountNumber(this.dataset.num, this)" 
             class="px-3.5 py-2 rounded-xl border border-[var(--accent-color,#b48342)]/40 hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 relative z-10 shadow-xs"
             style="background-color: var(--bg-main); color: var(--text-main);"
           >

@@ -98,8 +98,63 @@ function createDataClient(rawClient) {
   }
   return {
     from: (table) => new QB(table),
-    storage: rawClient ? rawClient.storage : undefined,
+    storage: createStorageShim(rawClient),
     auth: rawClient ? rawClient.auth : undefined
+  };
+}
+
+/**
+ * Storage lewat server (Fase 2b): unggah memakai URL bertanda tangan dari /api/storage, lalu isi file
+ * diverifikasi server (magic bytes/ukuran/SVG). Hapus & daftar juga lewat server. Anon key tidak lagi
+ * dipakai untuk mengubah Storage. Antarmuka sama dengan supabase-js sehingga pemanggil tidak berubah.
+ */
+function createStorageShim(raw) {
+  if (!raw || !raw.storage) return undefined;
+  const BUCKET = 'wedding-media';
+  const call = async (body) => {
+    let resp, out;
+    try {
+      resp = await fetch('/api/storage', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      out = await resp.json().catch(() => ({}));
+    } catch (e) {
+      return { ok: false, error: { message: 'Koneksi ke server gagal', statusCode: 'NETWORK' } };
+    }
+    if (!resp.ok) return { ok: false, error: { message: (out && out.error) || 'Permintaan ditolak', statusCode: String(resp.status) } };
+    return { ok: true, out };
+  };
+  const wrongBucket = { data: null, error: { message: 'Bucket tidak diizinkan', statusCode: '403' } };
+  return {
+    from(bucket) {
+      const orig = raw.storage.from(bucket);
+      return {
+        async upload(path, file, opts = {}) {
+          if (bucket !== BUCKET) return wrongBucket;
+          const contentType = String(opts.contentType || (file && file.type) || '');
+          const upsert = opts.upsert !== false;
+          const s = await call({ action: 'sign-upload', path, contentType, size: file && file.size, upsert });
+          if (!s.ok) return { data: null, error: s.error };
+          const up = await orig.uploadToSignedUrl(s.out.path, s.out.token, file, { contentType, upsert, cacheControl: opts.cacheControl });
+          if (up && up.error) return { data: null, error: up.error };
+          const v = await call({ action: 'verify', path });
+          if (!v.ok) return { data: null, error: v.error };
+          return { data: { path, fullPath: `${bucket}/${path}` }, error: null };
+        },
+        async remove(paths) {
+          if (bucket !== BUCKET) return wrongBucket;
+          const r = await call({ action: 'remove', paths });
+          return r.ok ? { data: (paths || []).map((name) => ({ name })), error: null } : { data: null, error: r.error };
+        },
+        async list(prefix = '', opts = {}) {
+          if (bucket !== BUCKET) return wrongBucket;
+          const r = await call({ action: 'list', prefix, limit: opts.limit, offset: opts.offset, sortBy: opts.sortBy });
+          return r.ok ? { data: r.out.data, error: null } : { data: null, error: r.error };
+        },
+        getPublicUrl: (p) => orig.getPublicUrl(p)
+      };
+    }
   };
 }
 
@@ -111,6 +166,14 @@ if (window.supabase && typeof window.supabase.createClient === 'function') {
 supabaseClient = createDataClient(supabaseRawClient);
 if (!supabaseRawClient) {
   console.warn('Supabase JS SDK v2 belum dimuat; fitur Storage tidak tersedia.');
+}
+
+// Escape HTML global (halaman yang mendefinisikan escapeHtml sendiri tetap memakai versinya).
+if (typeof window.escapeHtml !== 'function') {
+  window.escapeHtml = function (str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  };
 }
 
 // 2. Kunci LocalStorage
@@ -553,7 +616,7 @@ async function deleteStorageFolderRecursive(prefix, bucket = 'wedding-media') {
 function checkRlsError(error) {
   if (error && (error.code === '42501' || (error.message && error.message.includes('row-level security')))) {
     showToast(
-      'RLS Supabase Masih Aktif! Jalankan "ALTER TABLE [nama_tabel] DISABLE ROW LEVEL SECURITY;" di SQL Editor Supabase agar data tersimpan.',
+      'Akses ditolak oleh aturan keamanan. Muat ulang halaman atau login ulang. Jika berlanjut, hubungi admin (jangan menonaktifkan RLS).',
       'error',
       6000
     );

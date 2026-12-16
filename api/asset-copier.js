@@ -137,7 +137,7 @@ module.exports = async (req, res) => {
   try { me = await Sec.getSessionUser(req); } catch (e) { return res.status(500).json({ error: 'Konfigurasi server belum lengkap.' }); }
   if (!me || me.role !== 'admin') return res.status(403).json({ error: 'Akses ditolak.' });
   // Lapis 2: kode akses khusus + rate limit.
-  if (Sec.rateLimit('copier:' + Sec.clientIp(req), 10, 15 * 60e3)) return res.status(429).json({ error: 'Terlalu banyak percobaan.' });
+  if (await Sec.rateLimitP('copier:' + Sec.clientIp(req), 10, 15 * 60e3)) return res.status(429).json({ error: 'Terlalu banyak percobaan.' });
   if (!crypto.timingSafeEqual(hash(code), hash(req.headers['x-copier-passcode'] || ''))) return res.status(401).json({ error: 'Kode akses salah.' });
   try {
     const { action, path, folders, overwrite } = req.body || {};

@@ -146,7 +146,7 @@ async function authorize(r, me, ip) {
       if (!owner) {
         if (!w || w.is_published !== true) deny();
         if (r.op === 'insert' || r.op === 'update') {
-          if (S.rateLimit(`rsvp:${ip}:${w.id}`, 15, 60 * 60e3)) throw new HttpError(429, 'Terlalu banyak pengiriman. Coba lagi nanti.');
+          if (await S.rateLimitP(`rsvp:${ip}:${w.id}`, 15, 60 * 60e3)) throw new HttpError(429, 'Terlalu banyak pengiriman. Coba lagi nanti.');
         }
         if (publicSelectLookup) {
           const f = has(r, 'name', 'ilike'); f.v = String(f.v).replace(/[%_*\\]/g, ''); // tanpa wildcard: tidak bisa mendaftar semua tamu
@@ -157,10 +157,10 @@ async function authorize(r, me, ip) {
           const src = rowsOf(r)[0], out = {};
           if ('rsvp_status' in src) { if (!RSVP_STATUS.includes(src.rsvp_status)) bad('Status RSVP tidak valid.'); out.rsvp_status = src.rsvp_status; }
           if ('confirmed_pax' in src) out.confirmed_pax = Math.min(Math.max(parseInt(src.confirmed_pax, 10) || 0, 0), 20);
-          if ('wish_message' in src) out.wish_message = src.wish_message == null ? null : clean(src.wish_message, 500) || null;
+          if ('wish_message' in src) out.wish_message = src.wish_message == null ? null : S.noTags(clean(src.wish_message, 500)) || null;
           out.rsvp_submitted_at = new Date().toISOString();
           if (publicInsert) {
-            const name = clean(src.name, 100); if (!name) bad('Nama wajib diisi.');
+            const name = S.noTags(clean(src.name, 100)); if (!name) bad('Nama wajib diisi.');
             Object.assign(out, { user_id: w.user_id, wedding_id: w.id, name, group_category: 'Teman Pria', invitation_type: 'digital', estimated_pax: 2, is_link_sent: true });
           } else if (!has(r, 'wedding_id') || String(has(r, 'wedding_id').v) !== String(w.id)) bad();
           r.payload = out; r.returning = null;

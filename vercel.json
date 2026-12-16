@@ -15,6 +15,12 @@
     },
     "api/data.js": {
       "maxDuration": 15
+    },
+    "api/storage.js": {
+      "maxDuration": 30
+    },
+    "api/ai-agent.js": {
+      "maxDuration": 30
     }
   },
   "rewrites": [
@@ -54,6 +60,14 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "X-Permitted-Cross-Domain-Policies",
+          "value": "none"
         }
       ]
     },

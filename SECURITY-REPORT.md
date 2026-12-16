@@ -1,6 +1,6 @@
 # Laporan Keamanan Invitra — Fase 1 + Fase 2 (tabel)
 
-Status keseluruhan: **Fase 1 dan Fase 2 bagian tabel (data, RLS, otorisasi) selesai di kode. Masih terbuka: Storage dan audit XSS (Fase 2b).** Celah #9 di bawah menjadi FIXED hanya setelah `supabase/security-phase2.sql` dijalankan.
+Status keseluruhan: **Fase 1, Fase 2 (tabel) dan Fase 2b/3 (Storage, pembatas laju, perbaikan XSS handler) selesai di kode. Masih terbuka: audit XSS `innerHTML` penuh (terutama admin/templates.html dan admin/media.html) dan CSP tanpa `unsafe-inline`.** Celah #9 di bawah menjadi FIXED hanya setelah `supabase/security-phase2.sql` dijalankan.
 Tidak ada klaim keamanan 100%. Pengujian dilakukan statis dan unit-level; **belum ada uji end-to-end di staging.**
 
 ## 0. Lakukan SEKARANG (tidak menunggu deploy)
@@ -20,14 +20,20 @@ Tidak ada klaim keamanan 100%. Pengujian dilakukan statis dan unit-level; **belu
 | 7 | Race condition pemakaian token | Medium | FIXED (klaim atomik `status=unused` -> `used`, rollback bila gagal) |
 | 8 | Tabel `orders` (nama+WA pelanggan) terbaca/tertulis anon; harga dari browser | High | FIXED setelah SQL fase 1; harga dihitung ulang di server, status dikunci |
 | 9 | RLS nonaktif di `weddings`, `guests`, `planner_*`, `templates`, `site_settings`; `users` bisa di-UPDATE (termasuk `role`) dan DELETE oleh anon | Critical | FIXED di kode (`api/data.js`, role dikunci). **NEEDS CONFIGURATION: jalankan `security-phase2.sql` setelah deploy** |
-| 10 | Storage `wedding-media`: unggah/hapus lewat anon key dari browser; tidak ada verifikasi isi file | High | NOT FIXED (Fase 2b) |
-| 11 | ~170 pemakaian `innerHTML` (terbanyak `invitation-core.js`, `templates.html`, `media.html`) dengan data pengguna | High | NOT FIXED (perlu audit per titik; toast sudah di-escape) |
+| 10 | Storage `wedding-media`: unggah/hapus lewat anon key dari browser; tidak ada verifikasi isi file | High | FIXED di kode (`api/storage.js`: URL unggah bertanda tangan, path dipaksa per peran, allowlist ekstensi/MIME/ukuran, cek magic bytes + SVG, hapus/daftar via server). **NEEDS CONFIGURATION: jalankan `supabase/security-phase3.sql` bagian A setelah deploy** |
+| 11 | ~170 pemakaian `innerHTML` dengan data pengguna | High | PARTIAL: semua handler inline (`onclick` dsb.) yang menyisipkan data ke string JS sudah diperbaiki dan dijaga tes regresi; render publik utama aman. Belum diaudit: admin/templates.html, admin/media.html |
 | 12 | Sesi 30 hari di localStorage | Medium | FIXED: cookie HttpOnly 7 hari, tidak valid bila password berubah |
 | 13 | Tanpa security headers | Medium | FIXED (CSP, HSTS, nosniff, frame, referrer, permissions). CSP masih `unsafe-inline` karena skrip inline |
 | 14 | CSRF | Medium | FIXED untuk endpoint baru (cek Origin + SameSite=Lax). Endpoint Supabase langsung tidak terlindungi (Fase 2) |
 | 15 | Stack/pesan error DB bocor ke klien | Low | FIXED di endpoint baru dan asset-copier |
 | 16 | Pembayaran | - | Tidak ada QRIS/webhook/payment gateway di kode; alurnya pesanan manual via WhatsApp. Tidak ada status "lunas" yang bisa diubah dari frontend publik. Verifikasi manual oleh admin. |
 | 17 | `*.bak` dan `GEMINI.md` ikut repo (GEMINI.md memuat URL/anon key proyek lama) | Low | `.bak` masuk `.gitignore`; hapus dari repo secara manual |
+| 18 | `tes.js` memuat API key Atlantic H2H tertanam | High | FIXED di kode (baca dari `ATLANTIC_API_KEY`, masuk `.gitignore`). **Rotasi key: wajib** |
+| 19 | XSS tersimpan: nama tamu (diisi anon via RSVP) masuk string JS di `onclick` dashboard (`copyGuestLink`) | Critical | FIXED (atribut `data-*`; nama dinetralkan `<` `>` di server) |
+| 20 | XSS tersimpan: nama pengguna (diisi saat registrasi) di `onclick` admin/users.html (potensi ambil alih admin) | Critical | FIXED |
+| 21 | URL foto & nomor rekening undangan publik masuk mentah ke `onclick`; budget/checklist/extras tanpa escape | High | FIXED (`_invSafeUrl`, `escapeHtml` global, `data-*`) |
+| 22 | Pembatas laju hanya di memori per instance (mudah dilewati) | Medium | FIXED di kode (Postgres via `rl_hit/rl_peek/rl_reset`; fallback memori). **NEEDS CONFIGURATION: `security-phase3.sql` bagian B** |
+| 23 | `/api/ai-agent` tanpa cek origin (proxy AI gratis untuk situs lain); toast menyarankan `DISABLE ROW LEVEL SECURITY` | Medium | FIXED |
 
 ## 2. Fase 2: arsitektur akses data
 Semua `supabaseClient.from(...)` di browser kini diarahkan oleh `assets/js/config.js` ke `POST /api/data` (halaman dashboard/admin tidak perlu ditulis ulang). Server (`api/data.js`) memutuskan per request:
@@ -36,7 +42,7 @@ Semua `supabaseClient.from(...)` di browser kini diarahkan oleh `assets/js/confi
 - **admin:** peran dibaca ulang dari DB di tiap request; update/hapus wajib filter; tidak bisa ubah role/hapus akun sendiri; setiap tulis admin dicatat di log Vercel (`evt: admin_write`).
 - Nama kolom/operator di-whitelist, nilai di-encode (tes injeksi lulus), error DB dipetakan ke pesan generik.
 
-## 2b. Masih terbuka (belum dikerjakan)
+## 2b. Storage, XSS, pembatas laju (dikerjakan) dan sisa pekerjaan
 - **Storage:** unggah/hapus masih langsung dari browser. Rencana: URL unggah bertanda tangan dari server (path dipaksa `users/{id}/…`, `templates/`/`admin/` khusus admin), batas ukuran, allowlist ekstensi/MIME, cek magic bytes setelah unggah, hapus via server.
 - **XSS:** audit ~170 `innerHTML` (buku tamu publik sudah memakai `escapeHtml`; yang lain belum diperiksa satu per satu), lalu perketat CSP.
 - Log admin masih di log Vercel, belum tabel permanen; rate limit masih di memori per instance.
@@ -69,3 +75,8 @@ Tambah `bcryptjs ^2.4.3`. **Belum terpasang/teruji di lingkungan saya (tanpa int
 
 ## 9. Urutan deploy
 1) Rotasi key + isi env. 2) Deploy ke preview/staging. 3) Uji **setiap halaman** dashboard (budget, checklist, tamu, undangan, extras, pengaturan), admin (pengguna, template, harga, token, pesanan, media), undangan publik `/u/slug` + RSVP + buku tamu, login/registrasi. 4) Jalankan `security-phase1.sql` lalu `security-phase2.sql` di staging, uji ulang semuanya. 5) `node scripts/migrate-passwords.js` (dry-run, lalu `--apply`) setelah backup. 6) Ulangi di produksi. 7) Rencanakan Fase 2.
+
+## 10. Fase 2b/3 — urutan pasang
+1) Rotasi semua key (Supabase service role, Atlantic H2H) dan isi env Vercel (lihat `.env.example`). 2) Deploy ke staging; uji unggah gambar/audio/video dari dashboard dan admin (**`uploadToSignedUrl` ke Supabase asli belum teruji**). 3) Jalankan `supabase/security-phase3.sql` (bagian B kapan saja; bagian A hanya setelah kode ter-deploy). 4) Uji anon tidak bisa menulis ke Storage (curl di komentar SQL).
+Tes: 62 lulus (`npm test`), memakai database/fetch tiruan.
+**Sisa:** audit `innerHTML` admin; CSP tanpa `unsafe-inline` (pindahkan skrip inline); kuota Storage per pengguna; log admin permanen; pengguna anonim masih bisa menambah tamu ke undangan terbit (dibatasi 15/jam/IP/undangan).

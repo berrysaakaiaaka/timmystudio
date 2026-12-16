@@ -444,7 +444,7 @@
             <td class="py-3 px-4 text-slate-500">${token.used_at ? formatDateIndo(token.used_at) : '<span class="text-slate-300">-</span>'}</td>
             <td class="py-3 px-4 text-right">
               <button 
-                onclick="copySingleToken('${token.token_code}')"
+                data-token="${escapeHtml(token.token_code)}" onclick="copySingleToken(this.dataset.token)"
                 class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
                 title="Salin Token"
               >

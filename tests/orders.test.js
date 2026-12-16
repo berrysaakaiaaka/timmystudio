@@ -7,6 +7,7 @@ const handler = require('../api/orders');
 
 let calls, usersRows, orderRows = [], phoneRows = [];
 S.sb = async (method, path, body) => {
+  if (path.startsWith('rpc/')) return { ok: false, status: 404, data: null }; // pembatas persisten belum dipasang -> pembatas memori
   calls.push({ method, path, body });
   if (path.startsWith('users?email=')) return { ok: true, status: 200, data: usersRows };
   if (path.startsWith('users?or=')) return { ok: true, status: 200, data: phoneRows };

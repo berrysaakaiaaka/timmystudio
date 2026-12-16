@@ -726,7 +726,7 @@
                   <i data-lucide="pencil" class="w-4 h-4"></i>
                 </button>
                 <button 
-                  onclick="deleteUserAccount('${u.id}', '${escapeHtml(u.name || u.email)}')" 
+                  data-uid="${escapeHtml(u.id)}" data-uname="${escapeHtml(u.name || u.email)}" onclick="deleteUserAccount(this.dataset.uid, this.dataset.uname)" 
                   class="p-1.5 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50 transition-colors"
                   title="Hapus Akun"
                 >
