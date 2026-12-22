@@ -1,5 +1,5 @@
 -- ============================================================================
--- Invitra — Security Phase 3: kunci Storage (wedding-media) + pembatas laju persisten
+-- Timmy Studio — Security Phase 3: kunci Storage (wedding-media) + pembatas laju persisten
 -- Idempotent; tidak menghapus data. Backup dulu.
 --
 -- URUTAN WAJIB: (1) deploy kode yang memuat api/storage.js dan config.js terbaru,

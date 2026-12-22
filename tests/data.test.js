@@ -17,7 +17,7 @@ S.sb = async (method, path, body) => {
 };
 async function call(body, ip = '9.9.9.' + Math.floor(Math.random() * 250)) {
   calls = [];
-  const req = { method: 'POST', headers: { host: 'invitra.web.id', origin: 'https://invitra.web.id', 'x-forwarded-for': ip }, body };
+  const req = { method: 'POST', headers: { host: 'timmystudio.web.id', origin: 'https://timmystudio.web.id', 'x-forwarded-for': ip }, body };
   let out = { status: 0, json: null };
   const res = { setHeader() {}, status(c) { out.status = c; return this; }, json(j) { out.json = j; return this; } };
   await handler(req, res);

@@ -1,4 +1,4 @@
-# Invitra — https://invitra.web.id
+# Timmy Studio — https://timmystudio.web.id
 # Catatan: /u, /login, /register, dan /api TIDAK di-Disallow agar Google dapat membaca
 # tag/header "noindex" (dan agar rendering katalog tema tidak terblokir).
 User-agent: *
@@ -6,4 +6,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /dashboard/
 
-Sitemap: https://invitra.web.id/sitemap.xml
+Sitemap: https://timmystudio.web.id/sitemap.xml

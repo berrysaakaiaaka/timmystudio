@@ -15,9 +15,9 @@ global.fetch = async (url, init = {}) => { fetchCalls.push({ url: String(url), i
 const USER = { id: 'u1', role: 'user' }, ADMIN = { id: 'a1', role: 'admin' };
 const json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', ...headers } });
 
-async function call(body, { origin = 'https://invitra.web.id' } = {}) {
+async function call(body, { origin = 'https://timmystudio.web.id' } = {}) {
   fetchCalls = [];
-  const req = { method: 'POST', headers: { host: 'invitra.web.id', origin, 'x-forwarded-for': '5.5.5.' + Math.floor(Math.random() * 250) }, body };
+  const req = { method: 'POST', headers: { host: 'timmystudio.web.id', origin, 'x-forwarded-for': '5.5.5.' + Math.floor(Math.random() * 250) }, body };
   const out = { status: 0, json: null };
   const res = { setHeader() {}, status(c) { out.status = c; return this; }, json(j) { out.json = j; return this; } };
   await handler(req, res);

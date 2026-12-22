@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Pengantin — Invitra | Wedding Planner & Undangan Digital</title>
+  <title>Dashboard Pengantin — Timmy Studio | Wedding Planner & Undangan Digital</title>
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon.png">
   <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -69,8 +69,8 @@
       <div class="h-20 flex items-center justify-between px-6 border-b border-stone-200/60">
         <a href="/" class="flex items-center space-x-2.5">
           <div>
-            <img src="/assets/img/logo-horizontal.png" alt="Invitra" class="h-9 w-auto block mb-0.5" width="79" height="36">
-            <span class="text-[9px] uppercase tracking-widest text-amber-700 font-semibold">invitra.web.id</span>
+            <img src="/assets/img/logo-horizontal.png" alt="Timmy Studio" class="h-9 w-auto block mb-0.5" width="79" height="36">
+            <span class="text-[9px] uppercase tracking-widest text-amber-700 font-semibold">timmystudio.web.id</span>
           </div>
         </a>
 
@@ -339,7 +339,7 @@
               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">Live</span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5">
-              Tautan unik: <span class="font-mono font-semibold text-slate-800" id="display-invitation-url">https://invitra.web.id/u?slug=...</span>
+              Tautan unik: <span class="font-mono font-semibold text-slate-800" id="display-invitation-url">https://timmystudio.web.id/u?slug=...</span>
             </p>
           </div>
         </div>
@@ -447,7 +447,7 @@
 
     <!-- Footer Ringkas Dashboard -->
     <footer class="py-6 px-8 border-t border-stone-200/70 text-center text-xs text-slate-400 bg-white/40">
-      © 2026 Invitra (invitra.web.id). All rights reserved.
+      © 2026 Timmy Studio (timmystudio.web.id). All rights reserved.
     </footer>
 
   </div>
@@ -533,7 +533,7 @@
 
         // Setup Link Undangan Publik
         const slug = currentWedding?.slug || currentUser.slug || 'wedding-demo';
-        const origin = typeof window.getAppOrigin === 'function' ? window.getAppOrigin() : 'https://invitra.web.id';
+        const origin = typeof window.getAppOrigin === 'function' ? window.getAppOrigin() : 'https://timmystudio.web.id';
         const invitationPreviewUrl = `${origin}/u?slug=${slug}&preview=true`;
         const invitationPublicUrl = `${origin}/u?slug=${slug}`;
         

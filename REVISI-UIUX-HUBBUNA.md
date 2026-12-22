@@ -1,4 +1,4 @@
-# Revisi UI/UX Invitra — design system Hubbuna
+# Revisi UI/UX Timmy Studio — design system Hubbuna
 
 Sumber: `www_hubbuna_id-DESIGN.md`. Logika, data, Supabase, dan markup tidak diubah.
 Yang diubah hanya lapisan visual.

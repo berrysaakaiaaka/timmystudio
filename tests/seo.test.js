@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const SITE = 'https://invitra.web.id';
+const SITE = 'https://timmystudio.web.id';
 const PUBLIC = { '/': 'index.html', '/jasa-undangan-digital': 'jasa-undangan-digital.html', '/wedding-planner': 'wedding-planner.html', '/fitur-undangan-digital': 'fitur-undangan-digital.html', '/tema-undangan-digital': 'tema-undangan-digital.html' };
 const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const ld = (h) => [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -80,7 +80,7 @@ test('sitemap.xml hanya URL publik yang ada, robots.txt benar', () => {
   assert.deepStrictEqual(locs.sort(), Object.keys(PUBLIC).map((u) => SITE + u).sort());
   assert.ok(!locs.some((l) => /\/(login|register|dashboard|admin|u)(\/|\.|$)/.test(l)), 'sitemap memuat URL non-publik');
   const r = read('robots.txt');
-  assert.match(r, /Sitemap: https:\/\/invitra\.web\.id\/sitemap\.xml/);
+  assert.match(r, /Sitemap: https:\/\/timmystudio\.web\.id\/sitemap\.xml/);
   assert.ok(!/^Disallow:\s*\/(u|api|login|register)?\s*$/m.test(r), 'robots memblokir halaman penting');
   assert.ok(fs.existsSync(path.join(ROOT, 'assets/img/og-image.png')));
 });

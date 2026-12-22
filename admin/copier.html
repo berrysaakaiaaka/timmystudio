@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Asset Copier - Invitra Admin</title>
+<title>Asset Copier - Timmy Studio Admin</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/js/config.js"></script>
@@ -34,7 +34,8 @@
 const me = requireAuth('admin');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const KEY = 'invitra_copy_history';
+const KEY = 'timmystudio_copy_history';
+try { const o = localStorage.getItem('invitra_copy_history'); if (o && !localStorage.getItem(KEY)) localStorage.setItem(KEY, o); } catch (e) {}
 let items = [], picked = new Set(), page = 0, connected = '', running = false, stop = false;
 let hist = []; try { hist = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
 const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';

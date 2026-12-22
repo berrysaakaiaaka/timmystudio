@@ -1,6 +1,6 @@
 /**
  * image-cropper.js - Interactive HTML5 Canvas Image Cropper, Pan, Zoom, Rotate & Flip Editor
- * Platform Nikah - All-in-One Wedding Planner & Digital Invitation Platform (Invitra)
+ * Platform Nikah - All-in-One Wedding Planner & Digital Invitation Platform (Timmy Studio)
  */
 
 (function () {

@@ -17,9 +17,9 @@ test('safeEqual constant-time & benar', () => {
 });
 
 test('sameOrigin menolak origin asing', () => {
-  const ok = { headers: { origin: 'https://invitra.web.id', host: 'invitra.web.id' } };
-  const bad = { headers: { origin: 'https://evil.example', host: 'invitra.web.id' } };
-  const cross = { headers: { 'sec-fetch-site': 'cross-site', host: 'invitra.web.id' } };
+  const ok = { headers: { origin: 'https://timmystudio.web.id', host: 'timmystudio.web.id' } };
+  const bad = { headers: { origin: 'https://evil.example', host: 'timmystudio.web.id' } };
+  const cross = { headers: { 'sec-fetch-site': 'cross-site', host: 'timmystudio.web.id' } };
   assert.equal(S.sameOrigin(ok), true);
   assert.equal(S.sameOrigin(bad), false);
   assert.equal(S.sameOrigin(cross), false);

@@ -1,6 +1,6 @@
 /**
  * invitation-core.js - Engine Interaksi & Penampil Undangan Publik Terpadu (Tahap A)
- * Invitra - All-in-One Wedding Planner & Digital Invitation Platform (invitra.web.id)
+ * Timmy Studio - All-in-One Wedding Planner & Digital Invitation Platform (timmystudio.web.id)
  */
 
 /** Hanya izinkan URL media yang aman (http/https, path relatif satu-origin, atau data:image).
@@ -2231,7 +2231,7 @@ class InvitationEngine {
     const cDate = this.wedding.akad_date || this.wedding.resepsi_date || this.weddingUser?.wedding_date;
     const formattedDate = cDate ? formatDateIndo(cDate) : 'Menuju Hari Bahagia';
 
-    document.title = `Undangan Pernikahan ${couple} — Invitra | Wedding Planner & Undangan Digital`;
+    document.title = `Undangan Pernikahan ${couple} — Timmy Studio | Wedding Planner & Undangan Digital`;
 
     // Sync teks ke Classic, Collage Scroll, & Envelope
     ['cover-couple-name', 'cover-collage-couple-name', 'cover-envelope-couple-name'].forEach(id => {
@@ -3284,7 +3284,7 @@ class InvitationEngine {
     this.renderNoticeScreen(
       'alert-circle',
       'Undangan Tidak Ditemukan',
-      msg || 'Alamat tautan undangan yang Anda buka tidak terdaftar di sistem Invitra (invitra.web.id).',
+      msg || 'Alamat tautan undangan yang Anda buka tidak terdaftar di sistem Timmy Studio (timmystudio.web.id).',
       'Kembali ke Beranda',
       '/'
     );

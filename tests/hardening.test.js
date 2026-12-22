@@ -30,7 +30,7 @@ S.sb = async (method, p, body) => {
 };
 async function post(body, ip = '8.8.8.' + Math.floor(Math.random() * 250)) {
   calls = [];
-  const req = { method: 'POST', headers: { host: 'invitra.web.id', origin: 'https://invitra.web.id', 'x-forwarded-for': ip }, body };
+  const req = { method: 'POST', headers: { host: 'timmystudio.web.id', origin: 'https://timmystudio.web.id', 'x-forwarded-for': ip }, body };
   const out = { status: 0, json: null, headers: {} };
   const res = { setHeader(k, v) { out.headers[k] = v; }, status(c) { out.status = c; return this; }, json(j) { out.json = j; return this; } };
   await auth(req, res);
@@ -94,7 +94,7 @@ test('data.js RSVP: nama & ucapan anon dinetralkan (<,>)', async () => {
     if (p.startsWith('weddings?id=eq.')) return { ok: true, status: 200, data: [{ id: 'w1', user_id: 'u1', is_published: true }] };
     seen.push({ m, p, b }); return { ok: true, status: 201, data: [] };
   };
-  const req = { method: 'POST', headers: { host: 'invitra.web.id', origin: 'https://invitra.web.id', 'x-forwarded-for': '4.4.4.4' },
+  const req = { method: 'POST', headers: { host: 'timmystudio.web.id', origin: 'https://timmystudio.web.id', 'x-forwarded-for': '4.4.4.4' },
     body: { table: 'guests', op: 'insert', payload: { wedding_id: 'aaaaaaaa-1111-2222-3333-444444444444', name: "');alert(1);//<svg onload=1>", wish_message: 'Selamat <3 <script>x</script>', rsvp_status: 'hadir' } } };
   const out = { status: 0 };
   await data(req, { setHeader() {}, status(c) { out.status = c; return this; }, json() { return this; } });

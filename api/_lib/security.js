@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Helper keamanan bersama untuk fungsi serverless Invitra.
+ * Helper keamanan bersama untuk fungsi serverless Timmy Studio.
  * Tanpa dependensi selain bawaan Node (bcryptjs hanya dipakai di api/auth.js).
  */
 const crypto = require('crypto');

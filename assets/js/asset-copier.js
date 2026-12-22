@@ -6,7 +6,7 @@
   'use strict';
 
   const API = '/api/asset-copier';
-  const SESSION_KEY = 'invitra_asset_copier_session';
+  const SESSION_KEY = 'timmystudio_asset_copier_session';
   const ADD_CHUNK = 500;
 
   // ---------------------------------------------------------------- guard admin (sistem login yang sudah ada)

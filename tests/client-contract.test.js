@@ -21,7 +21,7 @@ S.sb = async (method, path, body, prefer) => {
 };
 
 function load() {
-  const win = { location: { hostname: 'invitra.web.id', pathname: '/dashboard/index.html', search: '', href: '' } };
+  const win = { location: { hostname: 'timmystudio.web.id', pathname: '/dashboard/index.html', search: '', href: '' } };
   win.window = win;
   win.supabase = undefined;
   const ctx = {
@@ -30,7 +30,7 @@ function load() {
     navigator: {}, console, setTimeout, clearInterval, setInterval, Date, JSON, URLSearchParams, encodeURIComponent, decodeURIComponent, Promise, Object, Array, String, Number, Math, isNaN, requestAnimationFrame() {},
     fetch: async (url, opts) => {
       let out = { status: 0, json: null };
-      const req = { method: opts.method, headers: { host: 'invitra.web.id', origin: 'https://invitra.web.id', 'x-forwarded-for': '1.1.1.' + Math.floor(Math.random() * 250) }, body: JSON.parse(opts.body) };
+      const req = { method: opts.method, headers: { host: 'timmystudio.web.id', origin: 'https://timmystudio.web.id', 'x-forwarded-for': '1.1.1.' + Math.floor(Math.random() * 250) }, body: JSON.parse(opts.body) };
       const res = { setHeader() {}, status(c) { out.status = c; return this; }, json(j) { out.json = j; return this; } };
       await handler(req, res);
       return { ok: out.status < 400, status: out.status, json: async () => out.json };

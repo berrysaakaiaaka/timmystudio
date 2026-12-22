@@ -1,5 +1,5 @@
 -- ============================================================================
--- Invitra — Security Phase 1 (idempotent, tidak menghapus/mereset data)
+-- Timmy Studio — Security Phase 1 (idempotent, tidak menghapus/mereset data)
 -- JALANKAN DI STAGING DULU. Jalankan SETELAH kode baru ter-deploy (api/auth.js,
 -- api/admin-tokens.js, api/orders.js) dan env var Vercel terisi, karena skrip ini
 -- mencabut akses anon langsung ke tabel-tabel tersebut.

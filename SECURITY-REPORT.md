@@ -1,4 +1,4 @@
-# Laporan Keamanan Invitra — Fase 1 + Fase 2 (tabel)
+# Laporan Keamanan Timmy Studio — Fase 1 + Fase 2 (tabel)
 
 Status keseluruhan: **Fase 1, Fase 2 (tabel) dan Fase 2b/3 (Storage, pembatas laju, perbaikan XSS handler) selesai di kode. Masih terbuka: audit XSS `innerHTML` penuh (terutama admin/templates.html dan admin/media.html) dan CSP tanpa `unsafe-inline`.** Celah #9 di bawah menjadi FIXED hanya setelah `supabase/security-phase2.sql` dijalankan.
 Tidak ada klaim keamanan 100%. Pengujian dilakukan statis dan unit-level; **belum ada uji end-to-end di staging.**

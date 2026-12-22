@@ -1,5 +1,5 @@
 -- ============================================================================
--- Invitra — Security Phase 2: kunci semua tabel dari anon key (RLS aktif, tanpa policy)
+-- Timmy Studio — Security Phase 2: kunci semua tabel dari anon key (RLS aktif, tanpa policy)
 -- Akses data kini HANYA lewat server (/api/data, /api/auth, /api/orders, /api/admin-tokens)
 -- dengan service_role yang melewati RLS. Idempotent; tidak menghapus data.
 --

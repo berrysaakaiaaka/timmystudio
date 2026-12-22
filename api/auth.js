@@ -1,6 +1,6 @@
 'use strict';
 /**
- * api/auth.js — autentikasi sisi-server Invitra.
+ * api/auth.js — autentikasi sisi-server Timmy Studio.
  * POST /api/auth  { action: 'login' | 'register' | 'logout' | 'change_password' | 'admin_set_password' }
  * GET  /api/auth  -> sesi saat ini (me)
  *
@@ -24,7 +24,7 @@ function passwordProblem(p) {
 
 async function verifyPassword(user, plain) {
   if (!user) { // samakan waktu respons agar email terdaftar tidak bisa ditebak
-    dummy = dummy || bcrypt.hashSync('invitra-dummy-' + Date.now(), COST);
+    dummy = dummy || bcrypt.hashSync('timmystudio-dummy-' + Date.now(), COST);
     await bcrypt.compare(String(plain), dummy);
     return { ok: false };
   }
