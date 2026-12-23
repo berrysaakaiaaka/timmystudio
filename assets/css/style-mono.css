@@ -1,0 +1,204 @@
+/*
+ * style.css — dasar visual dashboard & admin Timmy Studio
+ * Mengikuti design system Hubbuna (www_hubbuna_id-DESIGN.md):
+ *   Urbanist (judul) + Plus Jakarta Sans (isi) · charcoal #1A1A1A · emas #A9A9A9 / #6F6F6F
+ *   tombol pil, kartu 24px, kedalaman lewat blok warna (tanpa bayangan)
+ */
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-serif: Urbanist, 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --hb-primary: #1A1A1A;
+  --hb-body: #414141;
+  --hb-link: #6F6F6F;
+  --hb-gold: #A9A9A9;
+  --hb-muted: #D9D9D9;
+  --hb-canvas: #FFFFFF;
+  --hb-neutral: #F5F5F5;
+  --hb-surface: #EBEBEB;
+  --hb-border: #E3E3E3;
+  --hb-radius-card: 24px;
+  --hb-radius-field: 16px;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--hb-body);
+  background-color: var(--hb-neutral);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-serif { font-family: var(--font-serif); }
+.font-sans { font-family: var(--font-sans); }
+
+/* Aksen emas: satu warna solid, tanpa gradasi */
+.gold-gradient-text { color: var(--hb-link); }
+.gold-gradient-bg { background: var(--hb-gold); }
+.gold-border { border-color: var(--hb-gold); }
+.rose-gradient-bg { background: var(--hb-primary); }
+
+/* Kartu kaca -> blok warna */
+.glass-card { background: #FFFFFF; border: 1px solid var(--hb-border); }
+.glass-card-dark { background: var(--hb-primary); border: 1px solid rgba(255, 255, 255, 0.08); }
+
+/* Custom Smooth Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F5F5;
+}
+::-webkit-scrollbar-thumb {
+  background: #D3D3D3;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A3A3A3;
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.02); }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s infinite ease-in-out;
+}
+
+/* Toast Container */
+#toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 24rem;
+  width: calc(100% - 3rem);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  padding: 1rem 1.25rem;
+  border-radius: 16px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(1rem);
+  opacity: 0;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.toast.hide {
+  transform: translateY(1rem);
+  opacity: 0;
+}
+
+/* ============================================================
+   Identitas platform (dashboard & admin) — body.platform
+   Sengaja dibatasi agar halaman undangan tamu (u.html) tidak berubah.
+   Selektor diawali body.platform agar menang atas utilitas Tailwind CDN
+   (yang disisipkan setelah file ini).
+   ============================================================ */
+body.platform {
+  font-family: var(--font-sans);
+  background-color: var(--hb-neutral);
+  color: var(--hb-body);
+  line-height: 1.63;
+}
+body.platform ::selection { background: var(--hb-muted); color: var(--hb-primary); }
+
+/* Tipografi: Urbanist untuk judul, Plus Jakarta Sans untuk isi */
+body.platform h1, body.platform h2, body.platform h3, body.platform h4,
+body.platform .font-serif {
+  font-family: var(--font-serif);
+  color: var(--hb-primary);
+  letter-spacing: 0;
+}
+body.platform h1, body.platform h2 { line-height: 1.25; }
+body.platform h3, body.platform h4 { line-height: 1.38; }
+body.platform .font-serif { letter-spacing: 0; }
+/* label huruf kapital: ringan, sesuai token body-sm-uppercase / caption-xs-uppercase */
+body.platform .uppercase { letter-spacing: 0.6px; }
+body.platform .tracking-widest, body.platform .tracking-wider { letter-spacing: 0.6px; }
+
+/* Aksen emas */
+body.platform .gold-gradient-bg { background: var(--hb-gold); color: var(--hb-primary); }
+body.platform .gold-gradient-text { background: none; -webkit-text-fill-color: currentColor; color: var(--hb-link); }
+
+/* Bentuk: kartu 24px, kolom isian 16px, tombol pil */
+body.platform .rounded-3xl, body.platform .rounded-2xl { border-radius: var(--hb-radius-card); }
+body.platform .rounded-xl { border-radius: var(--hb-radius-field); }
+body.platform .rounded-lg { border-radius: 12px; }
+body.platform input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+body.platform select { border-radius: var(--hb-radius-field); }
+body.platform textarea { border-radius: 20px; }
+
+/* Semua tombol & tautan berbentuk tombol: pil penuh. Kartu-tautan (padding p-*) tetap 24px. */
+body.platform button[class*="rounded"][class*="py-"],
+body.platform a[class*="rounded"][class*="py-"],
+body.platform label[class*="rounded"][class*="py-"],
+body.platform button[class*="rounded"][class*=" w-"][class*=" h-"],
+body.platform a[class*="rounded"][class*=" w-"][class*=" h-"],
+body.platform button[class*="rounded"][class*="w-8"],
+body.platform button[class*="rounded"][class*="w-9"],
+body.platform button[class*="rounded"][class*="w-10"],
+body.platform button[class*="rounded"][class*="w-11"],
+body.platform button[class*="rounded"][class*="w-12"] { border-radius: 9999px; }
+
+/* Tombol utama: charcoal -> hover emas-coklat (token button-primary) */
+body.platform button.bg-slate-900:hover,
+body.platform a.bg-slate-900:hover { background-color: var(--hb-link); }
+body.platform button.bg-slate-900:disabled,
+body.platform button.bg-amber-600:disabled,
+body.platform button:disabled { opacity: 0.3; }
+
+/* Fokus: cincin charcoal (themes.light.focusRing) */
+body.platform :focus-visible { outline: 2px solid var(--hb-primary); outline-offset: 2px; }
+body.platform input:focus, body.platform select:focus, body.platform textarea:focus {
+  border-color: var(--hb-primary);
+}
+
+/* Kartu: blok putih bergaris halus di atas kanvas netral — tanpa bayangan */
+body.platform .bg-white { background-color: var(--hb-canvas); }
+body.platform .border-stone-200, body.platform .border-slate-200 { border-color: var(--hb-border); }
+
+/* Layar penutup modal */
+body.platform .backdrop-blur-xs, body.platform .backdrop-blur-sm, body.platform .backdrop-blur-md { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- Kompatibilitas perangkat ---------- */
+/* Browser tanpa satuan dvh (iOS < 15.4, Android lama): kelas Tailwind arbitrer memakai vh */
+@supports not (height: 100dvh) {
+  .h-\[100dvh\] { height: 100vh; }
+  .min-h-\[100dvh\] { min-height: 100vh; }
+  .min-h-\[75dvh\] { min-height: 75vh; }
+  .max-h-\[90dvh\] { max-height: 90vh; }
+  .h-\[calc\(100dvh-56px\)\] { height: calc(100vh - 56px); }
+  .max-h-\[calc\(100dvh-185px\)\] { max-height: calc(100vh - 185px); }
+  @media (min-width: 640px) { .sm\:h-\[calc\(100dvh-64px\)\] { height: calc(100vh - 64px); } }
+}
+/* iOS Safari memperbesar halaman saat kolom isian berfont < 16px */
+@media (max-width: 767.98px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select, textarea { font-size: 16px; }
+}
