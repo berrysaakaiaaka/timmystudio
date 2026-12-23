@@ -282,7 +282,6 @@
         <div class="ia-log" role="log" aria-live="polite"></div>
         <div class="ia-quick"></div>
         <div class="ia-foot">
-          <a class="ia-wa-btn ia-wa" href="#pesan">${WA_ICON}<span>Chat Admin</span></a>
           <form class="ia-form" autocomplete="off">
             <label class="ia-sr" for="ia-input">Tulis pertanyaan Anda</label>
             <textarea id="ia-input" rows="1" maxlength="${MAX_INPUT}" placeholder="Tulis pertanyaan Anda…"></textarea>
