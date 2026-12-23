@@ -16,22 +16,22 @@
       theme: {
         extend: {
           colors: {
-            /* Hubbuna: emas hangat (accent-1 #A9A9A9 -> link #6F6F6F). Anak tangga lain diturunkan dari kedua warna itu. */
+            /* Hubbuna: emas hangat (accent-1 #C3A669 -> link #837149). Anak tangga lain diturunkan dari kedua warna itu. */
             amber: {
-              50: '#F5F5F5', 100: '#EBEBEB', 200: '#D9D9D9', 300: '#C5C5C5', 400: '#A9A9A9',
-              500: '#898989', 600: '#6F6F6F', 700: '#585858', 800: '#434343', 900: '#2E2E2E', 950: '#1A1A1A'
+              50: '#ECEAE6', 100: '#E3E1DD', 200: '#DFD1B3', 300: '#D4BF93', 400: '#C3A669',
+              500: '#A08957', 600: '#837149', 700: '#6A5B3C', 800: '#534830', 900: '#343433', 950: '#222221'
             },
-            /* Netral hangat Hubbuna: canvas, neutral-1, surface-alt, border, body #414141, ink #1A1A1A */
+            /* Netral hangat Hubbuna: canvas, neutral-1, surface-alt, border, body #464544, ink #222221 */
             slate: {
-              50: '#F5F5F5', 100: '#EBEBEB', 200: '#E3E3E3', 300: '#D3D3D3', 400: '#A3A3A3',
-              500: '#727272', 600: '#545454', 700: '#414141', 800: '#262626', 900: '#1A1A1A', 950: '#0A0A0A'
+              50: '#ECEAE6', 100: '#E3E1DD', 200: '#DBD9D6', 300: '#CCCBC7', 400: '#A09F9C',
+              500: '#737270', 600: '#575755', 700: '#464544', 800: '#2D2D2C', 900: '#222221', 950: '#131313'
             },
             stone: {
-              50: '#F5F5F5', 100: '#EBEBEB', 200: '#E3E3E3', 300: '#D3D3D3', 400: '#A3A3A3',
-              500: '#727272', 600: '#545454', 700: '#414141', 800: '#262626', 900: '#1A1A1A', 950: '#0A0A0A'
+              50: '#ECEAE6', 100: '#E3E1DD', 200: '#DBD9D6', 300: '#CCCBC7', 400: '#A09F9C',
+              500: '#737270', 600: '#575755', 700: '#464544', 800: '#2D2D2C', 900: '#222221', 950: '#131313'
             },
             brand: {
-              50: '#F5F5F5', 100: '#EBEBEB', 500: '#A9A9A9', 600: '#6F6F6F', gold: '#A9A9A9'
+              50: '#ECEAE6', 100: '#E3E1DD', 500: '#C3A669', 600: '#837149', gold: '#C3A669'
             }
           },
           fontFamily: {
@@ -62,20 +62,20 @@
       height: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-track {
-      background: #F1F1F1;
+      background: #E8E6E2;
       border-radius: 4px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #D5D5D5;
+      background: #CECDC9;
       border-radius: 4px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #A2A2A2;
+      background: #9F9E9B;
     }
   </style>
   <script src="/assets/js/mono.js"></script>
 </head>
-<body class="platform bg-[#F5F5F5] text-slate-800 antialiased min-h-screen flex overflow-x-hidden">
+<body class="platform bg-[#ECEAE6] text-slate-800 antialiased min-h-screen flex overflow-x-hidden">
 
   <!-- Mobile Sidebar Overlay Backdrop -->
   <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
@@ -943,28 +943,28 @@
 
   <!-- PRINTABLE GUESTBOOK SHEET (VISIBLE ONLY ON PRINT) -->
   <div id="printable-guestbook" class="hidden">
-    <div style="text-align: center; border-bottom: 2px solid #000000; padding-bottom: 12px; margin-bottom: 20px;">
+    <div style="text-align: center; border-bottom: 2px solid #0A0A0A; padding-bottom: 12px; margin-bottom: 20px;">
       <h1 style="font-size: 20px; font-weight: bold; margin: 0; text-transform: uppercase; letter-spacing: 1px;">
         BUKU TAMU & DAFTAR KEHADIRAN RESEPSI
       </h1>
       <h2 style="font-size: 16px; margin: 6px 0 0; font-family: serif; font-style: italic;" id="print-couple-name">
         Pernikahan Mempelai Pria & Wanita
       </h2>
-      <p style="font-size: 11px; margin: 4px 0 0; color: #555555;" id="print-wedding-meta">
+      <p style="font-size: 11px; margin: 4px 0 0; color: #585856;" id="print-wedding-meta">
         Tanggal Acara: - | Lokasi: -
       </p>
     </div>
 
     <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
       <thead>
-        <tr style="background-color: #F4F4F4;">
-          <th style="border: 1px solid #000000; padding: 6px; width: 35px; text-align: center;">No</th>
-          <th style="border: 1px solid #000000; padding: 6px; text-align: left;">Nama Tamu Undangan</th>
-          <th style="border: 1px solid #000000; padding: 6px; width: 110px; text-align: center;">Kategori</th>
-          <th style="border: 1px solid #000000; padding: 6px; width: 50px; text-align: center;">Pax</th>
-          <th style="border: 1px solid #000000; padding: 6px; width: 110px; text-align: center;">No. WhatsApp</th>
-          <th style="border: 1px solid #000000; padding: 6px; width: 90px; text-align: center;">Status RSVP</th>
-          <th style="border: 1px solid #000000; padding: 6px; width: 130px; text-align: center;">Tanda Tangan / Kehadiran</th>
+        <tr style="background-color: #EBE9E5;">
+          <th style="border: 1px solid #0A0A0A; padding: 6px; width: 35px; text-align: center;">No</th>
+          <th style="border: 1px solid #0A0A0A; padding: 6px; text-align: left;">Nama Tamu Undangan</th>
+          <th style="border: 1px solid #0A0A0A; padding: 6px; width: 110px; text-align: center;">Kategori</th>
+          <th style="border: 1px solid #0A0A0A; padding: 6px; width: 50px; text-align: center;">Pax</th>
+          <th style="border: 1px solid #0A0A0A; padding: 6px; width: 110px; text-align: center;">No. WhatsApp</th>
+          <th style="border: 1px solid #0A0A0A; padding: 6px; width: 90px; text-align: center;">Status RSVP</th>
+          <th style="border: 1px solid #0A0A0A; padding: 6px; width: 130px; text-align: center;">Tanda Tangan / Kehadiran</th>
         </tr>
       </thead>
       <tbody id="printable-guestbook-tbody">
@@ -972,7 +972,7 @@
       </tbody>
     </table>
 
-    <div style="margin-top: 20px; display: flex; justify-content: space-between; font-size: 10px; color: #666666;">
+    <div style="margin-top: 20px; display: flex; justify-content: space-between; font-size: 10px; color: #686766;">
       <span>Dicetak melalui platform persiapan pernikahan Timmy Studio</span>
       <span id="print-timestamp">Waktu cetak: -</span>
     </div>
@@ -2409,9 +2409,9 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
 
       const rowsHtml = listToPrint.map((g, idx) => `
         <tr style="height: 50px;">
-          <td style="border: 1px solid #444444; padding: 10px 8px; text-align: center; font-size: 13px; font-weight: bold;">${idx + 1}</td>
-          <td style="border: 1px solid #444444; padding: 10px 14px; font-weight: 600; font-size: 14px; color: #111111;">${escapeHtml(g.name)}</td>
-          <td style="border: 1px solid #444444; width: 220px;"></td>
+          <td style="border: 1px solid #494847; padding: 10px 8px; text-align: center; font-size: 13px; font-weight: bold;">${idx + 1}</td>
+          <td style="border: 1px solid #494847; padding: 10px 14px; font-weight: 600; font-size: 14px; color: #1A1A19;">${escapeHtml(g.name)}</td>
+          <td style="border: 1px solid #494847; width: 220px;"></td>
         </tr>
       `).join('');
 
@@ -2422,13 +2422,13 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
   <title>Buku Tamu Resepsi - ${escapeHtml(couple)}</title>
   <style>
     @page { size: A4 portrait; margin: 15mm; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111111; margin: 0; padding: 10px; }
-    .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333333; padding-bottom: 12px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #1A1A19; margin: 0; padding: 10px; }
+    .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #393938; padding-bottom: 12px; }
     .title { font-size: 20px; font-weight: 800; margin: 0 0 6px 0; text-transform: uppercase; letter-spacing: 1px; }
-    .couple { font-size: 17px; font-weight: bold; color: #6F6F6F; margin: 0 0 6px 0; }
-    .meta { font-size: 12px; color: #444444; }
+    .couple { font-size: 17px; font-weight: bold; color: #837149; margin: 0 0 6px 0; }
+    .meta { font-size: 12px; color: #494847; }
     table { width: 100%; border-collapse: collapse; margin-top: 14px; }
-    th { background: #F4F4F4; border: 1px solid #333333; padding: 12px 10px; font-size: 12px; font-weight: bold; text-transform: uppercase; color: #111111; letter-spacing: 0.5px; }
+    th { background: #EBE9E5; border: 1px solid #393938; padding: 12px 10px; font-size: 12px; font-weight: bold; text-transform: uppercase; color: #1A1A19; letter-spacing: 0.5px; }
     tr { page-break-inside: avoid; }
     @media print {
       body { padding: 0; }
@@ -2453,7 +2453,7 @@ Wassalamu'alaikum Warahmatullahi Wabarakatuh.`
       ${rowsHtml}
     </tbody>
   </table>
-  <div style="margin-top: 24px; padding-top: 10px; border-top: 1px dashed #888888; display: flex; justify-content: space-between; font-size: 10px; color: #666666;">
+  <div style="margin-top: 24px; padding-top: 10px; border-top: 1px dashed #878684; display: flex; justify-content: space-between; font-size: 10px; color: #686766;">
     <span>Dicetak melalui platform persiapan pernikahan Timmy Studio</span>
     <span>Waktu Cetak: ${new Date().toLocaleString('id-ID')}</span>
   </div>
