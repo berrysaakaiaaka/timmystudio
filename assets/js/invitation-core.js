@@ -900,7 +900,6 @@ class InvitationEngine {
     this.countdownInterval = null;
     this.particleEngine = null;
     this.scrollObserver = null;
-    this.scrollSpyObserver = null;
   }
 
   /**
@@ -944,7 +943,6 @@ class InvitationEngine {
 
       this.applyCardAnimations();
       this.initScrollAnimations();
-      this.initScrollSpy();
       this.initLoveStoryScrollProgress();
       this.initAutoplayMusicOnCover();
 
@@ -1590,37 +1588,6 @@ class InvitationEngine {
     animatedElements.forEach(el => this.scrollObserver.observe(el));
   }
 
-  /**
-   * Floating Bottom Navigation Dock & ScrollSpy
-   */
-  initScrollSpy() {
-    const sectionIds = ['section-couple', 'section-events', 'section-gallery', 'section-envelopes', 'section-rsvp'];
-    const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
-
-    if (this.scrollSpyObserver) {
-      this.scrollSpyObserver.disconnect();
-    }
-
-    this.scrollSpyObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const activeId = entry.target.id;
-          document.querySelectorAll('#bottom-dock .dock-btn').forEach(btn => {
-            if (btn.getAttribute('data-nav') === activeId) {
-              btn.classList.add('active');
-            } else {
-              btn.classList.remove('active');
-            }
-          });
-        }
-      });
-    }, {
-      threshold: 0.35
-    });
-
-    sections.forEach(sec => this.scrollSpyObserver.observe(sec));
-  }
-
   scrollToSection(sectionId) {
     const el = document.getElementById(sectionId);
     if (!el) return;
@@ -1673,7 +1640,6 @@ class InvitationEngine {
     const cover = document.getElementById('cover-screen') || document.getElementById('invitation-cover');
     const curtainLeft = document.getElementById('cover-curtain-left');
     const curtainRight = document.getElementById('cover-curtain-right');
-    const dock = document.getElementById('bottom-dock');
 
     // Kunci kembali scroll saat cover ditutup
     document.documentElement.style.overflowX = '';
@@ -1720,10 +1686,6 @@ class InvitationEngine {
       curtainRight.style.opacity = '0.95';
     }
 
-    if (dock) {
-      dock.classList.add('opacity-0', 'translate-y-10', 'pointer-events-none');
-      dock.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
-    }
 
     // Reset scroll reveal animation state
     document.querySelectorAll('[data-animate]').forEach(el => {
@@ -2311,7 +2273,6 @@ class InvitationEngine {
     const cover = document.getElementById('cover-screen') || document.getElementById('invitation-cover');
     const curtainLeft = document.getElementById('cover-curtain-left');
     const curtainRight = document.getElementById('cover-curtain-right');
-    const dock = document.getElementById('bottom-dock');
 
     const custom = this.wedding?.custom_theme_json || {};
     const tplConfig = this.template?.config_json || {};
@@ -2382,12 +2343,6 @@ class InvitationEngine {
       }, 1300);
     }
     this.updateCoverParticleVisibility();
-
-    // Tampilkan Floating Bottom Dock Navigasi
-    if (dock) {
-      dock.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
-      dock.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
-    }
 
     // Aktifkan scroll observer dan hitung progress bar awal
     this.initScrollAnimations();
