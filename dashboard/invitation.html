@@ -4179,7 +4179,7 @@
             type="text" 
             value="${escapeHtml(env.bank || '')}" 
             oninput="updateEnvelope(${idx}, 'bank', this.value)" 
-            placeholder="BCA / Mandiri / GoPay" 
+            placeholder="BCA / Mandiri / GoPay" list="bank-providers" 
             class="w-full sm:w-28 px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs font-bold bg-white focus:outline-none"
           >
           <input 
@@ -4677,5 +4677,6 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+<datalist id="bank-providers"><option value="Mandiri"><option value="BCA"><option value="BRI"><option value="BNI"><option value="BSI"><option value="CIMB Niaga"><option value="Bank Jago"><option value="DANA"><option value="OVO"><option value="GoPay"><option value="ShopeePay"><option value="LinkAja"></datalist>
 </body>
 </html>

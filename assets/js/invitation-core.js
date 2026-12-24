@@ -2974,26 +2974,8 @@ class InvitationEngine {
     section.classList.remove('hidden');
 
     if (hasEnvelopes) {
-      container.innerHTML = envelopes.map(env => `
-        <div class="wedding-card theme-card backdrop-blur-md p-4 rounded-[10px] border border-stone-200/80 shadow-2xs flex items-center justify-between gap-3 relative overflow-hidden text-left" style="background-color: var(--bg-card); color: var(--text-main);" data-animate="fade-up">
-          <div class="flex-1 min-w-0 text-left space-y-1 relative z-10">
-            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded text-white text-left" style="background-color: var(--accent-color, #b48342);">
-              ${escapeHtml(env.bank || 'Bank')}
-            </span>
-            <div class="font-mono font-bold text-sm sm:text-base text-[var(--text-main)] text-left select-all tracking-wider">${escapeHtml(env.number || '')}</div>
-            <div class="text-[11px] text-[var(--text-secondary)] text-left truncate">a.n ${escapeHtml(env.holder || '')}</div>
-          </div>
-          <button 
-            type="button" 
-            data-num="${escapeHtml(env.number || '')}" onclick="window.invitationEngine.copyAccountNumber(this.dataset.num, this)" 
-            class="px-3.5 py-2 rounded-xl border border-[var(--accent-color,#b48342)]/40 hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 relative z-10 shadow-xs"
-            style="background-color: var(--bg-main); color: var(--text-main);"
-          >
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span>Salin</span>
-          </button>
-        </div>
-      `).join('');
+      container.innerHTML = envelopes.map((env, i) => window.BankCards.render(env, i)).join('');
+      if (window.lucide) window.lucide.createIcons();
     } else {
       container.innerHTML = '';
     }

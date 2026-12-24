@@ -4155,7 +4155,7 @@
       }
       container.innerHTML = list.map((env, idx) => `
         <div class="flex flex-col sm:flex-row items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200">
-          <input type="text" value="${escapeHtml(env.bank || '')}" oninput="updatePlaceholderEnvelope(${idx}, 'bank', this.value)" placeholder="BCA" class="w-full sm:w-20 px-2 py-1 rounded border border-slate-300 text-xs font-bold bg-white">
+          <input type="text" value="${escapeHtml(env.bank || '')}" oninput="updatePlaceholderEnvelope(${idx}, 'bank', this.value)" placeholder="BCA" list="bank-providers" class="w-full sm:w-20 px-2 py-1 rounded border border-slate-300 text-xs font-bold bg-white">
           <input type="text" value="${escapeHtml(env.number || '')}" oninput="updatePlaceholderEnvelope(${idx}, 'number', this.value)" placeholder="No. Rekening" class="w-full sm:flex-1 px-2 py-1 rounded border border-slate-300 text-xs font-mono bg-white">
           <input type="text" value="${escapeHtml(env.holder || '')}" oninput="updatePlaceholderEnvelope(${idx}, 'holder', this.value)" placeholder="Atas Nama" class="w-full sm:flex-1 px-2 py-1 rounded border border-slate-300 text-xs bg-white">
           <button type="button" onclick="removePlaceholderEnvelope(${idx})" class="text-rose-600 p-1 rounded cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -4516,5 +4516,6 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+<datalist id="bank-providers"><option value="Mandiri"><option value="BCA"><option value="BRI"><option value="BNI"><option value="BSI"><option value="CIMB Niaga"><option value="Bank Jago"><option value="DANA"><option value="OVO"><option value="GoPay"><option value="ShopeePay"><option value="LinkAja"></datalist>
 </body>
 </html>
