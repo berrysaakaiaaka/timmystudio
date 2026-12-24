@@ -15,7 +15,7 @@
 .bc-card .bc-copy{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border-radius:999px;background:#fff;color:#1d1d1f;font:700 11px system-ui,sans-serif;cursor:pointer}
 .bc-card .bc-copy svg{width:13px;height:13px}
 .bc-card .bc-copy:focus-visible{outline:3px solid var(--bc-accent);outline-offset:2px}
-.bc-mandiri .bc-info{background:linear-gradient(transparent,rgba(20,9,2,.92) 30%)}
+.bc-mandiri .bc-info{background:linear-gradient(transparent,rgba(20,9,2,.55) 40%)}
 .bc-mandiri .bc-chip{top:8cqw}
 .bc-mandiri .bc-brand strong{font-family:Arial,sans-serif;letter-spacing:-.03em}
 .bc-bca .bc-brand strong{font-style:italic}
@@ -24,11 +24,10 @@
 
 /* Finishing realistis: butiran material, pantulan cahaya, tepi, emboss */
 .bc-card{isolation:isolate;box-shadow:0 1px 1px rgba(0,0,0,.35),0 14px 28px -14px rgba(0,0,0,.6)}
-.bc-card::before,.bc-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2}
-.bc-card::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:soft-light;opacity:.45}
+.bc-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2}
 .bc-card::after{background:linear-gradient(118deg,rgba(255,255,255,.18),transparent 32%,transparent 62%,rgba(255,255,255,.07) 76%,rgba(0,0,0,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
 .bc-brand,.bc-info,.bc-chip{z-index:3}
-.bc-num,.bc-holder{text-shadow:0 1px 0 rgba(0,0,0,.35),0 -1px 0 rgba(255,255,255,.12)}
+.bc-num,.bc-holder{text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .bc-jago .bc-num,.bc-jago .bc-holder,.bc-linkaja .bc-num,.bc-linkaja .bc-holder{text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .bc-card .bc-copy{background:linear-gradient(#fff,#e4e4e7);border:0;box-shadow:0 2px 4px rgba(0,0,0,.3)}
 .bc-chip{background:linear-gradient(90deg,transparent 32%,#76551c 32% 34%,transparent 34% 66%,#76551c 66% 68%,transparent 68%),linear-gradient(transparent 32%,#76551c 32% 35%,transparent 35% 65%,#76551c 65% 68%,transparent 68%),linear-gradient(135deg,#fbe9ae,#c79a41 45%,#f1d488 65%,#9c7226);box-shadow:inset 0 0 0 1px rgba(80,55,10,.55),0 1px 2px rgba(0,0,0,.4)}
@@ -45,17 +44,3 @@
 .bc-maybank .bc-brand,.bc-maybank .bc-brand small{color:#1d1d1f;text-shadow:none}
 .bc-linkaja .bc-num{font-size:5.2cqw;column-gap:2cqw}
 
-/* Kartu bergambar */
-.bc-card.bc-img{aspect-ratio:162/107;font-family:Arial,Helvetica,sans-serif;color:#fff}
-.bc-card.bc-img::before,.bc-card.bc-img::after{display:none}
-.bc-img .bc-num{position:absolute;z-index:3;left:8.5cqw;right:5cqw;top:36cqw;font:500 7cqw Arial,Helvetica,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.45)}
-.bc-img .bc-holder{position:absolute;z-index:3;left:8.5cqw;right:32cqw;top:53.5cqw;font-size:3.8cqw;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.bc-card.bc-img .bc-copy{position:absolute;z-index:3;right:6cqw;top:25cqw;min-height:28px}
-.bc-img.bc-sinarmas .bc-num,.bc-img.bc-sinarmas .bc-holder,.bc-img.bc-panin .bc-num,.bc-img.bc-panin .bc-holder{text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.6)}
-/* Kartu bergambar resolusi baru: nomor & nama di atas teks bawaan kartu */
-.bc-card.bc-img{aspect-ratio:341/215;border-radius:3.8%/6%}
-.bc-img .bc-num{left:9cqw;top:34cqw;font-size:6.4cqw}
-.bc-img .bc-holder{left:9cqw;right:22cqw;top:43.5cqw;font-size:3.5cqw}
-.bc-card.bc-img .bc-copy{top:23cqw;right:6cqw}
-.bc-img.bc-blu .bc-num,.bc-img.bc-blu .bc-holder,.bc-img.bc-jago .bc-num,.bc-img.bc-jago .bc-holder{color:#14323a;text-shadow:none}
-.bc-img.bc-cimb .bc-num,.bc-img.bc-cimb .bc-holder,.bc-img.bc-linkaja .bc-num,.bc-img.bc-kb .bc-num{text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.7)}

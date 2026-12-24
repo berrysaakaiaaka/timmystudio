@@ -8,20 +8,14 @@
   const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
   const tile = (id, w, h, body) => `<defs><pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${body}</pattern></defs><rect width="340" height="214" fill="url(#${id})"/>`;
 
-  // Wayang stilasi: mahkota, kepala berhidung panjang, badan, lengan, kain
-  const wayang = (x, y, s, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${
-    F('M-2-38 5-52 9-38Z M0-38Q14-36 9-27L19-23 8-21 6-16 12-10 9 10 17 40 8 40 2 18-6 40-14 40-7 9-9-10-1-16-4-24Z', '#d8ad55')}${
-    L('M7-7 22 2 30-12 M-6-7-16 8-8 20', '#d8ad55', 2.2)}${C(3, -28, 1.6, '#2a1608')}</g>`;
-
   const waves = (c, y, o) => rep(22, i => L(`M0 ${y + i * 4}C90 ${y - 60 + i * 7} 210 ${y + 80 - i * 2} 340 ${y - 70 + i * 6}`, c, .5, o));
 
   const P = {
     mandiri: { name: 'mandiri', sub: 'Bank Mandiri', bg: 'linear-gradient(135deg,#2b1709,#5a3614 55%,#241206)', fg: '#f6dfa4', font: 'Georgia,serif', layout: 'tr', chip: 1,
-      art: id => tile(id, 22, 22, [[11, 5], [17, 11], [11, 17], [5, 11]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="${x === 11 ? 3 : 5}" ry="${x === 11 ? 5 : 3}" fill="none" stroke="#c99a45" opacity=".5"/>`).join('') + C(11, 11, 1.3, '#e8c271')) +
-        F('M14 48H326V166H14Z', '#1d0e05', .82) + L('M14 48H326V166H14Z M19 53H321V161H19Z', '#d8ad55', 1.2) +
-        F('M170 56C186 82 214 100 204 130Q198 146 181 148L178 160H162L159 148Q142 146 136 130C126 100 154 82 170 56Z', '#8a5f22') +
-        L('M170 70V146 M170 135Q150 122 148 106 M170 135Q190 122 192 106 M170 114Q158 104 158 92 M170 114Q182 104 182 92', '#f0d28a', 1.1) +
-        wayang(58, 112, .95) + wayang(108, 118, .82) + wayang(282, 112, .95, 1) + wayang(232, 118, .82, 1) },
+      // Batik: kawung sebagai dasar, pita parang di sisi bawah
+      art: id => tile(id, 34, 34, [[17, 7, 6, 10], [27, 17, 10, 6], [17, 27, 6, 10], [7, 17, 10, 6]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#d8ad55" stroke-width="1.2" opacity=".55"/>`).join('') + C(17, 17, 2, '#f0d28a', .8) + C(0, 0, 2.4, '#f0d28a', .6) + C(34, 34, 2.4, '#f0d28a', .6)) +
+        F('M0 176C90 132 210 150 340 78V140C220 200 100 186 0 226Z', '#2b1709', .9) + L('M0 176C90 132 210 150 340 78 M0 226C100 186 220 200 340 140', '#e8c271', 1.5) +
+        rep(17, i => L(`M${i * 22} ${190 - i * 4.6}q16 -14 8 6t10 8`, '#d8ad55', 3, .7)) },
     bca: { name: 'BCA', sub: 'Bank Central Asia', bg: 'linear-gradient(120deg,#00337a,#0060af)', fg: '#fff', font: '"Trebuchet MS",sans-serif', layout: 'tl', chip: 1,
       art: () => waves('#bfe0ff', 100, .22) + F('M190 0H340V214H110Z', '#1b7fd1', .35) + F('M260 0H340V214H180Z', '#64b5ff', .2) + rep(7, i => L(`M${150 + i * 26} 0l-80 214`, '#bfe0ff', .7, .35)) + F('M300 0h40v40Z', '#fff', .25) },
     bri: { name: 'BRI', sub: 'Bank Rakyat Indonesia', bg: 'radial-gradient(circle at 85% 30%,#1565b8,#032a5c 70%)', fg: '#fff', accent: '#e9c46a', font: 'Verdana,sans-serif', layout: 'tl', chip: 1,
@@ -81,13 +75,6 @@
   function render(env, i) {
     const id = idFor(env.bank), p = P[id];
     const name = p.name || env.bank || 'Bank';
-    // Desain dari gambar referensi pemilik proyek; nomor & nama tetap dari data
-    if (id !== 'other') return `<article class="bc-card bc-img bc-${id}" data-animate="fade-up">
-      <img class="bc-art" src="/assets/img/cards/${id}.webp" alt="${esc(name)}">
-      <div class="bc-num">${(String(env.number ?? '').match(/.{1,4}/g) || []).map(g => `<span>${esc(g)}</span>`).join('')}</div>
-      <div class="bc-holder">${esc(env.holder)}</div>
-      <button type="button" class="bc-copy" data-num="${esc(env.number)}" aria-label="Salin nomor ${esc(name)}" onclick="window.invitationEngine.copyAccountNumber(this.dataset.num, this)"><i data-lucide="copy"></i><span>Salin</span></button>
-    </article>`;
     return `<article class="bc-card bc-${id} bc-l-${p.layout}" data-animate="fade-up" style="--bc-bg:${esc(p.bg)};--bc-fg:${p.fg};--bc-accent:${p.accent || p.fg};--bc-font:${esc(p.font)}${p.top ? `;--bc-top:${p.top}` : ''}">
       <svg class="bc-art" viewBox="0 0 340 214" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.art('bcp-' + i)}</svg>
       ${p.image ? `<img class="bc-art" src="${esc(p.image)}" alt="">` : ''}
