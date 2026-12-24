@@ -51,10 +51,11 @@
 .bc-img .bc-num{position:absolute;z-index:3;left:8.5cqw;right:5cqw;top:36cqw;font:500 7cqw Arial,Helvetica,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .bc-img .bc-holder{position:absolute;z-index:3;left:8.5cqw;right:32cqw;top:53.5cqw;font-size:3.8cqw;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .bc-card.bc-img .bc-copy{position:absolute;z-index:3;right:6cqw;top:25cqw;min-height:28px}
-.bc-img.bc-sinarmas .bc-num,.bc-img.bc-sinarmas .bc-holder{color:#222;text-shadow:0 0 3px #fff,0 0 6px #fff}
+.bc-img.bc-sinarmas .bc-num,.bc-img.bc-sinarmas .bc-holder,.bc-img.bc-panin .bc-num,.bc-img.bc-panin .bc-holder{text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.6)}
 /* Kartu bergambar resolusi baru: nomor & nama di atas teks bawaan kartu */
 .bc-card.bc-img{aspect-ratio:341/215;border-radius:3.8%/6%}
 .bc-img .bc-num{left:9cqw;top:34cqw;font-size:6.4cqw}
 .bc-img .bc-holder{left:9cqw;right:22cqw;top:43.5cqw;font-size:3.5cqw}
 .bc-card.bc-img .bc-copy{top:23cqw;right:6cqw}
 .bc-img.bc-blu .bc-num,.bc-img.bc-blu .bc-holder,.bc-img.bc-jago .bc-num,.bc-img.bc-jago .bc-holder{color:#14323a;text-shadow:none}
+.bc-img.bc-cimb .bc-num,.bc-img.bc-cimb .bc-holder,.bc-img.bc-linkaja .bc-num,.bc-img.bc-kb .bc-num{text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.7)}
