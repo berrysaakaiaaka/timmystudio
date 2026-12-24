@@ -248,6 +248,8 @@
     setMin(false);
     els.root.classList.toggle('is-max', on);
     els.max.setAttribute('aria-label', on ? 'Kembalikan ukuran chat' : 'Perbesar chat');
+    fitViewport();
+    scrollDown();
   }
 
   /* Keyboard virtual: tinggi dan posisi panel mengikuti area layar yang benar-benar terlihat. */
@@ -256,6 +258,8 @@
     if (!vv) return;
     els.root.style.setProperty('--ia-vh', vv.height + 'px');
     els.root.style.setProperty('--ia-kb', Math.max(0, global.innerHeight - vv.height - vv.offsetTop) + 'px');
+    els.root.style.setProperty('--ia-top', vv.offsetTop + 'px');
+    if (els.root.classList.contains('is-open')) scrollDown(); // pesan terbaru tetap terlihat saat keyboard muncul
   }
 
   function open() {
