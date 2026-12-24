@@ -1118,6 +1118,9 @@
               k.push('Tema undangan di katalog: ' + templates.slice(0, 12).map(t => t.name).join(', ') + '. Setiap tema punya halaman contoh di bagian Tema.');
             }
             k.push('Cara pesan: isi formulir "Pesan paket" (nama dan nomor WhatsApp), lalu WhatsApp admin terbuka dengan pesan terisi. Pembayaran manual dan dikonfirmasi admin lewat WhatsApp. Setelah pembayaran dicek, admin mengirim token aktivasi untuk membuat akun di halaman Aktivasi.');
+            if (adminWa) k.push('Nomor WhatsApp admin: +' + adminWa + '.');
+            k.push('Fitur undangan digital: nama tamu di sampul, RSVP dan ucapan tamu, peta lokasi, hitung mundur, galeri hingga 8 foto prewedding, rekening bank atau e-wallet untuk tanda kasih.');
+            k.push('Penyesuaian desain: pilih tema dari katalog, ubah warnanya setelah akun aktif, dan pilih tata letak sampul (klasik, kolase foto, atau amplop). Untuk desain khusus di luar tema katalog belum ada keterangan, tanyakan ke admin.');
             k.push('FAQ: ' + FAQ.map(f => `${f.q} ${f.a}`).join(' '));
             return k.join('\n');
           },

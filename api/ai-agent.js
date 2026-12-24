@@ -12,7 +12,7 @@ const AI = require('./_lib/ai-provider');
 const { AGENTS } = require('./_lib/agents');
 
 const MAX_TEXT = 300;
-const MAX_KNOWLEDGE = 2000;
+const MAX_KNOWLEDGE = 6000;
 const MAX_HISTORY = 10;           // pesan terakhir yang ikut sebagai konteks
 const MAX_HISTORY_ITEM = 600;
 const RATE_LIMIT = 20;            // permintaan

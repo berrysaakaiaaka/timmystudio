@@ -19,9 +19,22 @@
 
   const GREETING = 'Halo! Saya asisten virtual Timmy Studio. Saya bisa bantu soal paket, harga, tema undangan, cara pesan, dan pembayaran. Ada yang ingin ditanyakan?';
   const QUICK = ['Apa saja isi paketnya?', 'Berapa harga paketnya?', 'Bagaimana cara memesan?', 'Pembayarannya bagaimana?'];
-  const NEED_ADMIN = /(bayar|pembayaran|transfer|rekening|pesan|order|beli|token|konfirmasi|admin|nego|diskon|bantuan|komplain|refund|batal)/i;
+  const NEED_ADMIN = /(nomor|whatsapp|\bwa\b|kontak|hubungi|custom|kustom|bayar|pembayaran|transfer|rekening|pesan|order|beli|token|konfirmasi|admin|nego|diskon|bantuan|komplain|refund|batal)/i;
 
   const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.93L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.08.89.9-3-.2-.31a8.2 8.2 0 1 1 6.88 3.75Zm4.5-6.15c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.17.25-.64.8-.78.96-.14.17-.29.19-.54.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.33.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.1-.23-.17-.48-.29Z"/></svg>';
+
+  const icon = (d, size, cls) => `<svg class="${cls || ''}" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  /* bentuk ikon mengikuti Lucide */
+  const ICON = {
+    bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    minus: '<path d="M5 12h14"/>',
+    grow: '<path d="M15 3h6v6M21 3l-7 7M9 21H3v-6M3 21l7-7"/>',
+    shrink: '<path d="M4 14h6v6M3 21l7-7M20 10h-6V4M14 10l7-7"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    send: '<path d="M7 7h10v10M7 17 17 7"/>',
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'
+  };
 
   let cfg = { getKnowledge: () => '', getWaUrl: () => '' };
   let state = { sid: '', msgs: [] };
@@ -101,15 +114,23 @@
   function addBubble(role, text, opts) {
     const wrap = document.createElement('div');
     wrap.className = 'ia-msg ia-' + role;
+    const av = document.createElement('span');
+    av.className = 'ia-avatar';
+    av.setAttribute('aria-hidden', 'true');
+    if (role === 'bot') av.textContent = 'AI'; else av.innerHTML = icon(ICON.user, 16);
+    const body = document.createElement('div');
+    body.className = 'ia-body';
+    wrap.appendChild(av);
+    wrap.appendChild(body);
     const b = document.createElement('div');
     b.className = 'ia-bubble';
     if (role === 'bot') b.innerHTML = renderText(text); else b.textContent = text;
-    wrap.appendChild(b);
+    body.appendChild(b);
     if (role === 'bot' && opts && opts.cta) {
       const a = document.createElement('a');
       a.className = 'ia-cta ia-wa';
       a.innerHTML = WA_ICON + '<span>Lanjut chat ke admin</span>';
-      wrap.appendChild(a);
+      body.appendChild(a);
     }
     els.log.appendChild(wrap);
     updateWaLinks();
@@ -140,7 +161,7 @@
     const t = document.createElement('div');
     t.className = 'ia-msg ia-bot ia-typing';
     t.setAttribute('aria-label', 'Asisten sedang mengetik');
-    t.innerHTML = '<div class="ia-bubble"><i></i><i></i><i></i></div>';
+    t.innerHTML = '<span class="ia-avatar" aria-hidden="true">AI</span><div class="ia-bubble"><i></i><i></i><i></i></div>';
     els.log.appendChild(t);
     scrollDown();
     return t;
@@ -163,7 +184,7 @@
 
   async function ask(text) {
     let knowledge = '';
-    try { knowledge = String(cfg.getKnowledge() || '').slice(0, 1900); } catch (e) { /* abaikan */ }
+    try { knowledge = String(cfg.getKnowledge() || '').slice(0, 6000); } catch (e) { /* abaikan */ }
 
     const r = await timedFetch(API_PROXY, {
       method: 'POST',
@@ -205,7 +226,7 @@
       reply = soft || 'Maaf, asisten sedang tidak dapat menjawab. Silakan coba lagi sebentar lagi, atau lanjut chat langsung dengan admin lewat WhatsApp.';
     }
     state.msgs.push(failed ? { role: 'bot', text: reply, err: true } : { role: 'bot', text: reply });
-    addBubble('bot', reply, { cta: failed || NEED_ADMIN.test(text) });
+    addBubble('bot', reply, { cta: failed || NEED_ADMIN.test(text) || /whatsapp|admin/i.test(reply) });
     save();
 
     busy = false;
@@ -218,9 +239,30 @@
     els.input.style.height = Math.min(els.input.scrollHeight, 110) + 'px';
   }
 
+  function setMin(on) {
+    els.root.classList.toggle('is-min', on);
+    els.min.setAttribute('aria-label', on ? 'Kembalikan chat' : 'Perkecil chat');
+    if (!on) scrollDown();
+  }
+  function setMax(on) {
+    setMin(false);
+    els.root.classList.toggle('is-max', on);
+    els.max.setAttribute('aria-label', on ? 'Kembalikan ukuran chat' : 'Perbesar chat');
+  }
+
+  /* Keyboard virtual: tinggi dan posisi panel mengikuti area layar yang benar-benar terlihat. */
+  function fitViewport() {
+    const vv = global.visualViewport;
+    if (!vv) return;
+    els.root.style.setProperty('--ia-vh', vv.height + 'px');
+    els.root.style.setProperty('--ia-kb', Math.max(0, global.innerHeight - vv.height - vv.offsetTop) + 'px');
+  }
+
   function open() {
+    setMin(false);
+    fitViewport();
     els.panel.hidden = false;
-    requestAnimationFrame(() => els.root.classList.add('is-open'));
+    requestAnimationFrame(() => { els.root.classList.add('is-open'); scrollDown(); });
     els.fab.setAttribute('aria-expanded', 'true');
     els.nudge.hidden = true;
     try { sessionStorage.setItem(NUDGE_KEY, '1'); } catch (e) { /* abaikan */ }
@@ -239,13 +281,16 @@
     root.className = 'ia-root';
     root.innerHTML = `
       <div class="ia-nudge" hidden>Ada pertanyaan? Tanya asisten Timmy Studio</div>
-      <section class="ia-panel" id="ia-panel" role="dialog" aria-label="Asisten Timmy Studio" hidden>
+      <section class="ia-panel" id="ia-panel" role="dialog" aria-label="Timmy AI" hidden>
         <header class="ia-head">
-          <strong class="ia-title">Asisten Timmy Studio</strong>
-          <button type="button" class="ia-clear">Clear</button>
-          <button type="button" class="ia-close" aria-label="Tutup chat">
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
-          </button>
+          <span class="ia-mark">${icon(ICON.bot, 20)}</span>
+          <span class="ia-id"><strong class="ia-title">Timmy AI</strong><span class="ia-sub">Customer Support</span></span>
+          <span class="ia-tools">
+            <button type="button" class="ia-clear">Clear</button>
+            <button type="button" class="ia-tool ia-min" aria-label="Perkecil chat">${icon(ICON.minus, 18)}</button>
+            <button type="button" class="ia-tool ia-max" aria-label="Perbesar chat">${icon(ICON.grow, 16, 'ia-ico-grow')}${icon(ICON.shrink, 16, 'ia-ico-shrink')}</button>
+            <button type="button" class="ia-tool ia-close" aria-label="Tutup chat">${icon(ICON.x, 18)}</button>
+          </span>
         </header>
         <div class="ia-log" role="log" aria-live="polite"></div>
         <div class="ia-quick"></div>
@@ -254,14 +299,13 @@
             <label class="ia-sr" for="ia-input">Tulis pertanyaan Anda</label>
             <textarea id="ia-input" rows="1" maxlength="${MAX_INPUT}" placeholder="Tulis pertanyaan Anda…"></textarea>
             <button type="submit" class="ia-send" aria-label="Kirim" disabled>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              ${icon(ICON.send, 18)}
             </button>
           </form>
         </div>
       </section>
       <button type="button" class="ia-fab" aria-label="Buka asisten AI Timmy Studio" aria-expanded="false" aria-controls="ia-panel">
-        <svg class="ia-ico-chat" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12c0 4-3.6 7-8 7-1.2 0-2.3-.2-3.3-.6L4 20l1.3-3.6C4.5 15.2 4 13.7 4 12c0-4 3.6-7 8-7s8 3 8 7Z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01" stroke-width="2.2"/></svg>
-        <svg class="ia-ico-x" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        ${icon(ICON.chat, 24)}
       </button>`;
     document.body.appendChild(root);
     els = {
@@ -269,7 +313,8 @@
       nudge: root.querySelector('.ia-nudge'), log: root.querySelector('.ia-log'),
       quick: root.querySelector('.ia-quick'), form: root.querySelector('.ia-form'),
       input: root.querySelector('#ia-input'), send: root.querySelector('.ia-send'),
-      close: root.querySelector('.ia-close'), clear: root.querySelector('.ia-clear')
+      close: root.querySelector('.ia-close'), clear: root.querySelector('.ia-clear'),
+      min: root.querySelector('.ia-min'), max: root.querySelector('.ia-max')
     };
 
     // Riwayat atau sapaan awal
@@ -282,6 +327,13 @@
     els.fab.addEventListener('click', () => (els.root.classList.contains('is-open') ? close() : open()));
     els.close.addEventListener('click', close);
     els.clear.addEventListener('click', clearChat);
+    els.min.addEventListener('click', () => setMin(!els.root.classList.contains('is-min')));
+    els.max.addEventListener('click', () => setMax(!els.root.classList.contains('is-max')));
+    els.root.querySelector('.ia-id').addEventListener('click', () => { if (els.root.classList.contains('is-min')) setMin(false); });
+    if (global.visualViewport) {
+      global.visualViewport.addEventListener('resize', fitViewport);
+      global.visualViewport.addEventListener('scroll', fitViewport);
+    }
     els.quick.addEventListener('click', (e) => { const b = e.target.closest('.ia-chip'); if (b) send(b.textContent); });
     els.form.addEventListener('submit', (e) => { e.preventDefault(); send(els.input.value); });
     els.input.addEventListener('input', () => { autosize(); els.send.disabled = busy || !els.input.value.trim(); });
