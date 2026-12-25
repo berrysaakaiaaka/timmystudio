@@ -330,26 +330,15 @@ function showToast(message, type = 'info', duration = 3500) {
   const container = ensureToastContainer();
   const toast = document.createElement('div');
 
-  const icons = {
-    success: `<svg class="w-5 h-5 text-emerald-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
-    error: `<svg class="w-5 h-5 text-rose-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
-    warning: `<svg class="w-5 h-5 text-amber-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`,
-    info: `<svg class="w-5 h-5 text-sky-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
-  };
-
-  const borderColors = {
-    success: 'border-emerald-200 bg-white/95 text-slate-800',
-    error: 'border-rose-200 bg-white/95 text-slate-800',
-    warning: 'border-amber-200 bg-white/95 text-slate-800',
-    info: 'border-sky-200 bg-white/95 text-slate-800'
-  };
-
-  toast.className = `toast border ${borderColors[type] || borderColors.info}`;
+  // Gaya snackbar gelap ringkas: pesan + tombol tutup, sama untuk semua jenis
+  const safe = String(message == null ? '' : message).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  toast.className = 'toast';
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.style.cssText = 'display:flex;align-items:center;gap:14px;width:fit-content;max-width:min(340px,calc(100vw - 32px));margin-inline:auto;padding:14px 14px 14px 18px;background:#1c1c1c;color:#fff;border:0;border-radius:12px;box-shadow:0 10px 30px -6px rgba(0,0,0,.35);font:400 14px/1.45 system-ui,sans-serif;pointer-events:auto';
   toast.innerHTML = `
-    ${icons[type] || icons.info}
-    <div class="flex-1 text-sm font-medium leading-relaxed">${String(message == null ? '' : message).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div>
-    <button class="ml-2 text-slate-400 hover:text-slate-600 focus:outline-none" onclick="this.parentElement.remove()">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    <span style="min-width:0;overflow-wrap:anywhere">${safe}</span>
+    <button type="button" aria-label="Tutup" style="flex:none;display:flex;padding:4px;background:none;border:0;color:#fff;cursor:pointer" onclick="this.parentElement.remove()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
     </button>
   `;
 

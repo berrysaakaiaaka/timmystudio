@@ -742,7 +742,7 @@
 
     } catch (err) {
       console.error('Image crop & upload error:', err);
-      alert('Gagal memproses foto: ' + (err.message || 'Terjadi kesalahan sistem.'));
+      showToast('Gagal memproses foto: ' + (err.message || 'Terjadi kesalahan sistem.'), 'error');
     } finally {
       state.isProcessing = false;
       applyBtn.disabled = false;
@@ -810,7 +810,7 @@
       }
     } catch (err) {
       console.error('Direct upload error:', err);
-      alert('Gagal mengunggah foto langsung: ' + (err.message || 'Terjadi kesalahan sistem.'));
+      showToast('Gagal mengunggah foto langsung: ' + (err.message || 'Terjadi kesalahan sistem.'), 'error');
     } finally {
       state.isProcessing = false;
       if (directBtn) {
@@ -893,7 +893,7 @@
         if (typeof options.onError === 'function') {
           options.onError(e);
         } else {
-          alert('Gagal memuat gambar untuk proses crop.');
+          showToast('Gagal memuat gambar untuk proses crop.', 'error');
         }
       };
       img.src = srcUrl;

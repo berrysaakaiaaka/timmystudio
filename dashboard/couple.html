@@ -486,26 +486,6 @@
     let currentUser = null;
     let currentWedding = null;
 
-    // Toast Utility
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const toast = document.createElement('div');
-      toast.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold text-white transition-all transform duration-300 flex items-center gap-2.5 pointer-events-auto ${
-        type === 'success' ? 'bg-emerald-600' :
-        type === 'warning' ? 'bg-amber-600' :
-        type === 'error' ? 'bg-rose-600' : 'bg-slate-900'
-      }`;
-      const icon = type === 'success' ? 'check-circle' : type === 'warning' ? 'alert-triangle' : type === 'error' ? 'alert-circle' : 'info';
-      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
-      container.appendChild(toast);
-      lucide.createIcons();
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(10px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
-    }
 
     // Helper Functions
     function formatDateIndo(dateStr) {

@@ -3202,7 +3202,7 @@
       const isWebm = file.type === 'video/webm' || fileNameLower.endsWith('.webm');
 
       if (!isMp4 && !isWebm) {
-        alert('File yang dipilih harus berformat video .mp4 atau .webm.');
+        showToast('File yang dipilih harus berformat video .mp4 atau .webm.', 'error');
         event.target.value = '';
         return;
       }
@@ -3260,7 +3260,7 @@
         showToast(`✓ Video animasi background (${ext.toUpperCase()}) berhasil diunggah!`, 'success');
       } catch (err) {
         console.error('Upload Video error:', err);
-        alert('Gagal mengunggah video: ' + err.message);
+        showToast('Gagal mengunggah video: ' + err.message, 'error');
       } finally {
         event.target.value = '';
       }
