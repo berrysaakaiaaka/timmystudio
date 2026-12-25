@@ -3262,7 +3262,7 @@ class InvitationEngine {
         <p class="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">${message}</p>
         <a 
           href="${btnUrl}" 
-          class="mt-4 px-6 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors shadow-sm"
+          class="inv-btn mt-4 px-6 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors shadow-sm"
         >
           ${btnText}
         </a>
