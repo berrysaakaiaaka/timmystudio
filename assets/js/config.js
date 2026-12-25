@@ -116,7 +116,8 @@ function createStorageShim(raw) {
     try {
       resp = await fetch('/api/storage', {
         method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        signal: AbortSignal.timeout(25000)
       });
       out = await resp.json().catch(() => ({}));
     } catch (e) {
@@ -557,11 +558,12 @@ async function listStorageFolderRecursive(prefix, bucket = 'wedding-media') {
       });
       if (error || !Array.isArray(data) || data.length === 0) break;
 
+      const subfolders = [];
       for (const item of data) {
         if (!item || !item.name || item.name === '.emptyFolderPlaceholder') continue;
         const fullPath = currentPrefix ? `${currentPrefix}/${item.name}` : item.name;
         if (item.id === null) {
-          await walk(fullPath);
+          subfolders.push(fullPath);
         } else {
           const size = Number(item.metadata?.size || item.size || 0);
           totalBytes += Number.isFinite(size) ? size : 0;
@@ -575,6 +577,9 @@ async function listStorageFolderRecursive(prefix, bucket = 'wedding-media') {
           });
         }
       }
+
+      // Pindai subfolder per 6 sekaligus, bukan satu per satu
+      for (let i = 0; i < subfolders.length; i += 6) await Promise.all(subfolders.slice(i, i + 6).map(walk));
 
       if (data.length < limit) break;
       offset += limit;

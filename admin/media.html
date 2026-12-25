@@ -421,11 +421,14 @@
         if (!client || !client.storage) throw new Error('Supabase Storage client tidak siap.');
 
         // Ambil daftar templates & akun admin secara paralel
-        const [tplRes, adminUsersRes, rootListRes] = await Promise.all([
+        // Batas waktu agar indikator memuat tidak berputar selamanya
+        const limitTime = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('Server terlalu lama merespons.')), ms))]);
+        const [tplRes, adminUsersRes, rootListRes] = await limitTime(Promise.all([
           client.from('templates').select('id, name, slug, preview_url, config_json'),
           client.from('users').select('id, role').eq('role', 'admin'),
           client.storage.from('wedding-media').list('', { limit: 1000, sortBy: { column: 'name', order: 'asc' } })
-        ]);
+        ]), 30000);
+        if (rootListRes.error) throw new Error(rootListRes.error.message);
 
         if (tplRes.error) {
           checkRlsError(tplRes.error);
@@ -443,7 +446,7 @@
           }
         }
 
-        const collectedFiles = await window.collectAdminMediaFiles(adminIds, rootListRes);
+        const collectedFiles = await limitTime(window.collectAdminMediaFiles(adminIds, rootListRes), 90000);
 
         adminMediaItems = collectedFiles.map(file => {
           const { data: pubData } = client.storage.from('wedding-media').getPublicUrl(file.path);
@@ -465,6 +468,7 @@
         container.innerHTML = `
           <div class="col-span-full py-12 text-center bg-white rounded-3xl border border-rose-200 text-rose-600 text-xs font-semibold">
             Gagal memuat daftar media Supabase Storage: ${escapeHtml(err.message)}
+            <br><button type="button" onclick="loadAdminMedia()" class="mt-3 px-4 py-2 rounded-full bg-slate-900 text-white cursor-pointer">Coba lagi</button>
           </div>
         `;
         showToast('Gagal memuat media storage: ' + err.message, 'error');
